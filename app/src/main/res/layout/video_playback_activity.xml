@@ -1,0 +1,131 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:ap="http://schemas.android.com/apk/res-auto"
+    android:layout_height="match_parent"
+    android:layout_width="match_parent">
+
+    <RelativeLayout
+        android:id="@+id/video_player"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="visible">
+
+        <SurfaceView
+            android:id="@+id/video_surfaceView"
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:layout_alignParentBottom="true"
+            android:layout_alignParentLeft="true"
+            android:layout_alignParentRight="true"
+            android:layout_alignParentTop="true"/>
+
+        <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:weightSum="1">
+
+            <com.androidplot.xy.XYPlot
+                style="@style/APDefacto.Dark"
+                android:id="@+id/avHistoryPlot"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_margin="0dp"
+                android:layout_weight="0.7"
+                android:layout_marginTop="10px"
+                android:layout_marginLeft="10px"
+                android:layout_marginRight="10px"
+                androidPlot.backgroundPaint.color="#00000000"
+                androidPlot.borderPaint.color="#00000000" />
+        <!--
+                    ap:title="History"
+            ap:domainTitle="Domain"
+            ap:rangeTitle="Range"
+            androidplot.renderMode="use_background_thread" -->
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.3"/>
+
+        </LinearLayout>
+        <TextView
+            android:id="@+id/pb_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_alignParentTop="true"
+            android:textSize="12sp"
+            android:textColor="@color/ap_white"
+            android:text="loading..."/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/one_tenth_x"
+                android:text="0.1x"
+                android:textColor="#FFFFFF"
+                android:textSize="8sp"
+                android:layout_width="30dp"
+                android:layout_height="25dp"
+                android:layout_marginLeft="35dp"
+                android:background="@drawable/buttonshape"
+                />
+
+            <Button
+                android:id="@+id/one_half_x"
+                android:text="0.5x"
+                android:textColor="#FFFFFF"
+                android:textSize="8sp"
+                android:layout_width="30dp"
+                android:layout_height="25dp"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/buttonshape"
+                />
+
+            <Button
+                android:id="@+id/one_x"
+                android:text="1x"
+                android:textColor="#FFFFFF"
+                android:textSize="8sp"
+                android:layout_width="30dp"
+                android:layout_height="25dp"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/buttonshape"
+                />
+
+            <Button
+                android:id="@+id/two_x"
+                android:text="2x"
+                android:textColor="#FFFFFF"
+                android:textSize="8sp"
+                android:layout_width="30dp"
+                android:layout_height="25dp"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/buttonshape"
+                />
+
+            <Button
+                android:id="@+id/four_x"
+                android:text="4x"
+                android:textColor="#FFFFFF"
+                android:textSize="8sp"
+                android:layout_width="30dp"
+                android:layout_height="25dp"
+                android:layout_marginLeft="5dp"
+                android:background="@drawable/buttonshape"
+                />
+
+        </LinearLayout>
+    </RelativeLayout>
+
+    <ImageView
+        android:id="@+id/detect_bmp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="visible"/>
+
+</LinearLayout>
