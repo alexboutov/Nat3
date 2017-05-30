@@ -33,7 +33,7 @@ public class CameraPreview extends SurfaceView implements SurfaceHolder.Callback
         try
         {
             // create the surface and start camera preview
-            if (mCamera == null)
+            if (mCamera != null)
             {
                 mCamera.setPreviewDisplay(holder);
                 mCamera.startPreview();

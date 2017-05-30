@@ -43,7 +43,7 @@ public class FileTransferService extends IntentService {
     protected void onHandleIntent(Intent intent) {
 
         Context context = getApplicationContext();
-        Toast.makeText(context, "Starting File Transfer", Toast.LENGTH_LONG).show();
+        Toast.makeText(context, "Starting File Transfer", Toast.LENGTH_SHORT).show();
 
         if (intent.getAction().equals(ACTION_SEND_FILE)) {
             String filePath = intent.getExtras().getString(EXTRAS_FILE_PATH);

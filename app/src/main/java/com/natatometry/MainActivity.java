@@ -31,8 +31,11 @@ import com.natatometry.videoplayback.VideoPlaybackActivity;
 
 import org.opencv.android.OpenCVLoader;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+
+import static android.os.Environment.getExternalStorageDirectory;
 
 public class MainActivity extends AppCompatActivity implements WifiP2pManager.ChannelListener, WifiP2pManager.ConnectionInfoListener,
         WifiP2pManager.GroupInfoListener, PeerListListener, PeerDevComm.PeerListener, FileServer.FileServerListener {
@@ -62,6 +65,10 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
         mConnState = ConnectionState.IDLE;
 
         mPeerConnStatus = (TextView)findViewById(R.id.peer_conn_status);
+
+        File dir = new File(Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/");
+        if (!dir.exists())
+            dir.mkdir();
 
 //        mWifiDirectButton = (Button) findViewById(R.id.wifi_direct_btn);
 //        mWifiDirectButton.setText("DISCOVER");
@@ -340,7 +347,7 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
             PeerDevComm pdc = ((BaseApp)getApplicationContext()).getPeerDevComm();
             Intent serviceIntent = new Intent(MainActivity.this, FileTransferService.class);
             serviceIntent.setAction(FileTransferService.ACTION_SEND_FILE);
-            serviceIntent.putExtra(FileTransferService.EXTRAS_FILE_PATH, Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/" + SensorCaptureActivity.SENSOR_DATA_FILENAME);
+            serviceIntent.putExtra(FileTransferService.EXTRAS_FILE_PATH, getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/" + SensorCaptureActivity.SENSOR_DATA_FILENAME);
             serviceIntent.putExtra(FileTransferService.EXTRAS_PEER_IP_ADDRESS, pdc.getPeerIpAddress());
             serviceIntent.putExtra(FileTransferService.EXTRAS_PORT, 8988);
             MainActivity.this.startService(serviceIntent);

@@ -96,8 +96,9 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private boolean mOneTime;
     private float mVideoStartupOffsetTime;
 
-    private float RATE_SCALAR = 0.1f;  //playback at rate
+    private float RATE_SCALAR = 1.0f;  //playback at rate
     private final float SYNC_FUDGE_FACTOR = 0.0f;
+    private final float PLOT_LINE_WIDTH = 4.0f;
 
     /** Called when the activity is first created. */
     @Override
@@ -177,15 +178,15 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
         mDataHistoryPlot.setRangeBoundaries(-15, 15, BoundaryMode.FIXED);
         mDataHistoryPlot.setDomainBoundaries(0, HISTORY_SIZE, BoundaryMode.GROW);
-        mDataHistoryPlot.addSeries(mAccelXHistorySeries,
-                new LineAndPointFormatter(
-                        Color.rgb(100, 100, 200), null, null, null));
-        mDataHistoryPlot.addSeries(mAccelYHistorySeries,
-                new LineAndPointFormatter(
-                        Color.rgb(200, 100, 100), null, null, null));
-        mDataHistoryPlot.addSeries(mAccelZHistorySeries,
-                new LineAndPointFormatter(
-                        Color.rgb(100, 200, 100), null, null, null));
+        LineAndPointFormatter lpf = new LineAndPointFormatter(Color.rgb(100, 100, 200), null, null, null);
+        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+        mDataHistoryPlot.addSeries(mAccelXHistorySeries, lpf);
+        mDataHistoryPlot.addSeries(mAccelYHistorySeries, lpf);
+        lpf = new LineAndPointFormatter(Color.rgb(200, 100, 100), null, null, null);
+        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+        mDataHistoryPlot.addSeries(mAccelZHistorySeries, lpf);
+        lpf = new LineAndPointFormatter(Color.rgb(100, 200, 100), null, null, null);
+        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
         mDataHistoryPlot.setDomainStepMode(StepMode.INCREMENT_BY_VAL);
         mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
         mDataHistoryPlot.setLinesPerRangeLabel(3);
