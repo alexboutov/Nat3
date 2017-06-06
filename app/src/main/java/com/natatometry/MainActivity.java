@@ -55,6 +55,7 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
     private TextView mPeerConnStatusText;
     private WifiP2pManager mWifiP2PMgr;
     private boolean isWifiP2pEnabled = false;
+    private boolean mWifiP2pConnected = false;
     private boolean retryChannel = false;
     private final IntentFilter mWifiP2PEventsIntentFilter = new IntentFilter();
     private WifiP2pManager.Channel mWifiP2PChannel;
@@ -220,7 +221,7 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
         PeerDevComm pdc = PeerDevComm.instance();
         if (pdc.isConnected())
             handlePeerConnected();
-        else if (isWifiP2pEnabled)
+        else if (mWifiP2pConnected)
             pdc.doConnectPeer();
     }
 
@@ -274,7 +275,7 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
             public void run() {
                 MainActivity.this.runOnUiThread(new Runnable() {
                     public void run() {
-                        if (!isWifiP2pEnabled) {
+                        if (!mWifiP2pConnected) {
                             mPeerConnStatusText.setBackgroundColor(Color.RED);
                             mPeerConnStatusText.setText("Wifi Direct Not Connected");
                         } else {
@@ -315,13 +316,6 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
         });
         PeerDevComm pdc = PeerDevComm.instance();
         pdc.setMsgListener(MainActivity.this);
-    }
-
-    /**
-     * @param isWifiP2pEnabled the isWifiP2pEnabled to set
-     */
-    public void setIsWifiP2pEnabled(boolean isWifiP2pEnabled) {
-        this.isWifiP2pEnabled = isWifiP2pEnabled;
     }
 
     public void connect(WifiP2pConfig config) {
@@ -433,6 +427,7 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
     public void onConnectionInfoAvailable(final WifiP2pInfo info) {
         mWifiP2PConnectionInfo = info;
 
+        mWifiP2pConnected = true;
         setCommState();
 
         PeerDevComm pdc = PeerDevComm.instance();
@@ -524,9 +519,10 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
                 int state = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1);
                 if (state == WifiP2pManager.WIFI_P2P_STATE_ENABLED) {
                     // Wifi Direct mode is enabled
-                    setIsWifiP2pEnabled(true);
+                    isWifiP2pEnabled = true;
+                    mWifiP2pConnected = false;
                 } else {
-                    setIsWifiP2pEnabled(false);
+                    isWifiP2pEnabled = false;
                 }
                 mLog.debug("P2P state changed - " + state);
             } else if (WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION.equals(action)) {
