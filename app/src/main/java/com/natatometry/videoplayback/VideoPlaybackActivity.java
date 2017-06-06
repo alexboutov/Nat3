@@ -8,12 +8,10 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.os.Environment;
-import android.util.Log;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -32,6 +30,7 @@ import com.natatometry.BaseApp;
 import com.natatometry.R;
 import com.natatometry.sensorcapture.SensorCaptureActivity;
 
+import org.apache.log4j.Logger;
 import org.videolan.libvlc.IVLCVout;
 import org.videolan.libvlc.LibVLC;
 import org.videolan.libvlc.Media;
@@ -48,14 +47,14 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
-import static org.videolan.libvlc.util.VLCUtil.TAG;
-
 /**
  * Created by Keller Office on 3/23/2017.
  */
 
 public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 {
+    private final static Logger mLog = Logger.getLogger(VideoPlaybackActivity.class);
+
     private RelativeLayout mVideoPlayer;
     private LibVLC libvlc;
     private MediaPlayer mMediaPlayer = null;
@@ -75,9 +74,11 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
     private CheckBox showFpsCb;
 
-    private SimpleXYSeries mAccelXHistorySeries = null;
-    private SimpleXYSeries mAccelYHistorySeries = null;
-    private SimpleXYSeries mAccelZHistorySeries = null;
+    private SimpleXYSeries mLinAccelHistorySeries = null;
+
+//    private SimpleXYSeries mAccelXHistorySeries = null;
+//    private SimpleXYSeries mAccelYHistorySeries = null;
+//    private SimpleXYSeries mAccelZHistorySeries = null;
 
     private Redrawer redrawer;
 
@@ -98,7 +99,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
     private float RATE_SCALAR = 1.0f;  //playback at rate
     private final float SYNC_FUDGE_FACTOR = 0.0f;
-    private final float PLOT_LINE_WIDTH = 4.0f;
+    private final float PLOT_LINE_WIDTH = 15.0f;
 
     /** Called when the activity is first created. */
     @Override
@@ -111,82 +112,94 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mVideoPlayer = (RelativeLayout) findViewById(R.id.video_player);
         mTimeLabel = (TextView) findViewById(R.id.pb_info);
 
-        Button b1 = (Button) findViewById(R.id.one_tenth_x);
-        b1.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                RATE_SCALAR = 0.1f;
-                if (mMediaPlayer != null)
-                    mMediaPlayer.setRate(RATE_SCALAR);
-                if (mDataHistoryPlot != null)
-                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-            }
-        });
-
-        Button b2 = (Button) findViewById(R.id.one_half_x);
-        b2.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                RATE_SCALAR = 0.5f;
-                if (mMediaPlayer != null)
-                    mMediaPlayer.setRate(RATE_SCALAR);
-                if (mDataHistoryPlot != null)
-                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-            }
-        });
-
-        Button b3 = (Button) findViewById(R.id.one_x);
-        b3.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                RATE_SCALAR = 1.0f;
-                if (mMediaPlayer != null)
-                    mMediaPlayer.setRate(RATE_SCALAR);
-                if (mDataHistoryPlot != null)
-                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-            }
-        });
-
-        Button b4 = (Button) findViewById(R.id.two_x);
-        b4.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                RATE_SCALAR = 2.0f;
-                if (mMediaPlayer != null)
-                    mMediaPlayer.setRate(RATE_SCALAR);
-                if (mDataHistoryPlot != null)
-                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-            }
-        });
-
-        Button b5 = (Button) findViewById(R.id.four_x);
-        b5.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                RATE_SCALAR = 4.0f;
-                if (mMediaPlayer != null)
-                    mMediaPlayer.setRate(RATE_SCALAR);
-                if (mDataHistoryPlot != null)
-                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-            }
-        });
+//        Button b1 = (Button) findViewById(R.id.one_tenth_x);
+//        b1.setOnClickListener(new View.OnClickListener() {
+//            public void onClick(View v) {
+//                RATE_SCALAR = 0.1f;
+//                if (mMediaPlayer != null)
+//                    mMediaPlayer.setRate(RATE_SCALAR);
+//                if (mDataHistoryPlot != null)
+//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
+//            }
+//        });
+//
+//        Button b2 = (Button) findViewById(R.id.one_half_x);
+//        b2.setOnClickListener(new View.OnClickListener() {
+//            public void onClick(View v) {
+//                RATE_SCALAR = 0.5f;
+//                if (mMediaPlayer != null)
+//                    mMediaPlayer.setRate(RATE_SCALAR);
+//                if (mDataHistoryPlot != null)
+//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
+//            }
+//        });
+//
+//        Button b3 = (Button) findViewById(R.id.one_x);
+//        b3.setOnClickListener(new View.OnClickListener() {
+//            public void onClick(View v) {
+//                RATE_SCALAR = 1.0f;
+//                if (mMediaPlayer != null)
+//                    mMediaPlayer.setRate(RATE_SCALAR);
+//                if (mDataHistoryPlot != null)
+//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
+//            }
+//        });
+//
+//        Button b4 = (Button) findViewById(R.id.two_x);
+//        b4.setOnClickListener(new View.OnClickListener() {
+//            public void onClick(View v) {
+//                RATE_SCALAR = 2.0f;
+//                if (mMediaPlayer != null)
+//                    mMediaPlayer.setRate(RATE_SCALAR);
+//                if (mDataHistoryPlot != null)
+//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
+//            }
+//        });
+//
+//        Button b5 = (Button) findViewById(R.id.four_x);
+//        b5.setOnClickListener(new View.OnClickListener() {
+//            public void onClick(View v) {
+//                RATE_SCALAR = 4.0f;
+//                if (mMediaPlayer != null)
+//                    mMediaPlayer.setRate(RATE_SCALAR);
+//                if (mDataHistoryPlot != null)
+//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
+//            }
+//        });
 
     // setup the accel/velocity History plot:
         mDataHistoryPlot = (XYPlot) findViewById(R.id.avHistoryPlot);
 
-        mAccelXHistorySeries = new SimpleXYSeries("ax");
-        mAccelXHistorySeries.useImplicitXVals();
-        mAccelYHistorySeries = new SimpleXYSeries("ay");
-        mAccelYHistorySeries.useImplicitXVals();
-        mAccelZHistorySeries = new SimpleXYSeries("az");
-        mAccelZHistorySeries.useImplicitXVals();
+        mLinAccelHistorySeries = new SimpleXYSeries("la");
+        mLinAccelHistorySeries.useImplicitXVals();
+
+//        mAccelXHistorySeries = new SimpleXYSeries("ax");
+//        mAccelXHistorySeries.useImplicitXVals();
+//        mAccelYHistorySeries = new SimpleXYSeries("ay");
+//        mAccelYHistorySeries.useImplicitXVals();
+//        mAccelZHistorySeries = new SimpleXYSeries("az");
+//        mAccelZHistorySeries.useImplicitXVals();
 
         mDataHistoryPlot.setRangeBoundaries(-15, 15, BoundaryMode.FIXED);
         mDataHistoryPlot.setDomainBoundaries(0, HISTORY_SIZE, BoundaryMode.GROW);
-        LineAndPointFormatter lpf = new LineAndPointFormatter(Color.rgb(100, 100, 200), null, null, null);
+        LineAndPointFormatter lpf;
+
+        lpf = new LineAndPointFormatter(Color.rgb(0, 0, 0), null, null, null);
         lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
-        mDataHistoryPlot.addSeries(mAccelXHistorySeries, lpf);
-        mDataHistoryPlot.addSeries(mAccelYHistorySeries, lpf);
-        lpf = new LineAndPointFormatter(Color.rgb(200, 100, 100), null, null, null);
-        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
-        mDataHistoryPlot.addSeries(mAccelZHistorySeries, lpf);
-        lpf = new LineAndPointFormatter(Color.rgb(100, 200, 100), null, null, null);
-        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+        mDataHistoryPlot.addSeries(mLinAccelHistorySeries, lpf);
+
+//        lpf = new LineAndPointFormatter(Color.rgb(100, 100, 200), null, null, null);
+//        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+//        mDataHistoryPlot.addSeries(mAccelXHistorySeries, lpf);
+//
+//        lpf = new LineAndPointFormatter(Color.rgb(200, 100, 100), null, null, null);
+//        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+//        mDataHistoryPlot.addSeries(mAccelYHistorySeries, lpf);
+//
+//        lpf = new LineAndPointFormatter(Color.rgb(100, 200, 100), null, null, null);
+//        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+//        mDataHistoryPlot.addSeries(mAccelZHistorySeries, lpf);
+
         mDataHistoryPlot.setDomainStepMode(StepMode.INCREMENT_BY_VAL);
         mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
         mDataHistoryPlot.setLinesPerRangeLabel(3);
@@ -277,7 +290,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         SharedPreferences settings = BaseApp.getContext().getSharedPreferences("com.natatometry", 0);
         float videoFlashTime = settings.getFloat("videoFlashTime", 0);
         mSensorDataOffset = videoFlashTime - mSensorDataFlashTime;
-        Log.i("VPB", "Offset: " + mSensorDataOffset);
+        mLog.info("Offset: " + mSensorDataOffset);
 
         createPlayer(Environment.getExternalStorageDirectory() + "/nat_video.mp4");
     }
@@ -369,7 +382,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                 if ((videoPlayerTime != 0) && (mOneTime)) {
                                     mOneTime = false;
                                     mVideoStartupOffsetTime = (System.currentTimeMillis() - mInitialTime) * 0.001f;
-                                    Log.e("TIME", Float.toString(mVideoStartupOffsetTime));
+                                    mLog.error("TIME: " + Float.toString(mVideoStartupOffsetTime));
                                 }
 
                                 if ((mSavedVideoTime == videoPlayerTime) && (mSavedVideoTime != 0)) {
@@ -402,14 +415,21 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                             mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
                                             mPrevSensorDataTimestamp = sensorTimestamp;
                                             // add the last sample to the data history
-                                            mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
-                                            mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
-                                            mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
+                                            mLinAccelHistorySeries.addLast(null,
+                                                    Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
+                                                            Math.pow(Float.parseFloat(sensorData[3]), 2) +
+                                                            Math.pow(Float.parseFloat(sensorData[4]),2)));
+//                                            mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
+//                                            mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
+//                                            mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
                                             // get rid the oldest sample in history
-                                            if (mAccelXHistorySeries.size() > HISTORY_SIZE) {
-                                                mAccelXHistorySeries.removeFirst();
-                                                mAccelYHistorySeries.removeFirst();
-                                                mAccelZHistorySeries.removeFirst();
+//                                            if (mAccelXHistorySeries.size() > HISTORY_SIZE) {
+//                                                mAccelXHistorySeries.removeFirst();
+//                                                mAccelYHistorySeries.removeFirst();
+//                                                mAccelZHistorySeries.removeFirst();
+//                                            }
+                                            if (mLinAccelHistorySeries.size() > HISTORY_SIZE) {
+                                                mLinAccelHistorySeries.removeFirst();
                                             }
                                             trace.append("New sensor timestamp: " + convertedSensorTimestamp + "\n");
 
@@ -423,15 +443,22 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                                     mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
                                                     mPrevSensorDataTimestamp = sensorTimestamp;
                                                     // add the last sample to the data history
-                                                    mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
-                                                    mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
-                                                    mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
+                                                    mLinAccelHistorySeries.addLast(null,
+                                                            Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
+                                                                    Math.pow(Float.parseFloat(sensorData[3]), 2) +
+                                                                    Math.pow(Float.parseFloat(sensorData[4]),2)));
+//                                                    mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
+//                                                    mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
+//                                                    mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
                                                     // get rid the oldest sample in history
-                                                    if (mAccelXHistorySeries.size() > HISTORY_SIZE) {
-                                                        mAccelXHistorySeries.removeFirst();
-                                                        mAccelYHistorySeries.removeFirst();
-                                                        mAccelZHistorySeries.removeFirst();
+                                                    if (mLinAccelHistorySeries.size() > HISTORY_SIZE) {
+                                                        mLinAccelHistorySeries.removeFirst();
                                                     }
+//                                                    if (mAccelXHistorySeries.size() > HISTORY_SIZE) {
+//                                                        mAccelXHistorySeries.removeFirst();
+//                                                        mAccelYHistorySeries.removeFirst();
+//                                                        mAccelZHistorySeries.removeFirst();
+//                                                    }
                                                     trace.append("Catching up sensor timestamp: " + convertedSensorTimestamp + "\n");
                                                 } else {
                                                     break;
@@ -452,7 +479,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                     });
                                 } else {
                                     mSensorFileReadTask.cancel(true);
-                                    Log.i("TRACE", trace.toString());
+                                    mLog.info("TRACE: " + trace.toString());
                                 }
                             }
                         } catch (Exception ex) {
@@ -602,7 +629,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
             switch(event.type) {
                 case MediaPlayer.Event.EndReached:
-                    Log.d(TAG, "MediaPlayerEndReached");
+                    mLog.debug("MediaPlayerEndReached");
                     player.releasePlayer();
                     try {
                         mSensorFileReader.close();
@@ -623,7 +650,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     @Override
     public void onHardwareAccelerationError(IVLCVout vlcVout) {
         // Handle errors with hardware acceleration
-        Log.e(TAG, "Error with hardware acceleration");
+        mLog.error("Error with hardware acceleration");
         this.releasePlayer();
         Toast.makeText(this, "Error with hardware acceleration", Toast.LENGTH_LONG).show();
     }

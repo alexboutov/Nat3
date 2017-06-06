@@ -1,6 +1,6 @@
 package com.natatometry.utils;
 
-import android.util.Log;
+import org.apache.log4j.Logger;
 
 import java.io.File;
 
@@ -10,6 +10,8 @@ import java.io.File;
 
 public class DirectoryDelete
 {
+    private final static Logger mLog = Logger.getLogger(DirectoryDelete.class);
+
     public static void deleteDirectoryFiles(String dirPath)
     {
 		/* delete each of the uploaded files in the log folder */
@@ -25,7 +27,7 @@ public class DirectoryDelete
                 if (!file.delete())
                 {
                     // Failed to delete file
-                    Log.e("DD", "Failed to delete: "+file);
+                    mLog.error("Failed to delete: "+file);
                 }
             }
         }

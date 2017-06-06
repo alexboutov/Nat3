@@ -3,15 +3,18 @@ package com.natatometry.videocapture;
 import android.app.Activity;
 import android.content.Context;
 import android.hardware.Camera;
-import android.util.Log;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+
+import org.apache.log4j.Logger;
 
 import java.io.IOException;
 
 public class CameraPreview extends SurfaceView implements SurfaceHolder.Callback
 {
+    private final Logger mLog = Logger.getLogger(CameraPreview.class);
+
     private SurfaceHolder mHolder;
     private Camera mCamera;
     private int mCameraId;
@@ -41,7 +44,7 @@ public class CameraPreview extends SurfaceView implements SurfaceHolder.Callback
         }
         catch (IOException e)
         {
-            Log.d(VIEW_LOG_TAG, "Error setting camera preview: " + e.getMessage());
+            mLog.debug("Error setting camera preview: " + e.getMessage(), e);
         }
     }
 
@@ -80,7 +83,7 @@ public class CameraPreview extends SurfaceView implements SurfaceHolder.Callback
         }
         catch (Exception e)
         {
-            Log.d(VIEW_LOG_TAG, "Error starting camera preview: " + e.getMessage());
+            mLog.error("Error starting camera preview: " + e.getMessage(), e);
         }
     }
 

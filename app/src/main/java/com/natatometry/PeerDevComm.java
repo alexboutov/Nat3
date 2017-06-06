@@ -1,10 +1,12 @@
 package com.natatometry;
 
 import android.app.Activity;
-import android.util.Log;
+
+import org.apache.log4j.Logger;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -19,22 +21,46 @@ import java.net.Socket;
 
 public class PeerDevComm {
 
+    private final Logger mLog = Logger.getLogger(PeerDevComm.class);
+
+    private static PeerDevComm mInstance;
+    private static ServerSocket serverSocket;
+    private boolean mInitialized;
     private String mGroupOwnerAddr;
     private boolean mGroupOwner;
     private Activity mActivity;
     private DirectComm mPeerComm;
-    private PeerListener mPeerListener;
+    private PeerConnStateListener mPeerConnStateListener;
+    private PeerMsgListener mPeerMsgListener;
     private String mPeerIpAddress;
     private final int PORT = 6770;
+    private boolean mIsConnected;
 
-    public PeerDevComm(Activity activity, boolean groupOwner, String goAddr) {
+    private PeerDevComm() {
+        mInstance = null;
+        mInitialized = false;
+    }
+
+    public static PeerDevComm instance()
+    {
+        if (mInstance == null)
+            mInstance = new PeerDevComm();
+
+        return mInstance;
+    }
+
+    public void init(Activity activity, boolean groupOwner, String goAddr, PeerConnStateListener listener) {
+        mLog.info("Initializing Peer Comm: " + goAddr);
         mActivity = activity;
         mGroupOwner = groupOwner;
         mGroupOwnerAddr = goAddr;
+        mPeerConnStateListener = listener;
+        mIsConnected = false;
+        mInitialized = true;
     }
 
-    public void setListener(PeerListener listener) {
-        mPeerListener = listener;
+    public void setMsgListener(PeerMsgListener listener) {
+        mPeerMsgListener = listener;
     }
 
     public String getGroupOwnerAddr() {
@@ -43,19 +69,23 @@ public class PeerDevComm {
 
     public void doConnectPeer() {
 
-        if (mGroupOwner) {
-            /* this device is the group owner
-             * 1. setup a server socket
-             * 2. wait for client to connect
-             */
-            mPeerComm = new Server();
+        if (mInitialized) {
+            if (mGroupOwner) {
+                /* this device is the group owner
+                 * 1. setup a server socket
+                 * 2. wait for client to connect
+                 */
+                mPeerComm = new Server();
+            } else {
+                /* the other device is the group owner
+                 * 1. setup a client socket
+                 * 2. connect to server socket at the group owner device address
+                 */
+                mPeerIpAddress = mGroupOwnerAddr;
+                mPeerComm = new Client();
+            }
         } else {
-            /* the other device is the group owner
-             * 1. setup a client socket
-             * 2. connect to server socket at the group owner device address
-             */
-            mPeerIpAddress = mGroupOwnerAddr;
-            mPeerComm = new Client();
+            mLog.error("Tried to connect to peer when not initialized");
         }
     }
 
@@ -71,9 +101,26 @@ public class PeerDevComm {
         return mPeerIpAddress;
     }
 
-    public interface PeerListener {
-        public void receivePeerMsg(String msg);
+    public void closeConnection() {
+        try {
+            mPeerComm.mCancel = true;
+            mPeerComm.socket.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public boolean isConnected() {
+        return mIsConnected;
+    }
+
+    public interface PeerConnStateListener {
         public void notifyPeerConnected();
+        public void notifyPeerDisconnected();
+    }
+
+    public interface PeerMsgListener {
+        public void receivePeerMsg(String msg);
     }
 
     private String getDottedDecimalIP(byte[] ipAddr) {
@@ -106,6 +153,9 @@ public class PeerDevComm {
                 bw.flush();
             } catch (Exception e) {
                 e.printStackTrace();
+                mIsConnected = false;
+                closeConnection();
+                mPeerConnStateListener.notifyPeerDisconnected();
             }
         }
     }
@@ -146,7 +196,8 @@ public class PeerDevComm {
                         while (!socket.isConnected());
 
                         if (socket.isConnected()) {
-                            mPeerListener.notifyPeerConnected();
+                            mIsConnected = true;
+                            mPeerConnStateListener.notifyPeerConnected();
 //                            mActivity.runOnUiThread(new Runnable() {
 //                                public void run() {
 //                                    Toast.makeText(mActivity, "Connected to Server!", Toast.LENGTH_LONG).show();
@@ -165,14 +216,16 @@ public class PeerDevComm {
                                 //Read the message from the client
                                 final String msg = br.readLine();
                                 if (msg != null) {
-                                    Log.i("PeerDevComm", "Received Msg: " + msg);
+                                    if (msg != null)
+                                        mLog.debug("Received Msg: " + msg);
 //                                    mActivity.runOnUiThread(new Runnable() {
 //                                        public void run() {
 //                                            Toast.makeText(mActivity, "Received msg: " + msg, Toast.LENGTH_LONG).show();
 //                                        }
 //                                    });
 
-                                    mPeerListener.receivePeerMsg(msg);
+                                    if (mPeerMsgListener != null)
+                                        mPeerMsgListener.receivePeerMsg(msg);
                                 }
                             }
                         }
@@ -181,7 +234,9 @@ public class PeerDevComm {
                     } finally {
                         //Closing the socket
                         try {
+                            mIsConnected = false;
                             socket.close();
+                            mPeerConnStateListener.notifyPeerDisconnected();
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -201,7 +256,6 @@ public class PeerDevComm {
                 @Override
                 public void run() {
                     try {
-                        ServerSocket serverSocket = new ServerSocket(PORT);
 //                        mActivity.runOnUiThread(new Runnable() {
 //                            public void run() {
 //                                Toast.makeText(mActivity, "Setting up server socket", Toast.LENGTH_LONG).show();
@@ -209,6 +263,12 @@ public class PeerDevComm {
 //                        });
 
                         // setup the socket and the read & write mechanisms
+                        if (serverSocket == null) {
+                            serverSocket = new ServerSocket();
+                            serverSocket.setReuseAddress(true);
+                            serverSocket.bind(new InetSocketAddress(PORT));
+                        }
+
                         socket = serverSocket.accept();
                         mPeerIpAddress = getDottedDecimalIP(socket.getInetAddress().getAddress());
 
@@ -218,7 +278,8 @@ public class PeerDevComm {
 //                                Toast.makeText(mActivity, "Connected to Client!", Toast.LENGTH_LONG).show();
 //                            }
 //                        });
-                        mPeerListener.notifyPeerConnected();
+                        mIsConnected = true;
+                        mPeerConnStateListener.notifyPeerConnected();
 
                         InputStream is = socket.getInputStream();
                         InputStreamReader isr = new InputStreamReader(is);
@@ -232,20 +293,25 @@ public class PeerDevComm {
                         while (!mCancel) {
                             //Read the message from the client
                             final String msg = br.readLine();
-                            Log.i("PeerDevComm", "Received Msg: " + msg);
+                            if (msg != null)
+                                mLog.debug("Received Msg: " + msg);
 //                            mActivity.runOnUiThread(new Runnable() {
 //                                public void run() {
 //                                    Toast.makeText(mActivity, "Received msg: " + msg, Toast.LENGTH_LONG).show();
 //                                }
 //                            });
 
-                            mPeerListener.receivePeerMsg(msg);
+                            if (mPeerMsgListener != null)
+                                mPeerMsgListener.receivePeerMsg(msg);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
+                        mLog.error("Server socket exception", e);
                     } finally {
                         try {
+                            mIsConnected = false;
                             socket.close();
+                            mPeerConnStateListener.notifyPeerDisconnected();
                         } catch (Exception e) {
                         }
                     }

@@ -9,7 +9,6 @@ import android.content.Context;
 
 public class BaseApp extends Application {
     private static BaseApp mInstance;
-    private PeerDevComm mPeerDevComm;
     private int mSensorDuration;
 
     public static BaseApp instance()
@@ -26,14 +25,6 @@ public class BaseApp extends Application {
     public void onCreate() {
         mInstance = this;
         super.onCreate();
-    }
-
-    public PeerDevComm getPeerDevComm() {
-        return mPeerDevComm;
-    }
-
-    public void setPeerDevComm(PeerDevComm mPeerDevComm) {
-        this.mPeerDevComm = mPeerDevComm;
     }
 
     public int getSensorDuration() {

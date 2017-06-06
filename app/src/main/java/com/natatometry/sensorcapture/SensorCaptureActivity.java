@@ -6,21 +6,22 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
-import android.util.Log;
-import android.view.MotionEvent;
 import android.view.View;
-import android.widget.CompoundButton;
-import android.widget.Switch;
+import android.widget.Button;
 import android.widget.TextView;
 
-import com.natatometry.BaseApp;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
 
+import org.apache.log4j.Logger;
 
-public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerListener, NataDataCollectService.NataDataCollectListener
+
+public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerMsgListener, NataDataCollectService.NataDataCollectListener
 {
+    private final Logger mLog = Logger.getLogger(SensorCaptureActivity.class);
+
 	private TextView mTextViewGravityXData;
 	private TextView mTextViewGravityYData;
 	private TextView mTextViewGravityZData;
@@ -30,7 +31,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerL
 	private TextView mTextViewLaXData;
 	private TextView mTextViewLaYData;
 	private TextView mTextViewLaZData;
-	private Switch mSensorSwitch;
+	private Button mSensorStopButton;
 	private NataDataCollectService mDataCollSvc;
 
 	public static String SENSOR_DATA_FILENAME = "sensorData.csv";
@@ -56,41 +57,18 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerL
 		mTextViewMagYData = (TextView) findViewById(R.id.y_mag_value);
 		mTextViewMagZData = (TextView) findViewById(R.id.z_mag_value);
 
-		mSensorSwitch = (Switch) this.findViewById(R.id.processing_on_off);
-		mSensorSwitch.setTag("TAG");  // set tag by default.
+		mSensorStopButton = (Button) this.findViewById(R.id.processing_on_off);
+		mSensorStopButton.setVisibility(View.INVISIBLE);
 
-		// Add OnCheckedChangeListener.
-		mSensorSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-			@Override
-			public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-				if (mSensorSwitch.getTag() != null) {
-					mSensorSwitch.setTag(null);
-					return;
-				}
-
-				// Do your stuff here.
-				if (isChecked) {
-					mDataCollSvc.startCollection();
-				}
-				else {
-					mDataCollSvc.stopCollection();
-					mSensorSwitch.setEnabled(false);
-				}
+		mSensorStopButton.setOnClickListener(new View.OnClickListener() {
+			public void onClick(View v) {
+				mDataCollSvc.stopCollection();
+				mSensorStopButton.setVisibility(View.INVISIBLE);
 			}
 		});
 
-		// Add Touch listener.
-		mSensorSwitch.setOnTouchListener(new View.OnTouchListener() {
-			@Override
-			public boolean onTouch(View v, MotionEvent event) {
-				mSensorSwitch.setTag(null);
-				return false;
-			}
-		});
-
-		PeerDevComm pdc = ((BaseApp)getApplicationContext()).getPeerDevComm();
-		if (pdc != null)
-			pdc.setListener(SensorCaptureActivity.this);
+        PeerDevComm pdc = PeerDevComm.instance();
+		pdc.setMsgListener(SensorCaptureActivity.this);
 	}
 
 	@Override
@@ -107,25 +85,21 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerL
 		super.onDestroy();
 	}
 	@Override
-	public void notifyPeerConnected() {}
-
-	@Override
 	public void receivePeerMsg(String msg) {
 		if (msg.equals("START")) {
 			runOnUiThread(new Runnable() {
 				public void run() {
-					mSensorSwitch.setTag("TAG");
-					mSensorSwitch.setChecked(true);
 					mDataCollSvc.startCollection();
-				}
-			});
-		}
-		else if (msg.equals("STOP")) {
-			runOnUiThread(new Runnable() {
-				public void run() {
-					mSensorSwitch.setTag("TAG");
-					mSensorSwitch.setChecked(false);
-					mDataCollSvc.stopCollection();
+					mSensorStopButton.setVisibility(View.VISIBLE);
+					final Handler handler = new Handler();
+					handler.postDelayed(new Runnable() {
+						@Override
+						public void run() {
+                            PeerDevComm pdc = PeerDevComm.instance();
+							pdc.closeConnection();
+					}
+					}, 2000);
+
 				}
 			});
 		}
@@ -149,12 +123,12 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerL
 		{
 			mDataCollSvc = ((NataDataCollectService.LocalBinder) binder).getService();
 			mDataCollSvc.setListener(SensorCaptureActivity.this);
-			Log.d("sensor_cap", "Connected to Natatometery Data Collection Service");
+			mLog.debug("Connected to Natatometery Data Collection Service");
 		}
 
 		public void onServiceDisconnected(ComponentName className)
 		{
-			Log.d("sensor_cap", "Disconnected from Natatometery Data Collection Service");
+			mLog.debug("Disconnected from Natatometery Data Collection Service");
 			mDataCollSvc = null;
 		}
 	};

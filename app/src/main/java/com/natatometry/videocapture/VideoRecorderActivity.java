@@ -11,11 +11,12 @@ import android.media.CamcorderProfile;
 import android.media.MediaRecorder;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
 import android.util.Log;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.hiteshsondhi88.libffmpeg.ExecuteBinaryResponseHandler;
@@ -28,6 +29,7 @@ import com.natatometry.R;
 import com.natatometry.utils.DirectoryDelete;
 import com.natatometry.utils.LedOnOffDetector;
 
+import org.apache.log4j.Logger;
 import org.opencv.android.Utils;
 import org.opencv.core.Core;
 import org.opencv.core.CvType;
@@ -42,16 +44,17 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 
-public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerListener
+public class VideoRecorderActivity extends Activity
 {
+    private final Logger mLog = Logger.getLogger(VideoRecorderActivity.class);
+
     private Camera mCamera;
     private CameraPreview mPreview;
     private MediaRecorder mMediaRecorder;
     private int mCameraId;
     private Context myContext;
     private LinearLayout mCameraPreview;
-    private LinearLayout mRecordButton;
-    private TextView mRecButtonTxt;
+    private Button mRecordButton;
     private boolean mCameraFront = false;
     private KProgressHUD mHud;
     private FFmpeg ffmpeg;
@@ -67,9 +70,7 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
 
         myContext = this.getApplicationContext();
 
-        mRecButtonTxt = (TextView) findViewById(R.id.video_rec_button_text);
-
-        mRecordButton = (LinearLayout) findViewById(R.id.video_rec_button);
+        mRecordButton = (Button) findViewById(R.id.video_rec_button);
         mRecordButton.setOnClickListener(new View.OnClickListener()
         {
             @Override
@@ -125,12 +126,12 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
                 else
                 {
                     /* START recording */
-                    mRecButtonTxt.setText("Stop Recording");
+                    mRecordButton.setText("Stop Recording");
 
                     if (!prepareVideoRecorder())
                     {
                         Toast.makeText(VideoRecorderActivity.this, "Fail in prepareMediaRecorder()!\n - Ended -", Toast.LENGTH_LONG).show();
-                        mRecButtonTxt.setText("Start Recording");
+                        mRecordButton.setText("Start Recording");
                         //			finish();
                     }
                     else
@@ -141,11 +142,18 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
                             ex.printStackTrace();
                         }
                         mRecording = RecordingState.RECORDING;
-                        mRecButtonTxt.setText("Stop Recording");
+                        mRecordButton.setText("Stop Recording");
                     }
                     /* send start message to peer app to start recording sensor data */
-                    PeerDevComm pdc = ((BaseApp)getApplicationContext()).getPeerDevComm();
+                    final PeerDevComm pdc = PeerDevComm.instance();
                     pdc.sendMsg("START\n");
+                    final Handler handler = new Handler();
+                    handler.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            pdc.closeConnection();
+                        }
+                    }, 2000);
                 }
             }
         });
@@ -178,9 +186,6 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
         mRecordButton.setVisibility(View.VISIBLE);
 
         mBgSub = Video.createBackgroundSubtractorMOG2();
-
-        PeerDevComm pdc = ((BaseApp)getApplicationContext()).getPeerDevComm();
-        pdc.setListener(VideoRecorderActivity.this);
     }
 
     @Override
@@ -204,24 +209,6 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
         // when on Pause, release camera in order to be used from other
         // applications
         releaseCamera();
-    }
-
-    @Override
-    public void notifyPeerConnected() {}
-
-    @Override
-    public void receivePeerMsg(String msg) {
-//        if (msg != null) {
-//            String[] msgParts = msg.split(":");
-//
-//            if (msgParts.length > 1) {
-//                if (msgParts[0].equals("DURATION")) {
-//                    int sensorDuration = Integer.parseInt(msgParts[1]);
-//
-//                    ((BaseApp)getApplicationContext()).setSensorDuration(sensorDuration);
-//                }
-//            }
-//        }
     }
 
     private int findFrontFacingCamera()
@@ -479,17 +466,17 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
 
                 @Override
                 public void onStart() {
-                    Log.i("FFMPEG", "FFMPEG started");
+                    mLog.info("FFMPEG started");
                 }
 
                 @Override
                 public void onProgress(String message) {
-                    Log.i("FFMPEG", message);
+                    mLog.info("FFMPEG: " + message);
                     if (message.contains("pts_time")) {
                         String[] info = message.split(":");
                         String[] ts = info[3].split(" ");
 
-                        Log.i("FFMPEG", ts[0]);
+                        mLog.info("FFMPEG: " + ts[0]);
 
                         mFrameListTimestamps.add(Float.parseFloat(ts[0]));
                     }
@@ -502,8 +489,8 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
 
                 @Override
                 public void onSuccess(String message) {
-                    Log.i("FFMPEG", "FFMPEG succeeded");
-                    Log.i("FFMPEG", message);
+                    mLog.info("FFMPEG succeeded");
+                    mLog.info("FFMPEG: " + message);
 
                     Thread thread = new Thread() {
                         @Override
@@ -552,7 +539,7 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
                                         editor.putFloat("videoFlashTime", videoFlashTime);
                                         editor.commit();
 
-                                        Log.i("BMP", "LED on at: " +  videoFlashTime);
+                                        mLog.info("LED on at: " +  videoFlashTime);
                                         ledDetected = true;
                                         mHud.dismiss();
 
@@ -585,6 +572,19 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
                                 }
                                 count++;
                             }
+                            if (!ledDetected) {
+                                VideoRecorderActivity.this.runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        ImageView imageView = new ImageView(VideoRecorderActivity.this);
+                                        imageView.setBackgroundResource(R.drawable.error_mark);
+                                        mHud = KProgressHUD.create(VideoRecorderActivity.this)
+                                                .setCustomView(imageView)
+                                                .setLabel("Didn't detect flash!")
+                                                .setCancellable(true)
+                                                .show();
+                                    }
+                                });
+                            }
                         }
                     };
 
@@ -594,7 +594,7 @@ public class VideoRecorderActivity extends Activity implements PeerDevComm.PeerL
 
                 @Override
                 public void onFinish() {
-                    Log.i("TAG", "FFMPEG finish");
+                    mLog.info("FFMPEG finish");
                 }
             });
         } catch (Exception e) {

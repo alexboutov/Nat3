@@ -16,8 +16,8 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.IBinder;
 import android.support.v7.app.NotificationCompat;
-import android.util.Log;
-import android.widget.Toast;
+
+import org.apache.log4j.Logger;
 
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
@@ -28,13 +28,13 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
-import static android.os.Environment.DIRECTORY_DOCUMENTS;
-
 /**
  * Created by alex.boutov@gmail.com on 2/20/2017.
  */
 
 public class NataDataCollectService extends Service {
+    private final Logger mLog = Logger.getLogger(NataDataCollectService.class);
+
     private Context context = this;
     Intent superintent;
     private AllSensorEventListener mSensorEventListener;
@@ -101,33 +101,6 @@ public class NataDataCollectService extends Service {
 
     public void setListener(NataDataCollectListener listener) {
         mDataCollectListener = listener;
-    }
-
-    @Override
-    public void onDestroy(){
-        super.onDestroy();
-        showMyToast("onDestroy MyService");
-    }
-    public void showMyToast (String s){
-        Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
-    }
-    public void showMyStringToast (String[] s){
-        for (int i = 0; i < s.length; i++) {
-            Toast.makeText(this, s[i], Toast.LENGTH_SHORT).show();
-        }
-    }
-    public File getDocumentsStorageDir (Context context, String documents) {
-        // Get the directory for the app's private pictures directory.
-        File file = new File(context.getExternalFilesDir(
-                DIRECTORY_DOCUMENTS), documents);
-        if (!file.mkdirs()) {
-            Log.d("WRITABLE", "Directory " + documents + " NOT created");
-            Log.d("WRITABLE", file.toString() + " NOT created");
-        }else{
-            Log.d("WRITABLE", "Directory " + documents + " IS created");
-            Log.d("WRITABLE", file.toString() + " IS created");
-        }
-        return file;
     }
 
     private class AllSensorEventListener implements SensorEventListener {
@@ -198,8 +171,8 @@ public class NataDataCollectService extends Service {
 
             sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), sensorDelay);
             sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_FASTEST); // slower rate of magnetic field sampling
-//            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), sensorDelay);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), sensorDelay);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), sensorDelay);
+//            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), sensorDelay);
         }
 
         public void stop() {
@@ -299,15 +272,15 @@ public class NataDataCollectService extends Service {
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
-//            } else if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
-            } else if (sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+            } else if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
+//            } else if (sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
 
-//                String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
-//                        Float.toString(latestLinearAcceleration[0]) + "," + Float.toString(latestLinearAcceleration[1]) + "," + Float.toString(latestLinearAcceleration[2]) + "," +
-//                        Float.toString(P) + "\n";
                 String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
-                        Float.toString(accelerometer[0]) + "," + Float.toString(accelerometer[1]) + "," + Float.toString(accelerometer[2]) + "," +
+                        Float.toString(latestLinearAcceleration[0]) + "," + Float.toString(latestLinearAcceleration[1]) + "," + Float.toString(latestLinearAcceleration[2]) + "," +
                         Float.toString(P) + "\n";
+//                String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
+//                        Float.toString(accelerometer[0]) + "," + Float.toString(accelerometer[1]) + "," + Float.toString(accelerometer[2]) + "," +
+//                        Float.toString(P) + "\n";
 
                 try {
                     buffOut.write(logStr.getBytes());
@@ -388,9 +361,9 @@ public class NataDataCollectService extends Service {
     private void doFlash() {
         boolean flashLightIsThere = getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH);
         if (flashLightIsThere){
-            Log.i("flashLightIsThere", "flashLightIsThere = TRUE");
+            mLog.info("flashLightIsThere = TRUE");
         }else {
-            Log.i("flashLightIsThere", "flashLightIsThere = FALSE");        }
+            mLog.info("flashLightIsThere = FALSE");        }
         // flash camera light for synching with the external video camera
         //from http://stackoverflow.com/questions/6068803/how-to-turn-on-camera-flash-light-programmatically-in-android
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

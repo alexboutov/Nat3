@@ -4,8 +4,9 @@ package com.natatometry.utils;
 import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
 import android.widget.Toast;
+
+import org.apache.log4j.Logger;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -20,6 +21,8 @@ import java.net.Socket;
  * socket connection with the WiFi Peer and writing the file
  */
 public class FileTransferService extends IntentService {
+
+    private final static Logger mLog = Logger.getLogger(FileTransferService.class);
 
     private static final int SOCKET_TIMEOUT = 5000;
     public static final String ACTION_SEND_FILE = "com.example.android.wifidirect.SEND_FILE";
@@ -52,7 +55,7 @@ public class FileTransferService extends IntentService {
             int port = intent.getExtras().getInt(EXTRAS_PORT);
 
             try {
-                Log.d("", "Opening client socket - ");
+                mLog.debug("Opening client socket - ");
                 int retry = 10;
 
                 socket.bind(null);
@@ -65,21 +68,21 @@ public class FileTransferService extends IntentService {
                 while (!socket.isConnected() && retry > 0);
 
                 if (socket.isConnected()) {
-                    Log.d("", "Client socket - " + socket.isConnected());
+                    mLog.debug("Client socket - " + socket.isConnected());
                     OutputStream stream = socket.getOutputStream();
 //                    ContentResolver cr = context.getContentResolver();
                     InputStream is = null;
                     try {
                         is = new FileInputStream(filePath);
                         copyFile(is, stream);  //send the file to the peer
-                        Log.d("", "Client: Data written");
+                        mLog.debug("Client: Data written");
                         Toast.makeText(context, "File Transfer Complete", Toast.LENGTH_LONG).show();
                     } catch (FileNotFoundException e) {
-                        Log.d("", e.toString());
+                        mLog.error(e.toString(), e);
                     }
                 }
             } catch (IOException e) {
-                Log.e("", e.getMessage());
+                mLog.error(e.getMessage(), e);
             } finally {
                 if (socket != null) {
                     if (socket.isConnected()) {
@@ -107,7 +110,7 @@ public class FileTransferService extends IntentService {
             out.close();
             inputStream.close();
         } catch (IOException e) {
-            Log.d("", e.toString());
+            mLog.error(e.toString(), e);
             return false;
         }
         return true;

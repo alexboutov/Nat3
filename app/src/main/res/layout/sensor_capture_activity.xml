@@ -10,36 +10,8 @@
         android:stretchColumns="1"
         android:shrinkColumns="0" >
 
-        <TableRow
-            android:id="@+id/tableRow2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" >
-
-            <RelativeLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="17dp"
-                android:layout_marginLeft="22dp">
-
-                <TextView
-                    android:id="@+id/procSwitchLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sensor Processing: "/>
-
-                <Switch
-                    android:id="@+id/processing_on_off"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_toRightOf="@id/procSwitchLabel"
-                    android:switchMinWidth="56dp"/>
-            </RelativeLayout>
-
-
-        </TableRow>
-
         <View
-            android:layout_width="1dp"
+            android:layout_width="match_parent"
             android:layout_height="20dp"/>
 
         <TableRow
@@ -372,5 +344,26 @@
         </TableRow>
 
     </TableLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="50dp"/>
+
+    <Button
+        android:id="@+id/processing_on_off"
+
+        android:text="Stop Sensor\nData Collection"
+        android:textColor="#FFFFFF"
+        android:textSize="25sp"
+
+        android:layout_width="270dp"
+        android:layout_height="60dp"
+        android:layout_gravity="center_horizontal"
+        android:background="@drawable/buttonshape"
+        android:shadowColor="#A8A8A8"
+        android:shadowDx="0"
+        android:shadowDy="0"
+        android:shadowRadius="5"
+        />
 
 </LinearLayout>

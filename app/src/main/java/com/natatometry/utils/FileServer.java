@@ -3,10 +3,12 @@ package com.natatometry.utils;
 import android.content.Context;
 import android.os.AsyncTask;
 import android.os.Environment;
-import android.util.Log;
 import android.widget.Toast;
 
+import com.natatometry.MainActivity;
 import com.natatometry.sensorcapture.SensorCaptureActivity;
+
+import org.apache.log4j.Logger;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -23,7 +25,8 @@ import java.net.Socket;
 
 public class FileServer extends AsyncTask<Void, Void, String> {
 
-    private String TAG = "FileServer";
+    private final Logger mLog = Logger.getLogger(MainActivity.class);
+
     private Context context;
     private FileServerListener mFileServerListener;
 
@@ -39,9 +42,9 @@ public class FileServer extends AsyncTask<Void, Void, String> {
     protected String doInBackground(Void... params) {
         try {
             ServerSocket serverSocket = new ServerSocket(8988);
-            Log.d(TAG, "Server: Socket opened");
+            mLog.debug("Server: Socket opened");
             Socket client = serverSocket.accept();
-            Log.d(TAG, "Server: connection done");
+            mLog.debug("Server: connection done");
             final File f = new File(Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/" + SensorCaptureActivity.SENSOR_DATA_FILENAME);
 
             File dirs = new File(f.getParent());
@@ -49,13 +52,13 @@ public class FileServer extends AsyncTask<Void, Void, String> {
                 dirs.mkdirs();
             f.createNewFile();
 
-            Log.d(TAG, "server: copying files " + f.toString());
+            mLog.debug("Server: copying files " + f.toString());
             InputStream inputstream = client.getInputStream();
             FileTransferService.copyFile(inputstream, new FileOutputStream(f));  //read a file from the input stream to a local file
             serverSocket.close();
             return f.getAbsolutePath();
         } catch (IOException e) {
-            Log.e(TAG, e.getMessage());
+            mLog.error(e.getMessage(), e);
             return null;
         }
     }

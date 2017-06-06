@@ -7,9 +7,11 @@ import android.hardware.Camera;
 import android.hardware.Camera.PreviewCallback;
 import android.os.Build;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.ViewGroup.LayoutParams;
 
+import com.natatometry.MainActivity;
+
+import org.apache.log4j.Logger;
 import org.opencv.android.CameraBridgeViewBase;
 import org.opencv.core.Core;
 import org.opencv.core.CvType;
@@ -21,8 +23,9 @@ import java.util.List;
 
 public class PortraitCameraView extends CameraBridgeViewBase implements PreviewCallback
 {
+    private final Logger mLog = Logger.getLogger(MainActivity.class);
+
     private static final int MAGIC_TEXTURE_ID = 10;
-    private static final String TAG = "JavaCameraView";
 
     private byte mBuffer[];
     private Mat[] mFrameChain;
@@ -57,7 +60,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
     }
 
     protected boolean initializeCamera(int width, int height) {
-        Log.d(TAG, "Initialize java camera");
+        mLog.debug("Initialize java camera");
         boolean result = true;
         synchronized (this) {
             mCamera = null;
@@ -73,7 +76,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
                         mCameraId = i;
                         connected = true;
                     } catch (RuntimeException e) {
-                        Log.e(TAG, "Camera #" + i + "failed to open: " + e.getMessage());
+                        mLog.error("Camera #" + i + "failed to open: " + e.getMessage(), e);
                     }
                     if (connected) break;
                 }
@@ -84,7 +87,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
 	        /* Now set camera parameters */
             try {
                 Camera.Parameters params = mCamera.getParameters();
-                Log.d(TAG, "getSupportedPreviewSizes()");
+                mLog.debug("getSupportedPreviewSizes()");
                 List<Camera.Size> sizes = params.getSupportedPreviewSizes();
 
                 if (sizes != null) {
@@ -92,7 +95,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
                     Size frameSize = calculateCameraFrameSize(sizes, new JavaCameraSizeAccessor(), height, width); //use turn around values here to get the correct prev size for portrait mode
 
                     params.setPreviewFormat(ImageFormat.NV21);
-                    Log.d(TAG, "Set preview size to " + Integer.valueOf((int)frameSize.width) + "x" + Integer.valueOf((int)frameSize.height));
+                    mLog.debug("Set preview size to " + Integer.valueOf((int)frameSize.width) + "x" + Integer.valueOf((int)frameSize.height));
                     params.setPreviewSize((int)frameSize.width, (int)frameSize.height);
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH)
@@ -146,7 +149,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
                         mCamera.setPreviewDisplay(null);
 
 	                /* Finally we are ready to start the preview */
-                    Log.d(TAG, "startPreview");
+                    mLog.debug("startPreview");
                     mCamera.startPreview();
                 }
                 else
@@ -187,12 +190,12 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
 	     * 2. We need to start thread which will be getting frames
 	     */
 	    /* First step - initialize camera connection */
-        Log.d(TAG, "Connecting to camera");
+        mLog.debug("Connecting to camera");
         if (!initializeCamera(width, height))
             return false;
 
 	    /* now we can start update thread */
-        Log.d(TAG, "Starting processing thread");
+        mLog.debug("Starting processing thread");
         mStopThread = false;
         mThread = new Thread(new CameraWorker());
         mThread.start();
@@ -204,14 +207,14 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
 	    /* 1. We need to stop thread which updating the frames
 	     * 2. Stop camera and release it
 	     */
-        Log.d(TAG, "Disconnecting from camera");
+        mLog.debug("Disconnecting from camera");
         try {
             mStopThread = true;
-            Log.d(TAG, "Notify thread");
+            mLog.debug("Notify thread");
             synchronized (this) {
                 this.notify();
             }
-            Log.d(TAG, "Wating for thread");
+            mLog.debug("Wating for thread");
             if (mThread != null)
                 mThread.join();
         } catch (InterruptedException e) {
@@ -225,7 +228,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
     }
 
     public void onPreviewFrame(byte[] frame, Camera arg1) {
-        Log.d(TAG, "Preview Frame received. Frame size: " + frame.length);
+        mLog.debug("Preview Frame received. Frame size: " + frame.length);
         synchronized (this) {
             mFrameChain[1 - mChainIdx].put(0, 0, frame);
             this.notify();
@@ -281,7 +284,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
                     try {
                         PortraitCameraView.this.wait();
                     } catch (InterruptedException e) {
-                        Log.e(TAG, "CameraWorker interrupted", e);
+                        mLog.error("CameraWorker interrupted", e);
                     }
                 }
 
@@ -291,7 +294,7 @@ public class PortraitCameraView extends CameraBridgeViewBase implements PreviewC
                     mChainIdx = 1 - mChainIdx;
                 }
             } while (!mStopThread);
-            Log.d(TAG, "Finish processing thread");
+            mLog.debug("Finish processing thread");
         }
     }
 }

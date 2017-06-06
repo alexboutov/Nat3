@@ -30,4 +30,6 @@ dependencies {
     compile "de.mrmaffen:vlc-android-sdk:2.0.6"
     compile project(':openCVLibrary320')
     compile 'com.writingminds:FFmpegAndroid:0.3.2'
+    compile group: 'de.mindpipe.android', name: 'android-logging-log4j', version: '1.0.3'
+    compile group: 'log4j', name: 'log4j', version: '1.2.17'
 }

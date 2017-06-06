@@ -1,8 +1,8 @@
 package com.natatometry.utils;
 
 import android.graphics.Bitmap;
-import android.util.Log;
 
+import org.apache.log4j.Logger;
 import org.opencv.android.Utils;
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
@@ -23,12 +23,12 @@ import java.util.List;
 
 public class LedOnOffDetector
 {
-    private static final String TAG = "LedOnOffDetector";
+    private final Logger mLog = Logger.getLogger(LedOnOffDetector.class);
     private Bitmap mProcessedImg;
 
     public LedOnOffDetector()
     {
-        Log.i(TAG, "Instantiated new " + this.getClass());
+        mLog.info("Instantiated new " + this.getClass());
     }
 
     //    public int process(CvCameraViewFrame inputFrame, Rect roi)
@@ -52,13 +52,13 @@ public class LedOnOffDetector
 
         // detect the brightest point in the image and use that to set the threshold
         Core.MinMaxLocResult mm = Core.minMaxLoc(roiImg);
-        Log.e("MINMAX", Double.toString(mm.maxVal));
+        mLog.error("MINMAX: " + Double.toString(mm.maxVal));
         double thresh = 220.0;//(int)(0.95 * mm.maxVal);
         Imgproc.threshold(roiImg, roiImg, thresh, 255, Imgproc.THRESH_BINARY);
 
         // find the LED and draw a rectangle around it
         numLedsDetected = findLed(roiImg);
-        Log.e(TAG, "Num bright spots detected: " + numLedsDetected);
+        mLog.error("Num bright spots detected: " + numLedsDetected);
 
         // convert to bitmap for display
         mProcessedImg = Bitmap.createBitmap(roiImg.cols(), roiImg.rows(), Bitmap.Config.ARGB_8888);
