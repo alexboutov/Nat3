@@ -98,7 +98,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private float mVideoStartupOffsetTime;
 
     private float RATE_SCALAR = 1.0f;  //playback at rate
-    private final float SYNC_FUDGE_FACTOR = 0.0f;
+    private final float SYNC_FUDGE_FACTOR = 1.0f;
     private final float PLOT_LINE_WIDTH = 15.0f;
 
     /** Called when the activity is first created. */
