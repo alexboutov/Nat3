@@ -1,6 +1,11 @@
 package com.natatometry;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.Handler;
 
 import org.apache.log4j.Logger;
 
@@ -35,6 +40,7 @@ public class PeerDevComm {
     private String mPeerIpAddress;
     private final int PORT = 6770;
     private boolean mIsConnected;
+    private final String SEND_MSG_INTENT = "com.natatometry.sendMsg";
 
     private PeerDevComm() {
         mInstance = null;
@@ -70,6 +76,7 @@ public class PeerDevComm {
     public void doConnectPeer() {
 
         if (mInitialized) {
+            mLog.info("Connecting to Wifi Direct peer...");
             if (mGroupOwner) {
                 /* this device is the group owner
                  * 1. setup a server socket
@@ -90,10 +97,11 @@ public class PeerDevComm {
     }
 
     public void sendMsg(String msg) {
-        try {
-            mPeerComm.sendMsg(msg);
-        } catch (Exception ex) {
-            ex.printStackTrace();
+        if (mIsConnected) {
+            mLog.debug("Sending Message: " + msg);
+            Intent intent = new Intent(SEND_MSG_INTENT);
+            intent.putExtra("msg", msg);
+            BaseApp.getContext().sendBroadcast(intent);
         }
     }
 
@@ -104,7 +112,12 @@ public class PeerDevComm {
     public void closeConnection() {
         try {
             mPeerComm.mCancel = true;
-            mPeerComm.socket.close();
+
+//            if (mPeerComm.bw != null)
+//                mPeerComm.bw.close();
+
+            if ((mPeerComm != null) && (mPeerComm.socket != null))
+                mPeerComm.socket.close();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -139,9 +152,32 @@ public class PeerDevComm {
         protected Socket socket;
         protected BufferedWriter bw;
         protected boolean mCancel;
+        protected Handler mHandler;
 
-        public void sendMsg(final String msg) {
+        protected DirectComm() {
+
+            mHandler = new Handler();
+            Thread thread = new Thread() {
+                @Override
+                public void run() {
+                    IntentFilter filter = new IntentFilter(SEND_MSG_INTENT);
+                    BroadcastReceiver receiver = new BroadcastReceiver() {
+                        @Override
+                        public void onReceive(Context context, Intent intent) {
+                            String msg =  intent.getExtras().getString("msg");
+                            sendMsg(msg);
+                        }
+                    };
+                    BaseApp.getContext().registerReceiver(receiver, filter);
+                }
+            };
+
+            thread.start();
+        }
+
+        private void sendMsg(final String msg) {
             try {
+                mLog.debug("Sending message to peer: " + msg);
                 //Sending msg to the client
                 bw.write(msg);
 //                mActivity.runOnUiThread(new Runnable() {
@@ -153,9 +189,11 @@ public class PeerDevComm {
                 bw.flush();
             } catch (Exception e) {
                 e.printStackTrace();
-                mIsConnected = false;
-                closeConnection();
-                mPeerConnStateListener.notifyPeerDisconnected();
+                if (mIsConnected) {
+                    mIsConnected = false;
+                    closeConnection();
+                    mPeerConnStateListener.notifyPeerDisconnected();
+                }
             }
         }
     }
@@ -234,9 +272,11 @@ public class PeerDevComm {
                     } finally {
                         //Closing the socket
                         try {
-                            mIsConnected = false;
                             socket.close();
-                            mPeerConnStateListener.notifyPeerDisconnected();
+                            if (mIsConnected) {
+                                mIsConnected = false;
+                                mPeerConnStateListener.notifyPeerDisconnected();
+                            }
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -309,9 +349,11 @@ public class PeerDevComm {
                         mLog.error("Server socket exception", e);
                     } finally {
                         try {
-                            mIsConnected = false;
                             socket.close();
-                            mPeerConnStateListener.notifyPeerDisconnected();
+                            if (mIsConnected) {
+                                mIsConnected = false;
+                                mPeerConnStateListener.notifyPeerDisconnected();
+                            }
                         } catch (Exception e) {
                         }
                     }

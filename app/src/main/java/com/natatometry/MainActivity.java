@@ -311,7 +311,7 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
                         mHandler.postDelayed(mRunnable, 2000);
                     }
                 };
-                mHandler.postDelayed(mRunnable, 2000);
+                mHandler.postDelayed(mRunnable, 10000);
             }
         });
         PeerDevComm pdc = PeerDevComm.instance();
@@ -456,20 +456,22 @@ public class MainActivity extends AppCompatActivity implements WifiP2pManager.Ch
             public void run() {
                 MainActivity.this.runOnUiThread(new Runnable() {
                     public void run() {
-                        if (mHandler != null)
+                        if (mHandler != null) {
                             mHandler.removeCallbacks(mRunnable);
+                            mLog.info("Stopping keep alive messages");
+                        }
+                        final Handler handler = new Handler();
+                        handler.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                PeerDevComm pdc = PeerDevComm.instance();
+                                pdc.doConnectPeer();
+                            }
+                        }, 3000);
                     }
                 });
             }
         }.start();
-        final Handler handler = new Handler();
-        handler.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                PeerDevComm pdc = PeerDevComm.instance();
-                pdc.doConnectPeer();
-            }
-        }, 3000);
     }
 
     @Override
