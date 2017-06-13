@@ -1,0 +1,941 @@
+06-13 09:09:15.569 1560-2448/? D/SamsungAlarmManager: Expired : 8
+06-13 09:09:15.570 1560-2448/? E/AlarmManager: No more alarm at this time. nowELAPSED=503205160 batch.start=503236593 mNextWakeup=503236593 mNextNonWakeup=503205159 mAlarmBatches.size=39
+06-13 09:09:15.570 1560-2448/? E/AlarmManager: Batch 1 size = 5 : 503236593, Batch 2 size = 1 : 503249590, Batch 3 size = 1 : 503265795
+06-13 09:09:15.573 1560-2448/? I/SamsungAlarmManager: setLocked to kernel - T:2 / 20170613T090947, SetElapsed=503236593, nowELAPSED=503205161
+                                                      
+                                                      --------- beginning of main
+06-13 09:09:16.087 2665-2665/? D/HeadsetPhoneState: Signal level : previous=3 curr=3
+06-13 09:09:16.087 2725-3009/? D/NetworkController.MobileSignalController(0/2): onSignalStrengthsChanged signalStrength=SignalStrength: 99 99 -76 -30 -120 -1 -1 26 -94 -12 40 2147483647 2147483647 0x3040 gsm|lte level=3
+06-13 09:09:16.087 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:16.087 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:16.101 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:16.366 3738-3738/? D/io_stats: !@   8,0 r 793010 33304432 w 928158 15335784 d 94485 3429244 f 366756 366631 iot 1225360 682826 th 381644 0 0 pt 0 inp 0 0 233554.747
+06-13 09:09:17.519 987-2002/? E/NetlinkEvent: NetlinkEvent::FindParam(): Parameter 'LABEL' not found
+06-13 09:09:17.536 3568-3586/? D/EPDG -- [NETMGMT]: Interface Data activity changed : label: 0 : active: false
+06-13 09:09:17.731 2652-2797/? I/System.out: Broadcasting: Intent { act=com.sec.android.LTE_WIDEBAND_INFO flg=0x10000000 launchParam=MultiScreenLaunchParams { mDisplayId=0 mFlags=0 } (has extras) }
+06-13 09:09:17.736 2652-2797/? I/System.out: Broadcasting: Intent { act=com.sec.intent.action.SARDEVICE_CP flg=0x10000000 launchParam=MultiScreenLaunchParams { mDisplayId=0 mFlags=0 } (has extras) }
+06-13 09:09:17.741 2725-3009/? D/NetworkController: onReceive: intent=Intent { act=com.sec.android.LTE_WIDEBAND_INFO flg=0x10000010 launchParam=MultiScreenLaunchParams { mDisplayId=0 mFlags=0 } bqHint=0 (has extras) }
+06-13 09:09:17.741 2725-3009/? D/NetworkController.MobileSignalController(0/2): LTE WIDEBAND : mCurrentState.isCAIndicator = false
+06-13 09:09:17.741 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:17.741 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:17.756 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:17.764 2652-4056/? I/System.out: Broadcast completed: result=0
+06-13 09:09:17.765 1560-1560/? D/InputManager: received SARDEVICE_CP, callAction = off deviceID = 2 cableConnection = 0
+06-13 09:09:17.786 1560-1560/? D/SensorManager: unregisterListener ::   
+06-13 09:09:17.788 2652-5042/? I/System.out: Broadcast completed: result=0
+06-13 09:09:18.066 8517-8601/? I/PlayCommon: [755] com.google.android.play.a.g.e(220): Preparing logs for uploading
+06-13 09:09:18.069 8517-8601/? I/PlayCommon: [755] com.google.android.play.a.g.e(224): No file ready to send
+06-13 09:09:18.871 19541-19541/? I/FIPS_bssl: FIPS (v1.1) approved mode (1) | 19541 | app_process
+06-13 09:09:18.871 19541-19541/? D/SecurityManagerNative: SecurityManagerNative v2.7.2.2 On 64bit PLATFORM With BORINGSSL
+06-13 09:09:18.882 19541-19541/? E/appproc: Enhanced Zygote ASLR: ro.knox.enhance.zygote.aslr != 1. Enhanced Zygote ASLR is DISABLED!
+06-13 09:09:18.882 19541-19541/? D/AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+06-13 09:09:18.885 19541-19541/? D/AndroidRuntime: CheckJNI is OFF
+06-13 09:09:18.888 19541-19541/? D/AndroidRuntime: addProductProperty: start
+06-13 09:09:18.991 19541-19541/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(38): _init: Version 1.1 Build # 3532
+06-13 09:09:18.991 19541-19541/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(43): _init: _init() was called
+06-13 09:09:19.008 19541-19541/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:19.008 19541-19541/? I/MLDAP:            libMLDAP/MLDAP.c:  53:  MLDAP_LIB v1.1.15
+06-13 09:09:19.008 19541-19541/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:19.080 19541-19541/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl
+06-13 09:09:19.100 19541-19541/? D/ICU: No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+06-13 09:09:19.130 19541-19541/? I/Enhanced Zygote ASLR: DISABLED!
+06-13 09:09:19.131 19541-19541/? I/Radio-JNI: register_android_hardware_Radio DONE
+06-13 09:09:19.140 19541-19541/? D/ReflectionHelper: loadKlass() : caller=android.app.Activity.<clinit>:7525 <bottom of call stack> 
+06-13 09:09:19.141 19541-19541/? D/ReflectionHelper: Reflecting method.....  class <onScreenChanged>
+06-13 09:09:19.142 19541-19541/? E/SemAffinityControl: SemAffinityControl: registerfunction enter
+06-13 09:09:19.157 19541-19541/? D/AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+06-13 09:09:19.173 19541-19549/? W/MessageQueue: Handler (android.os.Handler) {d8314a8} sending message to a Handler on a dead thread
+                                                 java.lang.IllegalStateException: Handler (android.os.Handler) {d8314a8} sending message to a Handler on a dead thread
+                                                     at android.os.MessageQueue.enqueueMessage(MessageQueue.java:543)
+                                                     at android.os.Handler.enqueueMessage(Handler.java:643)
+                                                     at android.os.Handler.sendMessageAtTime(Handler.java:612)
+                                                     at android.os.Handler.sendMessageDelayed(Handler.java:582)
+                                                     at android.os.Handler.post(Handler.java:338)
+                                                     at android.os.ResultReceiver$MyResultReceiver.send(ResultReceiver.java:57)
+                                                     at com.android.internal.os.IResultReceiver$Stub.onTransact(IResultReceiver.java:58)
+                                                     at android.os.Binder.execTransact(Binder.java:573)
+06-13 09:09:19.173 19541-19541/? I/art: System.exit called, status: 0
+06-13 09:09:19.173 19541-19541/? I/AndroidRuntime: VM exiting with result code 0.
+06-13 09:09:19.174 19541-19541/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter
+06-13 09:09:19.174 19541-19541/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter2
+06-13 09:09:19.174 19541-19541/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - mSource2
+06-13 09:09:19.174 19541-19541/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Exit
+06-13 09:09:19.253 2725-3009/? D/NetworkController.MobileSignalController(0/2): onSignalStrengthsChanged signalStrength=SignalStrength: 99 99 -76 -30 -120 -1 -1 27 -94 -14 -20 2147483647 2147483647 0x3040 gsm|lte level=3
+06-13 09:09:19.253 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:19.253 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:19.253 2665-2665/? D/HeadsetPhoneState: Signal level : previous=3 curr=3
+06-13 09:09:19.263 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:19.718 1560-6690/? D/BatteryService: !@BatteryListener : batteryPropertiesChanged!
+06-13 09:09:19.720 1560-6690/? D/BatteryService: level:91, scale:100, status:2, health:2, present:true, voltage: 4199, temperature: 263, technology: Li-ion, AC powered:false, USB powered:true, POGO powered:false, Wireless powered:false, icon:17303688, invalid charger:0, maxChargingCurrent:0, maxChargingVoltage:0, chargeCounter:0
+06-13 09:09:19.720 1560-6690/? D/BatteryService: online:4, current avg:89, charge type:2, power sharing:false, high voltage charger:false, capacity:280000, batterySWSelfDischarging:false, misc_event:0, current_now:77
+06-13 09:09:19.720 1560-1560/? D/BatteryService: Sending ACTION_BATTERY_CHANGED.
+06-13 09:09:19.729 1560-1560/? V/UiModeManager: updateLocked: null action, mDockState=0, category=null
+06-13 09:09:19.729 1560-1560/? D/UiModeManager: updateConfigurationLocked: mDockState=0; mCarMode=false; mNightMode=1; uiMode=17
+06-13 09:09:19.731 1560-1560/? D/GameManagerService: new battery level: 91
+06-13 09:09:19.736 2725-2725/? D/KeyguardUpdateMonitor: received broadcast android.intent.action.BATTERY_CHANGED
+06-13 09:09:19.737 2725-2725/? D/KeyguardUpdateMonitor: handleBatteryUpdate
+06-13 09:09:19.742 2652-2652/? D/PhoneApp: PhoneAppBroadcastReceiver onReceive android.intent.action.BATTERY_CHANGED
+06-13 09:09:19.742 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - isLowBatterySoundScheduled: false
+06-13 09:09:19.742 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - isPlayNow: false
+06-13 09:09:19.743 2652-2652/? D/TelephonyExtensionManager: isSpeakerON - false
+06-13 09:09:19.744 4392-4414/? D/PeopleNotiListenerSvc: onEdgeNotificationRemoved() : pkg com.android.systemui,id=2131951673,extra=Bundle[mParcelledData.dataSize=84]
+06-13 09:09:19.744 2725-2725/? D/PowerUI: priorPlugType = 2 mPlugType =  2
+06-13 09:09:19.746 2725-2725/? D/PowerUI.Notification: showChargingNotice oldChargingType : 5 currentChargingType : 5 oldChargingTime : 3120000 mChargingTime : 3120000
+06-13 09:09:19.746 2725-2725/? D/PowerUI.Notification: There is no change about charging status, so return!
+06-13 09:09:19.747 2725-2725/? D/BatteryMeterDrawable: isSomethingChanged - false
+06-13 09:09:19.747 2725-2725/? D/BatteryMeterDrawable: isSomethingChanged - false
+06-13 09:09:19.749 2725-2725/? D/Tile.FlashlightTile: ACTION_BATTERY_CHANGED - Level :: 91, emEnabled :: false
+06-13 09:09:19.753 2665-2665/? V/HeadsetService: HeadsetService - Received Intent.ACTION_BATTERY_CHANGED
+06-13 09:09:19.754 2665-3862/? D/HeadsetStateMachine: Disconnected process message: 10, size: 0
+06-13 09:09:19.763 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - batteryStatus: 2
+06-13 09:09:19.764 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - batteryLevel: 91
+06-13 09:09:19.764 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - cancel
+06-13 09:09:19.764 1560-6705/? D/SamsungAlarmManager: Cancel Alarm calling from uid:1001 pid :2652 / op:PendingIntent{41cb92c: PendingIntentRecord{171b26a com.android.phone broadcastIntent}}
+06-13 09:09:19.765 2652-2652/? D/TelephonyExtension: Not stopping low battery tone
+06-13 09:09:19.817 19563-19563/? I/FIPS_bssl: FIPS (v1.1) approved mode (1) | 19563 | app_process
+06-13 09:09:19.817 19563-19563/? D/SecurityManagerNative: SecurityManagerNative v2.7.2.2 On 64bit PLATFORM With BORINGSSL
+06-13 09:09:19.827 19563-19563/? E/appproc: Enhanced Zygote ASLR: ro.knox.enhance.zygote.aslr != 1. Enhanced Zygote ASLR is DISABLED!
+06-13 09:09:19.828 19563-19563/? D/AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+06-13 09:09:19.831 19563-19563/? D/AndroidRuntime: CheckJNI is OFF
+06-13 09:09:19.833 19563-19563/? D/AndroidRuntime: addProductProperty: start
+06-13 09:09:19.930 19563-19563/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(38): _init: Version 1.1 Build # 3532
+06-13 09:09:19.930 19563-19563/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(43): _init: _init() was called
+06-13 09:09:19.947 19563-19563/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:19.947 19563-19563/? I/MLDAP:            libMLDAP/MLDAP.c:  53:  MLDAP_LIB v1.1.15
+06-13 09:09:19.947 19563-19563/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:20.010 19563-19563/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl
+06-13 09:09:20.030 19563-19563/? D/ICU: No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+06-13 09:09:20.058 19563-19563/? I/Enhanced Zygote ASLR: DISABLED!
+06-13 09:09:20.059 19563-19563/? I/Radio-JNI: register_android_hardware_Radio DONE
+06-13 09:09:20.068 19563-19563/? D/ReflectionHelper: loadKlass() : caller=android.app.Activity.<clinit>:7525 <bottom of call stack> 
+06-13 09:09:20.068 19563-19563/? D/ReflectionHelper: Reflecting method.....  class <onScreenChanged>
+06-13 09:09:20.069 19563-19563/? E/SemAffinityControl: SemAffinityControl: registerfunction enter
+06-13 09:09:20.085 19563-19563/? D/AndroidRuntime: Calling main entry com.android.commands.pm.Pm
+06-13 09:09:20.095 19563-19572/? W/MessageQueue: Handler (android.os.Handler) {9245ce5} sending message to a Handler on a dead thread
+                                                 java.lang.IllegalStateException: Handler (android.os.Handler) {9245ce5} sending message to a Handler on a dead thread
+                                                     at android.os.MessageQueue.enqueueMessage(MessageQueue.java:543)
+                                                     at android.os.Handler.enqueueMessage(Handler.java:643)
+                                                     at android.os.Handler.sendMessageAtTime(Handler.java:612)
+                                                     at android.os.Handler.sendMessageDelayed(Handler.java:582)
+                                                     at android.os.Handler.post(Handler.java:338)
+                                                     at android.os.ResultReceiver$MyResultReceiver.send(ResultReceiver.java:57)
+                                                     at com.android.internal.os.IResultReceiver$Stub.onTransact(IResultReceiver.java:58)
+                                                     at android.os.Binder.execTransact(Binder.java:573)
+06-13 09:09:20.096 19563-19563/? I/art: System.exit called, status: 0
+06-13 09:09:20.096 19563-19563/? I/AndroidRuntime: VM exiting with result code 0.
+06-13 09:09:20.097 19563-19563/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter
+06-13 09:09:20.097 19563-19563/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter2
+06-13 09:09:20.097 19563-19563/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - mSource2
+06-13 09:09:20.097 19563-19563/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Exit
+06-13 09:09:21.374 3738-3738/? D/io_stats: !@   8,0 r 793271 33312176 w 928168 15335828 d 94485 3429244 f 366822 366697 iot 1225510 682890 th 380124 0 0 pt 0 inp 0 0 233559.755
+06-13 09:09:23.125 19577-19577/? I/FIPS_bssl: FIPS (v1.1) approved mode (1) | 19577 | app_process
+06-13 09:09:23.125 19577-19577/? D/SecurityManagerNative: SecurityManagerNative v2.7.2.2 On 64bit PLATFORM With BORINGSSL
+06-13 09:09:23.136 19577-19577/? E/appproc: Enhanced Zygote ASLR: ro.knox.enhance.zygote.aslr != 1. Enhanced Zygote ASLR is DISABLED!
+06-13 09:09:23.136 19577-19577/? D/AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+06-13 09:09:23.140 19577-19577/? D/AndroidRuntime: CheckJNI is OFF
+06-13 09:09:23.143 19577-19577/? D/AndroidRuntime: addProductProperty: start
+06-13 09:09:23.181 19581-19581/? I/FIPS_bssl: FIPS (v1.1) approved mode (1) | 19581 | app_process
+06-13 09:09:23.181 19581-19581/? D/SecurityManagerNative: SecurityManagerNative v2.7.2.2 On 64bit PLATFORM With BORINGSSL
+06-13 09:09:23.192 19581-19581/? E/appproc: Enhanced Zygote ASLR: ro.knox.enhance.zygote.aslr != 1. Enhanced Zygote ASLR is DISABLED!
+06-13 09:09:23.193 19581-19581/? D/AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+06-13 09:09:23.196 19581-19581/? D/AndroidRuntime: CheckJNI is OFF
+06-13 09:09:23.198 19581-19581/? D/AndroidRuntime: addProductProperty: start
+06-13 09:09:23.237 19577-19577/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(38): _init: Version 1.1 Build # 3532
+06-13 09:09:23.237 19577-19577/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(43): _init: _init() was called
+06-13 09:09:23.254 19577-19577/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:23.254 19577-19577/? I/MLDAP:            libMLDAP/MLDAP.c:  53:  MLDAP_LIB v1.1.15
+06-13 09:09:23.254 19577-19577/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:23.282 19581-19581/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(38): _init: Version 1.1 Build # 3532
+06-13 09:09:23.283 19581-19581/? I/[saiv 1.1]: saiv_OnLoadJNI.cpp(43): _init: _init() was called
+06-13 09:09:23.300 19581-19581/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:23.300 19581-19581/? I/MLDAP:            libMLDAP/MLDAP.c:  53:  MLDAP_LIB v1.1.15
+06-13 09:09:23.300 19581-19581/? I/MLDAP:            libMLDAP/MLDAP.c:  53: ================================================
+06-13 09:09:23.320 19577-19577/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl
+06-13 09:09:23.342 19577-19577/? D/ICU: No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+06-13 09:09:23.367 19581-19581/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl
+06-13 09:09:23.376 19577-19577/? I/Enhanced Zygote ASLR: DISABLED!
+06-13 09:09:23.377 19577-19577/? I/Radio-JNI: register_android_hardware_Radio DONE
+06-13 09:09:23.386 19577-19577/? D/ReflectionHelper: loadKlass() : caller=android.app.Activity.<clinit>:7525 <bottom of call stack> 
+06-13 09:09:23.386 19577-19577/? D/ReflectionHelper: Reflecting method.....  class <onScreenChanged>
+06-13 09:09:23.387 19577-19577/? E/SemAffinityControl: SemAffinityControl: registerfunction enter
+06-13 09:09:23.393 19581-19581/? D/ICU: No timezone override file found: /data/misc/zoneinfo/current/icu/icu_tzdata.dat
+06-13 09:09:23.409 19577-19577/? D/AndroidRuntime: Calling main entry com.android.commands.wm.Wm
+06-13 09:09:23.411 19577-19577/? D/AndroidRuntime: Shutting down VM
+06-13 09:09:23.419 19581-19581/? I/Enhanced Zygote ASLR: DISABLED!
+06-13 09:09:23.420 19581-19581/? I/Radio-JNI: register_android_hardware_Radio DONE
+06-13 09:09:23.430 19581-19581/? D/ReflectionHelper: loadKlass() : caller=android.app.Activity.<clinit>:7525 <bottom of call stack> 
+06-13 09:09:23.430 19581-19581/? D/ReflectionHelper: Reflecting method.....  class <onScreenChanged>
+06-13 09:09:23.431 19581-19581/? E/SemAffinityControl: SemAffinityControl: registerfunction enter
+06-13 09:09:23.441 1560-3496/? E/Watchdog: !@Sync 7783 [13_Jun_09_09_23.441]
+06-13 09:09:23.442 19577-19577/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter
+06-13 09:09:23.442 19577-19577/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter2
+06-13 09:09:23.442 19577-19577/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - mSource2
+06-13 09:09:23.443 19577-19577/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Exit
+06-13 09:09:23.447 19581-19581/? D/AndroidRuntime: Calling main entry com.android.commands.am.Am
+06-13 09:09:23.461 1560-4288/? I/ActivityManager: START u0 {act=android.intent.action.MAIN typ=null flg=0x10000000 cmp=ComponentInfo{com.natatometry.natatometryapp/com.natatometry.MainActivity}} from uid 2000 on display 0
+06-13 09:09:23.466 1560-4288/? D/ActivityManager: ActivityRecord() Constructor : multiScreenAttrs=MultiScreenAttrs{mDisplayId=0, mBaseDisplayId=0, mBaseActivity=false}
+06-13 09:09:23.469 612-4767/? E/ANDR-PERF-MPCTL: Invalid profile no. 0, total profiles 0 only
+06-13 09:09:23.470 1560-4288/? D/CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 1324800  uid : 1000  pid : 1560  pkgName : AMS_RESUME@CPU_MIN@18
+06-13 09:09:23.470 1560-4288/? D/ActivityManager: mActivityResumeBooster.acquire()
+06-13 09:09:23.470 1560-4288/? D/ActivityManager: computeStackFocus: stackId=1
+06-13 09:09:23.471 1560-4288/? D/MultiScreenManagerService: createStack: stackId=1 createOnTop=true caller=com.android.server.am.ActivityStackSupervisor.getStack:2406 com.android.server.am.ActivityStarter.computeStackFocus:2480 com.android.server.am.ActivityStarter.setTaskFromReuseOrCreateNewTask:2171 com.android.server.am.ActivityStarter.startActivityUnchecked:1449 
+06-13 09:09:23.471 1560-4288/? D/ActivityManager: attachDisplay() : attach stack#1 to d0
+06-13 09:09:23.471 1560-4288/? D/MultiScreenManagerService: createStack: stackId=1 displayId=0 createOnTop=true
+06-13 09:09:23.471 1560-4288/? D/MultiScreenManagerService: createStack: stack=ActivityStack{e0818ad0 stackId=1, 0 tasks}
+06-13 09:09:23.471 1560-4288/? D/ActivityManager: computeStackFocus: New stack r=ActivityRecord{1cb63fbd0 u0 com.natatometry.natatometryapp/com.natatometry.MainActivity t-1} stackId=1
+06-13 09:09:23.472 1560-4288/? I/MultiWindowManagerService: setTaskDimensions: Task=TaskRecord{d6244d7d0 #115 A=com.natatometry.natatometryapp U=0 StackId=1 sz=1} minWidth=-1 minHeight=-1 maxWidth=-1 maxHeight=-1
+06-13 09:09:23.472 1560-4288/? D/ActivityManager: moveToFront() : reason=startedActivity setFocusedActivity isAttached=true TaskRecord{d6244d7d0 #115 A=com.natatometry.natatometryapp U=0 StackId=1 sz=1}
+06-13 09:09:23.473 1560-4288/? D/ActivityManager: setFocusStackUnchecked: reason=startedActivity setFocusedActivity focusCandidate=ActivityStack{e0818ad0 stackId=1, 1 tasks} caller=com.android.server.am.ActivityStack.moveToFront:873 com.android.server.am.ActivityStackSupervisor.moveActivityStackToFront:1994 
+06-13 09:09:23.473 1560-4288/? D/InputDispatcher: Focused application set to: xxxx
+06-13 09:09:23.474 1560-4288/? D/InputDispatcher: Focus left window: 4338
+06-13 09:09:23.475 1560-4288/? D/ActivityManager: resumeTopActivityInnerLocked() : #1 prevTask=TaskRecord{d6244d7d0 #115 A=com.natatometry.natatometryapp U=0 StackId=1 sz=1} next=ActivityRecord{1cb63fbd0 u0 com.natatometry.natatometryapp/com.natatometry.MainActivity t115} mFocusedStack=ActivityStack{e0818ad0 stackId=1, 1 tasks}
+06-13 09:09:23.475 1560-4288/? D/ActivityTrigger: ActivityTrigger activityPauseTrigger 
+06-13 09:09:23.475 1560-4288/? D/GameManagerService: sem_perfomance_mode: 0
+06-13 09:09:23.477 4338-4338/? D/Launcher: onPause, Launcher: 26212684
+06-13 09:09:23.477 4338-4338/? D/Launcher.HomeView: onPause
+06-13 09:09:23.477 4338-4338/? D/Launcher.Workspace: exitWidgetResizeMode. isClearResizeFrame is false
+06-13 09:09:23.479 1560-1898/? D/WindowManager: addWindow: android.view.ViewRootImpl$W@b6d702e displayId=0
+06-13 09:09:23.480 19581-19581/? D/AndroidRuntime: Shutting down VM
+06-13 09:09:23.480 1560-1898/? D/InputTransport: Input channel constructed: fd=597
+06-13 09:09:23.480 1560-1898/? D/InputTransport: Input channel constructed: fd=599
+06-13 09:09:23.481 1560-1898/? D/ViewRootImpl@9dd22a9[natatometryapp]: setView = DecorView@256c55c[natatometryapp] touchMode=true
+06-13 09:09:23.481 1560-6705/? D/ActivityManager: resumeTopActivityInnerLocked() : #1 prevTask=TaskRecord{13886b4d0 #2 A=com.sec.android.app.launcher U=0 StackId=0 sz=1} next=ActivityRecord{1cb63fbd0 u0 com.natatometry.natatometryapp/com.natatometry.MainActivity t115} mFocusedStack=ActivityStack{e0818ad0 stackId=1, 1 tasks}
+06-13 09:09:23.482 1560-6705/? D/MountService: getExternalStorageMountMode : 1
+06-13 09:09:23.482 1560-6705/? D/MountService: getExternalStorageMountMode : 3
+06-13 09:09:23.482 1560-6705/? D/MountService: getExternalStorageMountMode : final mountMode=1, uid : 10275, packageName : com.natatometry.natatometryapp
+06-13 09:09:23.493 1560-1898/? V/WindowManager: Relayout Window{75af7cfd0 u0 Starting com.natatometry.natatometryapp}: viewVisibility=0 req=1080x1848 WM.LayoutParams{(0,0)(fillxfill) sim=#20 ty=3 fl=#81830118 pfl=0x20011 wanim=0x1030465 vsysui=0x600 needsMenuKey=2 naviIconColor=0}
+06-13 09:09:23.494 714-714/? I/SurfaceFlinger: id=2183 createSurf (1x1),1 flag=404, oatatometry
+06-13 09:09:23.503 1560-6705/? I/ActivityManager: Start proc 19598:com.natatometry.natatometryapp/u0a275 for activity com.natatometry.natatometryapp/com.natatometry.MainActivity
+06-13 09:09:23.503 19598-19598/? E/Zygote: v2
+06-13 09:09:23.503 19598-19598/? I/libpersona: KNOX_SDCARD checking this for 10275
+06-13 09:09:23.503 19598-19598/? I/libpersona: KNOX_SDCARD not a persona
+06-13 09:09:23.505 19598-19598/? E/Zygote: accessInfo : 0
+06-13 09:09:23.505 19598-19598/? W/SELinux: SELinux selinux_android_compute_policy_index : Policy Index[2],  Con:u:r:zygote:s0 RAM:SEPF_SECMOBILE_7.0_0005, [-1 -1 -1 -1 0 1]
+06-13 09:09:23.507 19598-19598/? I/SELinux: SELinux: seapp_context_lookup: seinfo=untrusted, level=s0:c512,c768, pkgname=com.natatometry.natatometryapp 
+06-13 09:09:23.512 19581-19581/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter
+06-13 09:09:23.512 19581-19581/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Enter2
+06-13 09:09:23.512 19581-19581/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - mSource2
+06-13 09:09:23.512 19581-19581/? I/TMSDISP: AcsAndroidVirtualDisplayIntfImpl::~AcsAndroidVirtualDisplayIntfImpl - Exit
+06-13 09:09:23.513 19598-19598/? I/art: Late-enabling -Xcheck:jni
+06-13 09:09:23.516 4338-4338/? D/ViewRootImpl@dfc5b6f[LauncherActivity]: MSG_WINDOW_FOCUS_CHANGED 0
+06-13 09:09:23.522 24879-17639/? I/PBSessionCacheImpl: Deleted sessionId[109420496418663509] from persistence.
+06-13 09:09:23.533 1560-1898/? D/WindowManager: finishDrawingWindow: Window{75af7cfd0 u0 Starting com.natatometry.natatometryapp} mDrawState=DRAW_PENDING
+06-13 09:09:23.555 1560-4293/? D/SamsungAlarmManager: setInexact Intent (T:3/F:0/AC:false) 20170613T090933 - CU:10074/CP:24879
+06-13 09:09:23.555 1560-4293/? I/SamsungAlarmManager: setLocked to kernel - T:3 / 20170613T090933, SetElapsed=503223141, nowELAPSED=503213145
+06-13 09:09:23.556 19598-19598/? D/TimaKeyStoreProvider: TimaSignature is unavailable
+06-13 09:09:23.556 19598-19598/? D/ActivityThread: Added TimaKeyStore provider
+06-13 09:09:23.558 1560-6705/? I/ActivityManager: DSS on for com.natatometry.natatometryapp and scale is 1.0
+06-13 09:09:23.559 1560-6705/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:23.559 1560-6705/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:23.559 1560-6705/? V/WindowManager: rotationForOrientationLw(orient=0, last=0); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+06-13 09:09:23.559 1560-6705/? D/SamsungPhoneWindowManager: setRotationLw() : rotation=1
+06-13 09:09:23.559 1560-6705/? D/SamsungPhoneWindowManager: semDvfsWakeupBooster.acquire()
+06-13 09:09:23.560 1560-6705/? D/CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 2150400  uid : 1000  pid : 1560  pkgName : PWM_ROTATION@CPU_MIN@65
+06-13 09:09:23.561 1560-19615/? D/TspStateManagerInternal: update cmd=set_grip_data,2,1,60,10
+06-13 09:09:23.562 1560-6705/? D/InputDispatcher: setInputDispatchMode: enabled=1, frozen=1
+06-13 09:09:23.563 714-714/? I/SurfaceFlinger: id=2184 createSurf (1080x1920),2 flag=4, TcreenshotS
+06-13 09:09:23.574 714-714/? I/SurfaceFlinger: Disp[0] Orientation 0=>1
+06-13 09:09:23.575 1560-6705/? I/ActivityManager: Config changes=480 {0 1.0 themeSeq = 0 showBtnBg = 0 311mcc480mnc [en_US] ldltr sw360dp w640dp h336dp 480dpi nrml long land finger -keyb/v/h -nav/h mkbd/h s.134}
+06-13 09:09:23.584 1560-6705/? I/SamsungPhoneWindowManager: setInitialDisplaySize - mMobileKeyboardHeight : 753
+06-13 09:09:23.584 1560-6705/? I/SamsungPhoneWindowManager: setInitialDisplaySize - mMobileKeyboardHeight Changed: 564
+06-13 09:09:23.592 1560-1836/? D/WindowManager: set systemUiVisibility of statusbar : vis= 0x608
+06-13 09:09:23.598 4400-4400/? W/AODDeviceStateConfigurationObserver: update: can not find any propertyType : CONFIG
+06-13 09:09:23.607 5438-5438/? I/CocktailBarPositionManager: onOrientationChanged position not dirty
+06-13 09:09:23.610 2725-2760/? D/WallpaperService: resized:[frame]Rect(0, 0 - 1080, 1920) [newConfig]2
+06-13 09:09:23.610 4154-4154/? I/NfcP2pEventManager: changeConfiguration() in NfcService
+06-13 09:09:23.613 4229-4229/? I/SecUISvc: onConfigurationChanged, dpi=480
+06-13 09:09:23.613 4229-4229/? D/SecUISvc: info=1080x1920, dpi=480, orientation=2
+06-13 09:09:23.619 5438-5438/? D/PanelDescriptionView: updateHelpView: Quick tools2130903040 --> 2130903040 helpview reapplied0
+06-13 09:09:23.620 1560-6705/? D/GameManagerService: sem_perfomance_mode: 0
+06-13 09:09:23.620 1560-1560/? D/GameManagerService: NotifyRunnable. pkg: com.natatometry.natatometryapp, type: 4, isMinimized: false, isTunableApp: false
+06-13 09:09:23.620 1560-1560/? D/GameManagerService: unexpected mPrevNotiType: -1
+06-13 09:09:23.621 5438-5438/? D/AbstractCocktailPanelView: setPanelVisible: CocktailPortraitRemotePanelView2 will be hidden: 13
+06-13 09:09:23.621 5438-5438/? D/CocktailBarPanelVisibilityManager: updateActivePanelView:  vis=false screenOn=true onTransit=false -hide: 13 current Active: 13
+06-13 09:09:23.621 5438-5438/? E/CocktailBarContainerView: updateContainerVisibility: 0
+06-13 09:09:23.622 5438-5438/? D/PeoplePanelContainer: onConfigurationChanged 
+06-13 09:09:23.622 1560-1560/? D/GameManagerService: onDisplayChanged. displyId: 0
+06-13 09:09:23.622 1560-1560/? D/GameManagerService: dpi: 480, longPixel: 1920, shortPixel: 1080
+06-13 09:09:23.622 5438-5438/? D/CocktailFeedsRemotePanel: updateConfiguration: invalid on non wake up 4
+06-13 09:09:23.622 5438-5438/? D/CocktailBarUiController: onConfigurationChanged : orientation = true densityDpi = false
+06-13 09:09:23.625 1560-2477/? I/InputReader: Reconfiguring input devices.  changes=0x00000004
+06-13 09:09:23.625 1560-2477/? I/InputReader: Device reconfigured: id=6, name='sec_touchscreen', size 1080x1920, orientation 1, mode 1, display id 0
+06-13 09:09:23.628 1560-1560/? D/Tethering: NAP Supported and not Wifi Model
+06-13 09:09:23.630 4706-4706/? V/SamsungIME: onConfigurationChanged
+06-13 09:09:23.630 4706-4706/? D/SamsungIME: onConfigurationChanged- Configuration.MOBILEKEYBOARD_COVERED_NO 
+06-13 09:09:23.633 5438-5438/? D/CocktailBarTriggerContainerView: setContainerGravityState: 0 --> 0
+06-13 09:09:23.635 2725-2835/? D/vol.VolumeDialogControl: onReceive ACTION_CONFIGURATION_CHANGED
+06-13 09:09:23.639 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 0, 0)
+06-13 09:09:23.643 4706-4706/? I/SamsungIME: [Before] hardKeyboardHidden(2) keyboardType(1)
+                                                      mHwKeyboardShown [isHWKeyboardOpen()] = false --> false
+06-13 09:09:23.643 4706-4706/? E/SamsungIME:          isHWKeyboardConnected() = false --> false
+06-13 09:09:23.644 4706-4706/? I/SamsungIME: [hasToCallSuper] true
+06-13 09:09:23.645 4706-4706/? I/SamsungIME: [IMI] onStartInput - caller packageName : com.sec.android.app.launcher
+06-13 09:09:23.645 4706-4706/? D/SamsungIME: onStartInput: No inputType, No imeOption, isInputViewShown = false, isExtractViewShown = false, isShowInputRequested = false, isConfigChanged = false, mIsFirstStartInput = false
+06-13 09:09:23.646 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:23.647 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 45, 546)
+06-13 09:09:23.649 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:23.651 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:23.652 5438-5438/? D/TrayStateTrigger: getTriggerMarginOnTop retY=356 halfHandleSize=273 getTriggerPosition=26.499998
+06-13 09:09:23.653 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:23.655 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:23.656 4154-4186/? D/ForegroundUtils: could not check pending caller
+06-13 09:09:23.657 1560-5749/? D/GameManagerService: identifyGamePackage. com.natatometry.natatometryapp
+06-13 09:09:23.657 1560-5749/? D/GameManagerService: identifyGamePackage. com.natatometry.natatometryapp
+06-13 09:09:23.658 5438-5438/? D/PanelDescriptionView: updateHelpView: Quick tools2130903040 --> 2130903040 helpview reapplied0
+06-13 09:09:23.659 2652-3493/? D/TelephonyProvider: query: match = 1
+06-13 09:09:23.659 5438-5438/? D/AbstractCocktailPanelView: setPanelVisible: CocktailPortraitRemotePanelView2 will be hidden: 13
+06-13 09:09:23.659 5438-5438/? D/CocktailBarPanelVisibilityManager: updateActivePanelView:  vis=false screenOn=true onTransit=false -hide: 13 current Active: 13
+06-13 09:09:23.659 5438-5438/? E/CocktailBarContainerView: updateContainerVisibility: 0
+06-13 09:09:23.659 5438-5438/? D/AbstractCocktailPanelView: setPanelVisible: CocktailPortraitRemotePanelView2 will be hidden: 13
+06-13 09:09:23.659 5438-5438/? D/CocktailBarPanelVisibilityManager: updateActivePanelView:  vis=false screenOn=true onTransit=false -hide: 13 current Active: 13
+06-13 09:09:23.659 5438-5438/? E/CocktailBarContainerView: updateContainerVisibility: 0
+06-13 09:09:23.660 5438-5438/? I/Utils: isCurrentUser current = 0, ownerId = 0
+06-13 09:09:23.660 5438-5438/? I/TrayVisibilityController: updateTrayVisible : State : 257 visible = 2 mCurrentVisible = 1
+06-13 09:09:23.660 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 0, 0)
+06-13 09:09:23.665 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:23.666 1560-6705/? W/CocktailBarStatePolicyController: updateWindowType: current window type is requested window type(1)
+06-13 09:09:23.667 1560-1560/? W/Settings: Setting tether_dun_required has moved from android.provider.Settings.System to android.provider.Settings.Global
+06-13 09:09:23.668 5438-5438/? D/TrayStateController: setUiState 2 : -isHideByOrientationPolicy 0 --> 2
+06-13 09:09:23.671 1560-5749/? D/GameManagerService: identifyGamePackage. com.natatometry.natatometryapp
+06-13 09:09:23.671 1560-2611/? I/OverlayCocktailBarStatePolicy: handleUpdateVisibility: mVisibility = 1 visibility = 2
+06-13 09:09:23.675 1560-1560/? D/Telecom: com.android.server.telecom.ui.MissedCallNotifierImpl$1: Action received: android.intent.action.CONFIGURATION_CHANGED.
+06-13 09:09:23.675 2725-2760/? D/vol.VolumeDialogControl.VC: setLayoutDirection
+06-13 09:09:23.681 1560-5749/? D/GameManagerService: identifyGamePackage. com.natatometry.natatometryapp
+06-13 09:09:23.681 4392-5982/? D/PeopleNotiListenerSvc: onEdgeNotificationRemoved() : pkg com.sec.android.inputmethod,id=2130837946,extra=Bundle[mParcelledData.dataSize=84]
+06-13 09:09:23.682 10418-10418/? D/Mms/MmsApp: [start]    onConfigurationChanged(), newConfig = {0 1.0 themeSeq = 0 showBtnBg = 0 311mcc480mnc [en_US] ldltr sw360dp w640dp h336dp 480dpi nrml long land finger -keyb/v/h -nav/h mkbd/h s.134} consume time = 92636.4221
+06-13 09:09:23.682 10418-10418/? D/Mms/MmsApp: [end]    onConfigurationChanged(), newConfig = {0 1.0 themeSeq = 0 showBtnBg = 0 311mcc480mnc [en_US] ldltr sw360dp w640dp h336dp 480dpi nrml long land finger -keyb/v/h -nav/h mkbd/h s.134} consume time = 0.200208
+06-13 09:09:23.683 1560-3089/? D/WindowManager: addWindow: android.view.IWindow$Stub$Proxy@238db48 displayId=0
+06-13 09:09:23.683 1560-3089/? D/InputTransport: Input channel constructed: fd=603
+06-13 09:09:23.683 1560-3089/? D/InputTransport: Input channel constructed: fd=604
+06-13 09:09:23.684 1560-3089/? D/InputTransport: Input channel destroyed: fd=604
+06-13 09:09:23.684 2725-2725/? D/InputTransport: Input channel constructed: fd=123
+06-13 09:09:23.684 2725-2725/? D/ViewRootImpl@557486[DockedStackDivider]: setView = com.android.systemui.stackdivider.DividerView{387a147 I.E...... ......I. 0,0-0,0} touchMode=true
+06-13 09:09:23.689 5438-5438/? D/PanelDescriptionView: updateHelpView: Quick tools-1 --> 2130903040 helpview applied:13, help scroll view applied.
+06-13 09:09:23.690 5438-5438/? D/TrayStateController: setUiState 2 : -isHideByOrientationPolicy  already 2
+06-13 09:09:23.690 5438-5438/? D/ViewRootImpl@306f605[CocktailBarService]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=2
+06-13 09:09:23.695 2725-2725/? D/ImageWallpaper: engine visible:true
+06-13 09:09:23.696 2725-2725/? D/ImageWallpaper: onConfigurationChanged:2
+06-13 09:09:23.696 2725-2725/? D/ImageWallpaper: deviceWidth=1920 deviceHeight=1080 backgroundWidth=1080 backgroundHeight=1920 surfaceWidth=1920 surfaceHeight=1920 tiltEnabled=false lastRequestedWidth=1080 lastRequestedHeight=1920
+06-13 09:09:23.696 2725-2725/? D/WallpaperService: BaseSurfaceHolder:setFixedSize[width]1920 [height]1920
+06-13 09:09:23.696 2725-2725/? D/WallpaperService: BaseSurfaceHolder:onRelayoutContainer
+06-13 09:09:23.696 2725-2725/? D/ImageWallpaper: SurfaceSize width : 1920 height: 1920
+06-13 09:09:23.696 2725-2725/? D/WallpaperService: MSG_WINDOW_RESIZED
+06-13 09:09:23.696 2725-2725/? D/WallpaperService: updateSurface forceRelayout=true redrawNeeded=true myWidth=1920 myHeight=1920 fixedSize=true mWidth=1080 mHeight=1920
+06-13 09:09:23.696 2725-2725/? V/WallpaperService: Changes: creating=false format=false size=true
+06-13 09:09:23.697 1560-2554/? V/WindowManager: Relayout Window{97d207d0 u0 com.android.systemui.ImageWallpaper}: viewVisibility=0 req=1920x1920 WM.LayoutParams{(0,0)(1920x1920) gr=#800033 ty=2013 fl=#318 fmt=2 wanim=0x10302f2 naviIconColor=0}
+06-13 09:09:23.702 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:23.702 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:23.712 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:23.713 2725-2725/? V/WallpaperService: New surface=Surface(name=null)/@0x97bcfda, frame=Rect(0, 0 - 1920, 1920),relayoutResult=35, mConfiguration={0 1.0 themeSeq = 0 showBtnBg = -1 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? mkbd/?}
+06-13 09:09:23.713 2725-2725/? V/WallpaperService: Wallpaper size has changed: (1920, 1920
+06-13 09:09:23.713 2725-2725/? W/WallpaperService: forceReport=false creating=false formatChanged=false sizeChanged=true
+                                                   java.lang.RuntimeException
+                                                       at android.service.wallpaper.WallpaperService$Engine.updateSurface(WallpaperService.java:790)
+                                                       at android.service.wallpaper.WallpaperService$IWallpaperEngineWrapper.executeMessage(WallpaperService.java:1231)
+                                                       at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:37)
+                                                       at android.os.Handler.dispatchMessage(Handler.java:102)
+                                                       at android.os.Looper.loop(Looper.java:154)
+                                                       at android.app.ActivityThread.main(ActivityThread.java:6688)
+                                                       at java.lang.reflect.Method.invoke(Native Method)
+                                                       at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:1468)
+                                                       at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1358)
+06-13 09:09:23.713 2725-2725/? V/WallpaperService: onSurfaceChanged(android.service.wallpaper.WallpaperService$Engine$1@fa81c0b, 2, 1920, 1920): com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc
+06-13 09:09:23.713 2725-2725/? D/ImageWallpaper: onSurfaceChanged: width=1920, height=1920
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=1 mLastRotation=0
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1920[frame.height()]1920
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=true mLastSurfaceRotation=1 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: redrawNeeded = true, mOffsetsChanged = false
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: Surface != bitmap dimensions: surface w/h, bitmap w/h: 1920, 1920, 1080, 1920
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: mScale=1.7777778 availw=0 availh=-1493
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: availwUnscaled=840  availhUnscaled=0
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: mLastSurfaceWidth:1920 mLastSurfaceHeight:1920
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: initialize mForceDraw = false
+06-13 09:09:23.714 2725-2725/? D/ImageWallpaper: Redrawing wallpaper
+06-13 09:09:23.716 1560-4288/? V/WindowManager: Relayout Window{e2b8f53d0 u0 com.samsung.android.app.cocktailbarservice/com.samsung.android.app.cocktailbarservice.CocktailBarService}: viewVisibility=8 req=67x546 WM.LayoutParams{(0,356)(67x546) gr=#33 sim=#20 ty=2226 fl=#1800348 pfl=0x50 fmt=-2 vsysui=0x2000 naviIconColor=0}
+06-13 09:09:23.717 1560-4288/? I/WindowManager: Destroying surface Surface(name=com.samsung.android.app.cocktailbarservice/com.samsung.android.app.cocktailbarservice.CocktailBarService) called by com.android.server.wm.WindowStateAnimator.destroySurface:2847 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:1078 com.android.server.wm.WindowState.destroyOrSaveSurface:2534 com.android.server.wm.WindowManagerService.tryStartExitingAnimation:3504 com.android.server.wm.WindowManagerService.relayoutWindow:3360 com.android.server.wm.Session.relayoutEx:244 android.view.IWindowSession$Stub.onTransact:407 com.android.server.wm.Session.onTransact:151 
+06-13 09:09:23.717 714-746/? I/SurfaceFlinger: id=2178 Removed DocktailBar (6/7)
+06-13 09:09:23.718 714-2479/? I/SurfaceFlinger: id=2178 Removed DocktailBar (-2/7)
+06-13 09:09:23.720 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL() w=0 h=-1493 left=0 top=-746
+06-13 09:09:23.720 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL frame.width()=1920 frame.height=1920 bitmapWidth=1080 bitmapHeight=1920
+06-13 09:09:23.720 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL  mOrthoWidth : 1920 mOrthoHeight : 1920
+06-13 09:09:23.720 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL  mVpWidth : 1920 mVpHeight : 1920
+06-13 09:09:23.720 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL  vp_x : 0 vp_y : 0
+06-13 09:09:23.720 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL left=0 top=-746 right=1920.0 bottom=2667.3333
+06-13 09:09:23.722 4706-4706/? D/SamsungIME: Dismiss ExpandCandiate
+06-13 09:09:23.740 5438-5438/? I/AbstractCocktailPanelView: notifyPanelVisibilityChanged: visibility not changed 2 id: 13
+06-13 09:09:23.740 5438-5438/? D/CocktailBarUiController: onCocktailBarStateChanged: flag=0x1 vis=2 bgType=0 showTimeout=-1 activate=true
+06-13 09:09:23.741 1560-6693/? V/WindowManager: Relayout Window{792e953d0 u0 InputMethod}: viewVisibility=8 req=1920x0 WM.LayoutParams{(0,0)(fillxwrap) gr=#50 sim=#20 ty=2011 fl=#1800108 fmt=-2 wanim=0x7f0e000a vsysui=0x300 needsMenuKey=2 naviIconColor=0 sfl=0x800}
+06-13 09:09:23.746 1560-6704/? V/WindowManager: Relayout Window{e2b8f53d0 u0 com.samsung.android.app.cocktailbarservice/com.samsung.android.app.cocktailbarservice.CocktailBarService}: viewVisibility=8 req=67x546 WM.LayoutParams{(0,356)(67x546) gr=#33 sim=#20 ty=2226 fl=#1800348 pfl=0x50 fmt=-2 vsysui=0x2000 naviIconColor=0}
+06-13 09:09:23.758 2725-2725/? V/WallpaperService: dispatching insets=WindowInsets{systemWindowInsets=Rect(0, 0 - 0, 0) windowDecorInsets=Rect(0, 0 - 0, 0) stableInsets=Rect(0, 72 - 0, 840)}
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: onSurfaceRedrawNeeded
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=1 mLastRotation=1
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1920[frame.height()]1920
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=1 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:23.758 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:23.758 2725-2725/? D/WallpaperService: finishDrawing
+06-13 09:09:23.759 1560-4201/? D/WindowManager: finishDrawingWindow: Window{97d207d0 u0 com.android.systemui.ImageWallpaper} mDrawState=DRAW_PENDING
+06-13 09:09:23.759 2725-2725/? V/WallpaperService: Layout: x=0 y=0 w=1920 h=1920
+06-13 09:09:23.759 2725-2725/? V/WallpaperService: Offsets change in com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc: 0.0,0.0
+06-13 09:09:23.759 2725-2725/? D/ImageWallpaper: onOffsetsChanged: xOffset=0.0, yOffset=0.0, xOffsetStep=0.0, yOffsetStep=0.0, xPixels=0, yPixels=0
+06-13 09:09:23.760 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=1 mLastRotation=1
+06-13 09:09:23.760 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1920[frame.height()]1920
+06-13 09:09:23.760 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=1 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:23.760 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:23.760 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:23.760 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:23.760 2725-2725/? D/ViewRootImpl@4945f4d[StatusBar]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=2
+06-13 09:09:23.765 2725-2725/? D/CSTMPagedTileLayout: setPageMaxRows = 2
+06-13 09:09:23.765 2725-2725/? D/CSTMPagedTileLayout: setPageMaxRows = 1
+06-13 09:09:23.778 2725-2725/? D/KeyguardServiceBoxContainer: onDisplayChanged() id = 0, density = 480, current density = 480
+06-13 09:09:23.779 2725-2725/? V/WallpaperService: Visibility change in com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc: 0
+06-13 09:09:23.779 2725-2725/? V/WallpaperService: onVisibilityChanged(false): com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc
+06-13 09:09:23.779 2725-2725/? D/ImageWallpaper: onVisibilityChanged: mVisible, visible=true, false
+06-13 09:09:23.779 2725-2725/? D/ImageWallpaper: Visibility changed to visible=false
+06-13 09:09:23.779 2725-2725/? D/vol.SecVolumeDialog: updateWindowWidth lp.width=1248, mCurrentWindowWidth = 1080
+06-13 09:09:23.779 2725-2725/? W/SemDesktopModeManager: isDesktopMode: Desktop Mode feature not available
+06-13 09:09:23.787 1560-2609/? D/MdnieScenarioControlService:  packageName : com.natatometry.natatometryapp    className : com.natatometry.MainActivity
+06-13 09:09:23.792 2725-2725/? D/ViewRootImpl@c11f5e1[DockedStackDivider]: dispatchDetachedFromWindow
+06-13 09:09:23.790 2725-3107/? D/Tile.AirplaneModeTile: # of NON-poweroff( in servicestate) : 1
+06-13 09:09:23.793 2725-3107/? D/Tile.AirplaneModeTile:  handleUpdateState:  value false  state.dim false
+06-13 09:09:23.793 1560-2554/? W/AppOps: Finishing op nesting under-run: uid 10065 pkg com.android.systemui code 64 time=0 duration=0 nesting=0
+06-13 09:09:23.795 1560-2554/? D/InputTransport: Input channel destroyed: fd=611
+06-13 09:09:23.796 2725-2725/? D/InputTransport: Input channel destroyed: fd=120
+06-13 09:09:23.798 1560-4294/? V/WindowManager: Relayout Window{4a75706d0 u0 DockedStackDivider}: viewVisibility=4 req=144x1008 WM.LayoutParams{(0,0)(144xfill) sim=#20 ty=2034 fl=#21840028 pfl=0x40 fmt=-3 vsysui=0x700 naviIconColor=0}
+06-13 09:09:23.798 19598-19598/com.natatometry.natatometryapp D/ContextRelationMgrBrdg: loadKlass() : caller=com.samsung.android.bridge.multiscreen.common.ContextRelationManagerBridge.<clinit>:28 android.app.LoadedApk.makeApplication:833 
+06-13 09:09:23.798 2725-3107/? D/Tile.RotationLockTile: onRotationLockStateChangedfalse
+06-13 09:09:23.803 2725-3107/? D/TileLifecycleManager: Binding service Intent { cmp=com.samsung.android.lool/com.samsung.android.sm.ui.booster.PerformanceTile launchParam=MultiScreenLaunchParams { mDisplayId=0 mFlags=0 } (has extras) } UserHandle{0}
+06-13 09:09:23.807 2725-3107/? D/TileLifecycleManager: onStartListening
+06-13 09:09:23.810 14458-14458/? I/PerformanceTile: onCreate, Performance0
+06-13 09:09:23.811 19598-19598/com.natatometry.natatometryapp I/InstantRun: starting instant run server: is main process
+06-13 09:09:23.833 1560-4294/? V/WindowManager: Relayout Window{bbc86b2d0 u0 StatusBar}: viewVisibility=0 req=1920x72 WM.LayoutParams{(0,0)(fillx72) gr=#30 sim=#10 ty=2000 fl=#81840048 fmt=-3 vsysui=0x600 naviIconColor=0}
+06-13 09:09:23.845 2725-2725/? D/ScrollView:  onsize change changed 
+06-13 09:09:23.862 1560-4255/? D/WindowManager: finishDrawingWindow: Window{bbc86b2d0 u0 StatusBar} mDrawState=DRAW_PENDING
+06-13 09:09:23.862 2725-2725/? D/WallpaperService: MSG_UPDATE_SURFACE
+06-13 09:09:23.862 2725-2725/? D/WallpaperService: updateSurface forceRelayout=true redrawNeeded=false myWidth=1920 myHeight=1920 fixedSize=true mWidth=1920 mHeight=1920
+06-13 09:09:23.862 2725-2725/? V/WallpaperService: Changes: creating=false format=false size=false
+06-13 09:09:23.864 1560-6701/? V/WindowManager: Relayout Window{97d207d0 u0 com.android.systemui.ImageWallpaper}: viewVisibility=0 req=1920x1920 WM.LayoutParams{(0,0)(1920x1920) gr=#800033 ty=2013 fl=#318 fmt=2 wanim=0x10302f2 naviIconColor=0}
+06-13 09:09:23.866 2725-2725/? V/WallpaperService: New surface=Surface(name=null)/@0x97bcfda, frame=Rect(0, 0 - 1920, 1920),relayoutResult=3, mConfiguration={0 1.0 themeSeq = 0 showBtnBg = -1 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? mkbd/?}
+06-13 09:09:23.866 2725-2725/? V/WallpaperService: Wallpaper size has changed: (1920, 1920
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: onSurfaceRedrawNeeded
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=1 mLastRotation=1
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1920[frame.height()]1920
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=1 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:23.866 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:23.866 2725-2725/? D/WallpaperService: finishDrawing
+06-13 09:09:23.867 1560-6706/? D/WindowManager: finishDrawingWindow: Window{97d207d0 u0 com.android.systemui.ImageWallpaper} mDrawState=READY_TO_SHOW
+06-13 09:09:23.867 2725-2725/? V/WallpaperService: Layout: x=0 y=0 w=1920 h=1920
+06-13 09:09:23.874 2725-2725/? D/TileLifecycleManager: onServiceConnected ComponentInfo{com.samsung.android.lool/com.samsung.android.sm.ui.booster.PerformanceTile}
+06-13 09:09:23.874 2725-2725/? D/TileLifecycleManager: Handling pending onStartListening
+06-13 09:09:23.874 2725-2725/? D/TileLifecycleManager: onStartListening
+06-13 09:09:23.875 14458-14458/? I/PerformanceTile: updateState, mode=0, state=1
+06-13 09:09:23.876 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.876 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.876 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.876 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.876 2725-2763/? D/Tile.CustomTile: updateState : Label = Performance
+                                                  mode, State = 1, Icon = Icon(typ=RESOURCE pkg=com.samsung.android.lool id=0x7f020087)
+06-13 09:09:23.880 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.880 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.880 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.880 2725-2725/? V/hong: mid yDiff = 396
+06-13 09:09:23.896 19598-19598/com.natatometry.natatometryapp W/art: Before Android 4.1, method android.graphics.PorterDuffColorFilter android.support.graphics.drawable.VectorDrawableCompat.updateTintFilter(android.graphics.PorterDuffColorFilter, android.content.res.ColorStateList, android.graphics.PorterDuff$Mode) would have incorrectly overridden the package-private method in android.graphics.drawable.Drawable
+06-13 09:09:23.943 1560-5749/? D/SSRM:e: SIOP:: AP = 310, PST = 298 (W:6), CP = 30, CUR = 34, LCD = 230
+06-13 09:09:23.982 19598-19598/com.natatometry.natatometryapp D/AndroidRuntime: Shutting down VM
+                                                                                
+                                                                                
+                                                                                --------- beginning of crash
+06-13 09:09:23.983 19598-19598/com.natatometry.natatometryapp E/AndroidRuntime: FATAL EXCEPTION: main
+                                                                                Process: com.natatometry.natatometryapp, PID: 19598
+                                                                                java.lang.RuntimeException: Unable to start activity ComponentInfo{com.natatometry.natatometryapp/com.natatometry.MainActivity}: java.lang.RuntimeException: Exception configuring log system
+                                                                                    at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2947)
+                                                                                    at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3008)
+                                                                                    at android.app.ActivityThread.-wrap14(ActivityThread.java)
+                                                                                    at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1650)
+                                                                                    at android.os.Handler.dispatchMessage(Handler.java:102)
+                                                                                    at android.os.Looper.loop(Looper.java:154)
+                                                                                    at android.app.ActivityThread.main(ActivityThread.java:6688)
+                                                                                    at java.lang.reflect.Method.invoke(Native Method)
+                                                                                    at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:1468)
+                                                                                    at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1358)
+                                                                                 Caused by: java.lang.RuntimeException: Exception configuring log system
+                                                                                    at de.mindpipe.android.logging.log4j.LogConfigurator.configureFileAppender(LogConfigurator.java:129)
+                                                                                    at de.mindpipe.android.logging.log4j.LogConfigurator.configure(LogConfigurator.java:101)
+                                                                                    at com.natatometry.MainActivity.configureLogger(MainActivity.java:571)
+                                                                                    at com.natatometry.MainActivity.onCreate(MainActivity.java:76)
+                                                                                    at android.app.Activity.performCreate(Activity.java:6912)
+                                                                                    at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1126)
+                                                                                    at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2900)
+                                                                                    at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3008) 
+                                                                                    at android.app.ActivityThread.-wrap14(ActivityThread.java) 
+                                                                                    at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1650) 
+                                                                                    at android.os.Handler.dispatchMessage(Handler.java:102) 
+                                                                                    at android.os.Looper.loop(Looper.java:154) 
+                                                                                    at android.app.ActivityThread.main(ActivityThread.java:6688) 
+                                                                                    at java.lang.reflect.Method.invoke(Native Method) 
+                                                                                    at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:1468) 
+                                                                                    at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1358) 
+                                                                                 Caused by: java.io.FileNotFoundException: /storage/emulated/0/Android/data/com.natatometry/logFile.txt (Permission denied)
+                                                                                    at java.io.FileOutputStream.open(Native Method)
+                                                                                    at java.io.FileOutputStream.<init>(FileOutputStream.java:221)
+                                                                                    at java.io.FileOutputStream.<init>(FileOutputStream.java:140)
+                                                                                    at org.apache.log4j.FileAppender.setFile(FileAppender.java:294)
+                                                                                    at org.apache.log4j.RollingFileAppender.setFile(RollingFileAppender.java:207)
+                                                                                    at org.apache.log4j.FileAppender.<init>(FileAppender.java:110)
+                                                                                    at org.apache.log4j.FileAppender.<init>(FileAppender.java:121)
+                                                                                    at org.apache.log4j.RollingFileAppender.<init>(RollingFileAppender.java:90)
+                                                                                    at de.mindpipe.android.logging.log4j.LogConfigurator.configureFileAppender(LogConfigurator.java:127)
+                                                                                    at de.mindpipe.android.logging.log4j.LogConfigurator.configure(LogConfigurator.java:101) 
+                                                                                    at com.natatometry.MainActivity.configureLogger(MainActivity.java:571) 
+                                                                                    at com.natatometry.MainActivity.onCreate(MainActivity.java:76) 
+                                                                                    at android.app.Activity.performCreate(Activity.java:6912) 
+                                                                                    at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1126) 
+                                                                                    at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:2900) 
+                                                                                    at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3008) 
+                                                                                    at android.app.ActivityThread.-wrap14(ActivityThread.java) 
+                                                                                    at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1650) 
+                                                                                    at android.os.Handler.dispatchMessage(Handler.java:102) 
+                                                                                    at android.os.Looper.loop(Looper.java:154) 
+                                                                                    at android.app.ActivityThread.main(ActivityThread.java:6688) 
+                                                                                    at java.lang.reflect.Method.invoke(Native Method) 
+                                                                                    at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:1468) 
+                                                                                    at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1358) 
+06-13 09:09:23.984 1560-3483/? D/Debug: !@DumpState : SHIP
+06-13 09:09:23.985 1560-3483/? D/Debug: !@DumpState : debug level:0x4f4c
+06-13 09:09:23.985 1560-3483/? D/Debug: !@Dumpstate : Finally, system will skip dumpstate
+06-13 09:09:23.987 1560-3483/? W/ActivityManager:   Force finishing activity com.natatometry.natatometryapp/com.natatometry.MainActivity
+06-13 09:09:23.987 1560-3483/? W/MultiScreenManagerService: moveTaskBackToDisplayIfNeeded(): root is not base activity
+06-13 09:09:23.987 1560-1898/? D/ViewRootImpl@9dd22a9[natatometryapp]: MSG_RESIZED_REPORT: ci=Rect(0, 72 - 0, 0) vi=Rect(0, 72 - 0, 0) or=2
+06-13 09:09:23.989 1560-3483/? D/ActivityManager: moveToFront() : reason=finishActivity adjustFocus setFocusedActivity isAttached=true TaskRecord{13886b4d0 #2 A=com.sec.android.app.launcher U=0 StackId=0 sz=1}
+06-13 09:09:23.989 1560-3483/? W/MultiScreenManagerService: moveTaskBackToDisplayIfNeeded(): root activity or app is null
+06-13 09:09:23.989 1560-3483/? D/ActivityManager: setFocusStackUnchecked: reason=finishActivity adjustFocus setFocusedActivity focusCandidate=ActivityStack{37199ffd0 stackId=0, 2 tasks} caller=com.android.server.am.ActivityStack.moveToFront:873 com.android.server.am.ActivityStackSupervisor.moveActivityStackToFront:1994 
+06-13 09:09:23.993 1560-3483/? D/InputDispatcher: Focused application set to: xxxx
+06-13 09:09:23.993 1560-1898/? V/WindowManager: Relayout Window{75af7cfd0 u0 Starting com.natatometry.natatometryapp}: viewVisibility=0 req=1920x1080 WM.LayoutParams{(0,0)(fillxfill) sim=#20 ty=3 fl=#81830118 pfl=0x20011 wanim=0x1030465 vsysui=0x600 needsMenuKey=2 naviIconColor=0}
+06-13 09:09:23.995 1560-3483/? D/ActivityTrigger: ActivityTrigger activityPauseTrigger 
+06-13 09:09:23.995 1560-3483/? D/GameManagerService: sem_perfomance_mode: 0
+06-13 09:09:24.003 1560-1898/? D/WindowManager: finishDrawingWindow: Window{75af7cfd0 u0 Starting com.natatometry.natatometryapp} mDrawState=DRAW_PENDING
+06-13 09:09:24.016 14458-14458/? W/ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.startService:1386 android.content.ContextWrapper.startService:656 android.content.ContextWrapper.startService:656 com.samsung.android.sm.common.SmartManagerReceiver.b:335 com.samsung.android.sm.common.SmartManagerReceiver.onReceive:109 
+06-13 09:09:24.024 1560-1898/? I/WindowManager: Screen frozen for +462ms due to Window{75af7cfd0 u0 Starting com.natatometry.natatometryapp}
+06-13 09:09:24.025 714-714/? I/SurfaceFlinger: id=2185 createSurf (2160x1920),-1 flag=20004, ClackSurfac
+06-13 09:09:24.026 714-714/? I/SurfaceFlinger: id=2186 createSurf (1080x3840),-1 flag=20004, ClackSurfac
+06-13 09:09:24.027 714-714/? I/SurfaceFlinger: id=2187 createSurf (2160x1920),-1 flag=20004, ClackSurfac
+06-13 09:09:24.028 714-714/? I/SurfaceFlinger: id=2188 createSurf (1080x3840),-1 flag=20004, ClackSurfac
+06-13 09:09:24.029 1560-1898/? D/InputDispatcher: setInputDispatchMode: enabled=1, frozen=0
+06-13 09:09:24.032 1560-1836/? D/WindowManager: addWindow: android.view.ViewRootImpl$W@6ed863e displayId=0
+06-13 09:09:24.032 1560-1836/? D/InputTransport: Input channel constructed: fd=608
+06-13 09:09:24.032 1560-1836/? D/InputTransport: Input channel constructed: fd=610
+06-13 09:09:24.033 1560-1836/? V/MARsPolicyManager: handelAlertToastWindowStarted pkgName = android
+06-13 09:09:24.034 1560-1836/? D/InputDispatcher: Focus entered window: 1560
+06-13 09:09:24.035 1560-1836/? D/ViewRootImpl@93686f9[natatometryapp]: setView = DecorView@d4571ec[natatometryapp] touchMode=true
+06-13 09:09:24.037 14458-19624/? V/SM-CrashedAppLoggingService: isMasterSwitchOff : false
+06-13 09:09:24.043 1560-1836/? V/WindowManager: Relayout Window{3fd3c9fd0 u0 Application Error: com.natatometry.natatometryapp}: viewVisibility=0 req=1372x442 WM.LayoutParams{(0,0)(wrapxwrap) gr=#11 sim=#120 ty=2003 fl=#1820002 pfl=0x110 fmt=-3 wanim=0x103038b surfaceInsets=Rect(6, 6 - 6, 6) needsMenuKey=2 naviIconColor=0}
+06-13 09:09:24.043 714-714/? I/SurfaceFlinger: id=2189 createSurf (13x13),1 flag=4, oatatometry
+06-13 09:09:24.060 1560-2650/? I/OpenGLRenderer: Initialized EGL, version 1.4
+06-13 09:09:24.060 1560-2650/? D/OpenGLRenderer: Swap behavior 1
+06-13 09:09:24.062 1560-1836/? D/WindowManager: set systemUiVisibility of statusbar : vis= 0x8
+06-13 09:09:24.063 1560-1836/? D/ViewRootImpl@93686f9[natatometryapp]: MSG_WINDOW_FOCUS_CHANGED 1
+06-13 09:09:24.063 1560-6690/? D/WindowManager: adjustSystemUiVisibilityLw : vis= 0x8
+06-13 09:09:24.077 1560-1836/? D/WindowManager: finishDrawingWindow: Window{3fd3c9fd0 u0 Application Error: com.natatometry.natatometryapp} mDrawState=DRAW_PENDING
+06-13 09:09:24.077 1560-1836/? D/ViewRootImpl@93686f9[natatometryapp]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=2
+06-13 09:09:24.081 1560-1836/? D/WindowManager: finishDrawingWindow: Window{3fd3c9fd0 u0 Application Error: com.natatometry.natatometryapp} mDrawState=HAS_DRAWN
+06-13 09:09:24.307 1560-6704/? V/WindowManager: Relayout Window{4a75706d0 u0 DockedStackDivider}: viewVisibility=4 req=144x0 WM.LayoutParams{(0,0)(144xfill) sim=#20 ty=2034 fl=#21840028 pfl=0x40 fmt=-3 vsysui=0x700 naviIconColor=0}
+06-13 09:09:24.352 2725-3009/? D/NetworkController.MobileSignalController(0/2): onSignalStrengthsChanged signalStrength=SignalStrength: 99 99 -76 -30 -120 -1 -1 26 -94 -11 -18 2147483647 2147483647 0x2040 gsm|lte level=2
+06-13 09:09:24.352 2665-2665/? D/HeadsetPhoneState: Signal level : previous=3 curr=2
+06-13 09:09:24.352 2665-2665/? D/HeadsetPhoneState: sendDeviceStateChanged. mService=1 mSignal=2 mRoam=0 mBatteryCharge=5
+06-13 09:09:24.352 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:24.352 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:24.352 2665-3862/? D/HeadsetStateMachine: Disconnected process message: 11, size: 0
+06-13 09:09:24.352 2665-3862/? E/HeadsetStateMachine: Unknown message: 11
+06-13 09:09:24.354 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:24.473 714-4855/? I/SurfaceFlinger: id=2184 Removed TcreenshotS (7/11)
+06-13 09:09:24.473 714-746/? I/SurfaceFlinger: id=2184 Removed TcreenshotS (-2/11)
+06-13 09:09:24.473 714-746/? I/SurfaceFlinger: id=2185 Removed ClackSurfac (7/10)
+06-13 09:09:24.473 714-741/? I/SurfaceFlinger: id=2185 Removed ClackSurfac (-2/10)
+06-13 09:09:24.473 714-2480/? I/SurfaceFlinger: id=2186 Removed ClackSurfac (7/9)
+06-13 09:09:24.473 714-741/? I/SurfaceFlinger: id=2187 Removed ClackSurfac (7/8)
+06-13 09:09:24.473 714-741/? I/SurfaceFlinger: id=2186 Removed ClackSurfac (-2/8)
+06-13 09:09:24.473 714-2479/? I/SurfaceFlinger: id=2188 Removed ClackSurfac (7/7)
+06-13 09:09:24.473 714-2479/? I/SurfaceFlinger: id=2187 Removed ClackSurfac (-2/7)
+06-13 09:09:24.474 714-741/? I/SurfaceFlinger: id=2188 Removed ClackSurfac (-2/7)
+06-13 09:09:24.476 1560-1898/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:24.476 1560-1898/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:24.476 1560-1898/? V/WindowManager: rotationForOrientationLw(orient=0, last=1); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+06-13 09:09:24.496 1560-1835/? W/ActivityManager: Activity pause timeout for ActivityRecord{1cb63fbd0 u0 com.natatometry.natatometryapp/com.natatometry.MainActivity t115 f}
+06-13 09:09:24.499 4338-4338/? D/Launcher: onConfigurationChanged. orientation: 2
+06-13 09:09:24.499 2725-2725/? V/WallpaperService: Visibility change in com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc: 1
+06-13 09:09:24.499 4338-4338/? D/IconInfo: gridSizeChageMenu:144
+06-13 09:09:24.499 2725-2725/? V/WallpaperService: onVisibilityChanged(true): com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc
+06-13 09:09:24.499 2725-2725/? D/WallpaperService: updateSurface forceRelayout=false redrawNeeded=false myWidth=1920 myHeight=1920 fixedSize=true mWidth=1920 mHeight=1920
+06-13 09:09:24.499 2725-2725/? D/ImageWallpaper: onVisibilityChanged: mVisible, visible=false, true
+06-13 09:09:24.499 2725-2725/? D/ImageWallpaper: Visibility changed to visible=true
+06-13 09:09:24.499 4338-4338/? D/CellLayoutHotseat: reapplyIconViewStyles : 3
+06-13 09:09:24.500 4338-4338/? D/IconInfo: hotseatSizeChanged : 144, iconCount : 3
+06-13 09:09:24.500 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=1 mLastRotation=1
+06-13 09:09:24.500 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1920[frame.height()]1920
+06-13 09:09:24.500 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=1 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:24.500 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:24.500 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:24.500 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:24.503 4338-4338/? D/IconInfo: gridSizeChageMenu:144
+06-13 09:09:24.503 4338-4338/? D/CellLayoutHotseat: reapplyIconViewStyles : 3
+06-13 09:09:24.503 4338-4338/? D/IconInfo: hotseatSizeChanged : 144, iconCount : 3
+06-13 09:09:24.510 4338-4338/? D/ViewRootImpl@dfc5b6f[LauncherActivity]: MSG_RESIZED: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=2
+06-13 09:09:24.523 1560-1835/? I/WindowManager: Failed to capture screenshot of Token{b323c18 ActivityRecord{1cb63fbd0 u0 com.natatometry.natatometryapp/com.natatometry.MainActivity t115 f}} appWin=Window{75af7cfd0 u0 Starting com.natatometry.natatometryapp} drawState=3
+06-13 09:09:24.524 1560-1835/? D/ActivityManager: resumeTopActivityInnerLocked() : #0 prevTask=TaskRecord{d6244d7d0 #115 A=com.natatometry.natatometryapp U=0 StackId=1 sz=1} next=ActivityRecord{69ed425d0 u0 com.sec.android.app.launcher/.activities.LauncherActivity t2} mFocusedStack=ActivityStack{37199ffd0 stackId=0, 2 tasks}
+06-13 09:09:24.527 1560-1835/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:24.527 1560-1835/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:24.527 1560-1835/? V/WindowManager: rotationForOrientationLw(orient=1, last=1); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+06-13 09:09:24.527 1560-1835/? D/SamsungPhoneWindowManager: setRotationLw() : rotation=0
+06-13 09:09:24.527 1560-1835/? D/SamsungPhoneWindowManager: semDvfsWakeupBooster.acquire()
+06-13 09:09:24.528 1560-1835/? D/CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 2150400  uid : 1000  pid : 1560  tag : PWM_ROTATION@CPU_MIN@65
+06-13 09:09:24.529 1560-1835/? D/CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 2150400  uid : 1000  pid : 1560  pkgName : PWM_ROTATION@CPU_MIN@65
+06-13 09:09:24.530 1560-19628/? D/TspStateManagerInternal: update cmd=set_grip_data,2,0
+06-13 09:09:24.531 1560-1835/? D/InputDispatcher: setInputDispatchMode: enabled=1, frozen=1
+06-13 09:09:24.531 714-714/? I/SurfaceFlinger: id=2190 createSurf (1080x1920),2 flag=4, TcreenshotS
+06-13 09:09:24.539 714-714/? I/SurfaceFlinger: Disp[0] Orientation 1=>0
+06-13 09:09:24.539 1560-1835/? I/ActivityManager: Config changes=480 {0 1.0 themeSeq = 0 showBtnBg = 0 311mcc480mnc [en_US] ldltr sw360dp w360dp h616dp 480dpi nrml long port finger -keyb/v/h -nav/h mkbd/h s.135}
+06-13 09:09:24.551 1560-1835/? I/SamsungPhoneWindowManager: setInitialDisplaySize - mMobileKeyboardHeight : 753
+06-13 09:09:24.551 1560-1835/? I/SamsungPhoneWindowManager: setInitialDisplaySize - mMobileKeyboardHeight Changed: 564
+06-13 09:09:24.561 4229-4229/? I/SecUISvc: onConfigurationChanged, dpi=480
+06-13 09:09:24.561 4229-4229/? D/SecUISvc: info=1080x1920, dpi=480, orientation=1
+06-13 09:09:24.564 4400-4400/? W/AODDeviceStateConfigurationObserver: update: can not find any propertyType : CONFIG
+06-13 09:09:24.567 5438-5438/? I/CocktailBarPositionManager: onOrientationChanged position not dirty
+06-13 09:09:24.570 4154-4154/? I/NfcP2pEventManager: changeConfiguration() in NfcService
+06-13 09:09:24.571 5438-5438/? D/PanelDescriptionView: updateHelpView: Quick tools2130903040 --> 2130903040 helpview reapplied0
+06-13 09:09:24.573 5438-5438/? D/AbstractCocktailPanelView: setPanelVisible: CocktailPortraitRemotePanelView2 will be hidden: 13
+06-13 09:09:24.573 5438-5438/? D/CocktailBarPanelVisibilityManager: updateActivePanelView:  vis=false screenOn=true onTransit=false -hide: 13 current Active: 13
+06-13 09:09:24.575 5438-5438/? E/CocktailBarContainerView: updateContainerVisibility: 0
+06-13 09:09:24.575 5438-5438/? D/QuickToolsPanelView: getView
+06-13 09:09:24.578 5438-5438/? D/PeoplePanelContainer: onConfigurationChanged 
+06-13 09:09:24.578 5438-5438/? I/PeoplePanelContainer: People Panel getView
+06-13 09:09:24.578 5438-5438/? D/CocktailFeedsRemotePanel: updateConfiguration: invalid on non wake up 4
+06-13 09:09:24.578 5438-5438/? D/CocktailBarUiController: onConfigurationChanged : orientation = true densityDpi = false
+06-13 09:09:24.589 5438-5438/? D/CocktailBarTriggerContainerView: setContainerGravityState: 0 --> 0
+06-13 09:09:24.590 2725-9613/? D/WallpaperService: resized:[frame]Rect(0, 0 - 1920, 1920) [newConfig]1
+06-13 09:09:24.592 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 0, 0)
+06-13 09:09:24.600 10418-10418/? D/Mms/MmsApp: [start]    onConfigurationChanged(), newConfig = {0 1.0 themeSeq = 0 showBtnBg = 0 311mcc480mnc [en_US] ldltr sw360dp w360dp h616dp 480dpi nrml long port finger -keyb/v/h -nav/h mkbd/h s.135} consume time = 917.460052
+06-13 09:09:24.600 10418-10418/? D/Mms/MmsApp: [end]    onConfigurationChanged(), newConfig = {0 1.0 themeSeq = 0 showBtnBg = 0 311mcc480mnc [en_US] ldltr sw360dp w360dp h616dp 480dpi nrml long port finger -keyb/v/h -nav/h mkbd/h s.135} consume time = 0.154011
+06-13 09:09:24.607 1560-1835/? D/GameManagerService: sem_perfomance_mode: 0
+06-13 09:09:24.607 1560-1560/? D/GameManagerService: NotifyRunnable. pkg: com.sec.android.app.launcher, type: 4, isMinimized: false, isTunableApp: false
+06-13 09:09:24.607 1560-1560/? D/GameManagerService: unexpected mPrevNotiType: -1
+06-13 09:09:24.608 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.609 4154-17126/? D/ForegroundUtils: could not check pending caller
+06-13 09:09:24.610 1560-1560/? D/GameManagerService: onDisplayChanged. displyId: 0
+06-13 09:09:24.610 1560-1560/? D/GameManagerService: dpi: 480, longPixel: 1920, shortPixel: 1080
+06-13 09:09:24.614 5438-5438/? D/PanelDescriptionView: updateHelpView: Quick tools2130903040 --> 2130903040 helpview reapplied0
+06-13 09:09:24.615 5438-5438/? D/AbstractCocktailPanelView: setPanelVisible: CocktailPortraitRemotePanelView2 will be hidden: 13
+06-13 09:09:24.615 5438-5438/? D/CocktailBarPanelVisibilityManager: updateActivePanelView:  vis=false screenOn=true onTransit=false -hide: 13 current Active: 13
+06-13 09:09:24.615 5438-5438/? E/CocktailBarContainerView: updateContainerVisibility: 0
+06-13 09:09:24.616 5438-5438/? D/AbstractCocktailPanelView: setPanelVisible: CocktailPortraitRemotePanelView2 will be hidden: 13
+06-13 09:09:24.616 5438-5438/? D/CocktailBarPanelVisibilityManager: updateActivePanelView:  vis=false screenOn=true onTransit=false -hide: 13 current Active: 13
+06-13 09:09:24.616 5438-5438/? E/CocktailBarContainerView: updateContainerVisibility: 0
+06-13 09:09:24.616 4706-4706/? V/SamsungIME: onConfigurationChanged
+06-13 09:09:24.616 4706-4706/? D/SamsungIME: onConfigurationChanged- Configuration.MOBILEKEYBOARD_COVERED_NO 
+06-13 09:09:24.617 1560-1836/? D/WindowManager: set systemUiVisibility of statusbar : vis= 0x8
+06-13 09:09:24.619 4338-4338/? D/Launcher: onConfigurationChanged. orientation: 1
+06-13 09:09:24.620 1560-2477/? I/InputReader: Reconfiguring input devices.  changes=0x00000004
+06-13 09:09:24.620 1560-2477/? I/InputReader: Device reconfigured: id=6, name='sec_touchscreen', size 1080x1920, orientation 0, mode 1, display id 0
+06-13 09:09:24.620 4338-4338/? D/IconInfo: gridSizeChageMenu:150
+06-13 09:09:24.621 2725-2835/? D/vol.VolumeDialogControl: onReceive ACTION_CONFIGURATION_CHANGED
+06-13 09:09:24.622 4338-4338/? D/CellLayoutHotseat: reapplyIconViewStyles : 3
+06-13 09:09:24.623 4338-4338/? D/IconInfo: hotseatSizeChanged : 150, iconCount : 3
+06-13 09:09:24.624 1560-1560/? D/Tethering: NAP Supported and not Wifi Model
+06-13 09:09:24.626 4706-4706/? I/SamsungIME: [Before] hardKeyboardHidden(2) keyboardType(1)
+                                                      mHwKeyboardShown [isHWKeyboardOpen()] = false --> false
+06-13 09:09:24.626 4706-4706/? E/SamsungIME:          isHWKeyboardConnected() = false --> false
+06-13 09:09:24.626 5438-5438/? I/Utils: isCurrentUser current = 0, ownerId = 0
+06-13 09:09:24.627 4706-4706/? I/SamsungIME: [hasToCallSuper] true
+06-13 09:09:24.627 5438-5438/? I/TrayVisibilityController: getComputedTrayVisible : keyguardState = 1
+06-13 09:09:24.627 5438-5438/? I/TrayVisibilityController: updateTrayVisible : State : 1 visible = 1 mCurrentVisible = 2
+06-13 09:09:24.627 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 0, 0)
+06-13 09:09:24.628 4706-4706/? I/SamsungIME: [IMI] onStartInput - caller packageName : com.sec.android.app.launcher
+06-13 09:09:24.628 4706-4706/? D/SamsungIME: onStartInput: No inputType, No imeOption, isInputViewShown = false, isExtractViewShown = false, isShowInputRequested = false, isConfigChanged = true, mIsFirstStartInput = false
+06-13 09:09:24.628 4706-4706/? D/SKBD SamsungIME_SYNC: import DLM start onstart input
+06-13 09:09:24.628 4706-4706/? D/SKBD SamsungIME_SYNC: shouldImportDLM mIsImportDLM false
+06-13 09:09:24.628 4706-4706/? D/SamsungIME: Dismiss ExpandCandiate
+06-13 09:09:24.630 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.630 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 45, 546)
+06-13 09:09:24.631 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.632 4338-4338/? D/IconInfo: gridSizeChageMenu:150
+06-13 09:09:24.632 4338-4338/? D/CellLayoutHotseat: reapplyIconViewStyles : 3
+06-13 09:09:24.632 4338-4338/? D/IconInfo: hotseatSizeChanged : 150, iconCount : 3
+06-13 09:09:24.632 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.633 5438-5438/? D/TrayStateTrigger: getTriggerMarginOnTop retY=356 halfHandleSize=273 getTriggerPosition=26.499998
+06-13 09:09:24.634 1560-2510/? D/WindowManager: addWindow: android.view.IWindow$Stub$Proxy@f321f16 displayId=0
+06-13 09:09:24.634 1560-2510/? D/InputTransport: Input channel constructed: fd=621
+06-13 09:09:24.634 1560-2510/? D/InputTransport: Input channel constructed: fd=622
+06-13 09:09:24.635 1560-2510/? D/InputTransport: Input channel destroyed: fd=622
+06-13 09:09:24.635 2725-2725/? D/InputTransport: Input channel constructed: fd=120
+06-13 09:09:24.635 2725-2725/? D/ViewRootImpl@64c72d3[DockedStackDivider]: setView = com.android.systemui.stackdivider.DividerView{bbb5e10 I.E...... ......I. 0,0-0,0} touchMode=true
+06-13 09:09:24.635 1560-1836/? D/ViewRootImpl@93686f9[natatometryapp]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+06-13 09:09:24.636 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.638 2652-19520/? D/TelephonyProvider: query: match = 1
+06-13 09:09:24.642 4338-4338/? D/ViewRootImpl@dfc5b6f[LauncherActivity]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+06-13 09:09:24.643 4338-4338/? I/VerificationLog: onResume
+06-13 09:09:24.643 4338-4338/? D/Launcher: onResume, Launcher: 26212684
+06-13 09:09:24.644 1560-6702/? D/SecContentProvider: query(), uri = 17 selection = isSettingsChangesAllowed
+06-13 09:09:24.644 1560-1836/? V/WindowManager: Relayout Window{3fd3c9fd0 u0 Application Error: com.natatometry.natatometryapp}: viewVisibility=0 req=1015x442 WM.LayoutParams{(0,0)(wrapxwrap) gr=#11 sim=#120 ty=2003 fl=#1820002 pfl=0x110 fmt=-3 wanim=0x103038b surfaceInsets=Rect(6, 6 - 6, 6) needsMenuKey=2 naviIconColor=0}
+06-13 09:09:24.646 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.647 1560-6690/? W/CocktailBarStatePolicyController: updateWindowType: current window type is requested window type(1)
+06-13 09:09:24.647 1560-6702/? D/SecContentProvider: called from com.sec.android.app.launcher
+06-13 09:09:24.647 1560-3482/? D/PowerManagerService: [api] setButtonBrightnessLimit: 255
+06-13 09:09:24.648 1560-1560/? W/Settings: Setting tether_dun_required has moved from android.provider.Settings.System to android.provider.Settings.Global
+06-13 09:09:24.648 5438-5438/? D/TrayStateController: setUiState 0 : 2 --> 0
+06-13 09:09:24.649 2725-2725/? D/ImageWallpaper: engine visible:true
+06-13 09:09:24.649 2725-2725/? D/ImageWallpaper: onConfigurationChanged:1
+06-13 09:09:24.649 2725-2725/? D/ImageWallpaper: deviceWidth=1080 deviceHeight=1920 backgroundWidth=1080 backgroundHeight=1920 surfaceWidth=1080 surfaceHeight=1920 tiltEnabled=false lastRequestedWidth=1920 lastRequestedHeight=1920
+06-13 09:09:24.649 2725-2725/? D/WallpaperService: BaseSurfaceHolder:setFixedSize[width]1080 [height]1920
+06-13 09:09:24.649 2725-2725/? D/WallpaperService: BaseSurfaceHolder:onRelayoutContainer
+06-13 09:09:24.649 2725-2725/? D/ImageWallpaper: SurfaceSize width : 1080 height: 1920
+06-13 09:09:24.650 2725-2725/? D/WallpaperService: MSG_WINDOW_RESIZED
+06-13 09:09:24.650 2725-2725/? D/WallpaperService: updateSurface forceRelayout=true redrawNeeded=true myWidth=1080 myHeight=1920 fixedSize=true mWidth=1920 mHeight=1920
+06-13 09:09:24.650 2725-2725/? V/WallpaperService: Changes: creating=false format=false size=true
+06-13 09:09:24.651 2725-5078/? D/vol.VolumeDialogControl.VC: setLayoutDirection
+06-13 09:09:24.651 1560-1560/? D/Telecom: com.android.server.telecom.ui.MissedCallNotifierImpl$1: Action received: android.intent.action.CONFIGURATION_CHANGED.
+06-13 09:09:24.653 1560-2611/? I/OverlayCocktailBarStatePolicy: handleUpdateVisibility: mVisibility = 2 visibility = 1
+06-13 09:09:24.653 4392-5156/? D/PeopleNotiListenerSvc: onEdgeNotificationRemoved() : pkg com.sec.android.inputmethod,id=2130837946,extra=Bundle[mParcelledData.dataSize=84]
+06-13 09:09:24.653 1560-6705/? D/SecContentProvider: query(), uri = 17 selection = isSettingsChangesAllowed
+06-13 09:09:24.654 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:24.654 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:24.654 1560-6705/? D/SecContentProvider: called from com.sec.android.app.launcher
+06-13 09:09:24.655 4338-4338/? D/Launcher.HomeView: onResume
+06-13 09:09:24.655 5438-5438/? D/PanelDescriptionView: updateHelpView: Quick tools-1 --> 2130903040 helpview applied:3, help scroll view applied.
+06-13 09:09:24.656 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 0, 0)
+06-13 09:09:24.658 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:24.673 1560-6701/? V/WindowManager: Relayout Window{792e953d0 u0 InputMethod}: viewVisibility=8 req=1080x0 WM.LayoutParams{(0,0)(fillxwrap) gr=#50 sim=#20 ty=2011 fl=#1800108 fmt=-2 wanim=0x7f0e000a vsysui=0x300 needsMenuKey=2 naviIconColor=0 sfl=0x800}
+06-13 09:09:24.706 1560-2510/? V/WindowManager: Relayout Window{97d207d0 u0 com.android.systemui.ImageWallpaper}: viewVisibility=0 req=1080x1920 WM.LayoutParams{(0,0)(1080x1920) gr=#800033 ty=2013 fl=#318 fmt=2 wanim=0x10302f2 naviIconColor=0}
+06-13 09:09:24.722 2725-2760/? D/WallpaperService: resized:[frame]Rect(0, 0 - 1080, 1920) [newConfig] is null
+06-13 09:09:24.740 2725-2725/? V/WallpaperService: New surface=Surface(name=null)/@0x97bcfda, frame=Rect(0, 0 - 1080, 1920),relayoutResult=33, mConfiguration={0 1.0 themeSeq = 0 showBtnBg = -1 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? mkbd/?}
+06-13 09:09:24.740 2725-2725/? V/WallpaperService: Wallpaper size has changed: (1080, 1920
+06-13 09:09:24.740 2725-2725/? W/WallpaperService: forceReport=false creating=false formatChanged=false sizeChanged=true
+                                                   java.lang.RuntimeException
+                                                       at android.service.wallpaper.WallpaperService$Engine.updateSurface(WallpaperService.java:790)
+                                                       at android.service.wallpaper.WallpaperService$IWallpaperEngineWrapper.executeMessage(WallpaperService.java:1231)
+                                                       at com.android.internal.os.HandlerCaller$MyHandler.handleMessage(HandlerCaller.java:37)
+                                                       at android.os.Handler.dispatchMessage(Handler.java:102)
+                                                       at android.os.Looper.loop(Looper.java:154)
+                                                       at android.app.ActivityThread.main(ActivityThread.java:6688)
+                                                       at java.lang.reflect.Method.invoke(Native Method)
+                                                       at com.android.internal.os.ZygoteInit$MethodAndArgsCaller.run(ZygoteInit.java:1468)
+                                                       at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1358)
+06-13 09:09:24.740 2725-2725/? V/WallpaperService: onSurfaceChanged(android.service.wallpaper.WallpaperService$Engine$1@fa81c0b, 2, 1080, 1920): com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc
+06-13 09:09:24.740 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.740 2725-2725/? D/ImageWallpaper: onSurfaceChanged: width=1080, height=1920
+06-13 09:09:24.741 5438-5438/? D/TrayStateController: putInputRect mDynamicInputRegion=6622319@LastEvent=t=1497359271364Rect(0, 0 - 45, 546),Rect=Rect(0, 0 - 45, 546)
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=0 mLastRotation=1
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1080[frame.height()]1920
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=true mLastSurfaceRotation=0 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: redrawNeeded = true, mOffsetsChanged = false
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: mScale=1.0 availw=0 availh=0
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: availwUnscaled=0  availhUnscaled=0
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: mLastSurfaceWidth:1080 mLastSurfaceHeight:1920
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: initialize mForceDraw = false
+06-13 09:09:24.741 2725-2725/? D/ImageWallpaper: Redrawing wallpaper
+06-13 09:09:24.741 1560-2609/? D/MdnieScenarioControlService:  packageName : com.sec.android.app.launcher    className : com.sec.android.app.launcher.activities.LauncherActivity
+06-13 09:09:24.745 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.746 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL() w=0 h=0 left=0 top=0
+06-13 09:09:24.746 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.746 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL frame.width()=1080 frame.height=1920 bitmapWidth=1080 bitmapHeight=1920
+06-13 09:09:24.746 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL  mOrthoWidth : 1080 mOrthoHeight : 1920
+06-13 09:09:24.746 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL  mVpWidth : 1080 mVpHeight : 1920
+06-13 09:09:24.746 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL  vp_x : 0 vp_y : 0
+06-13 09:09:24.746 2725-2725/? D/ImageWallpaper: drawWallpaperWithOpenGL left=0 top=0 right=1080.0 bottom=1920.0
+06-13 09:09:24.746 5438-5438/? D/TrayStateTrigger: getTriggerMarginOnTop retY=356 halfHandleSize=273 getTriggerPosition=26.499998
+06-13 09:09:24.747 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.748 4338-4338/? D/capture: ---------checkFileExist land
+06-13 09:09:24.748 4338-4338/? D/capture: currentOrientation: 1 mMainHomeScreenshot: false mMainHomeScreenshotLand: true
+06-13 09:09:24.750 4338-4338/? D/MenuAppsGridFragment: onResume:false
+06-13 09:09:24.750 4338-4338/? D/MenuAppsGridFragment: stateObj = com.android.launcher2.MenuAppsGrid$StateNormal@b09514d
+06-13 09:09:24.750 4338-4338/? D/Launcher.MenuAppsGrid: BlurInfo : false , true
+06-13 09:09:24.751 4338-4338/? D/MenuAppsGridFragment: onResume  no mPendingModelUpdate:false this:MenuAppsGridFragment{250c113 #0 id=0x1020011 APPS}
+06-13 09:09:24.751 1560-1836/? D/WindowManager: finishDrawingWindow: Window{3fd3c9fd0 u0 Application Error: com.natatometry.natatometryapp} mDrawState=DRAW_PENDING
+06-13 09:09:24.751 1560-6705/? D/ActivityManager: post active user change for 0 fullscreen true isHomeActivity() true
+06-13 09:09:24.751 1560-6705/? I/WallpaperManagerService: switchPersonaWallpaper is called for personaId-0
+06-13 09:09:24.751 1560-6705/? D/KnoxTimeoutHandler: post home show event for user 0
+06-13 09:09:24.752 1560-6705/? D/KnoxTimeoutHandler: postActiveUserChange [MsgParam] userId: 0 fullscreen is true showWhenlocked is false isMutiwindowRecord is false multiwindowstyle is 0
+06-13 09:09:24.752 1560-1560/? D/WallpaperManagerService:  force update = false; persona id = 0; current user =0; current persona = 0
+06-13 09:09:24.752 1560-1560/? D/KnoxKeyguardDelegate: clear Flag
+06-13 09:09:24.752 1560-1560/? D/KnoxTimeoutHandler: handleHomeShow for 0 and current 0
+06-13 09:09:24.753 1560-1560/? D/KnoxTimeoutHandler: handleActiveUserChange [MsgParam] userId: 0 fullscreen is true showWhenlocked is false isMutiwindowRecord is false multiwindowstyle is 0
+06-13 09:09:24.753 1560-1560/? I/KnoxTimeoutHandler: Shared devices show user statefalse
+06-13 09:09:24.754 5438-5438/? D/getActualActivityHeight: 1560
+06-13 09:09:24.756 1560-1836/? D/ViewRootImpl@93686f9[natatometryapp]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+06-13 09:09:24.756 1560-2557/? V/WindowManager: Relayout Window{e2b8f53d0 u0 com.samsung.android.app.cocktailbarservice/com.samsung.android.app.cocktailbarservice.CocktailBarService}: viewVisibility=0 req=67x546 WM.LayoutParams{(0,356)(67x546) gr=#33 sim=#20 ty=2226 fl=#1800348 pfl=0x50 fmt=-2 vsysui=0x2000 naviIconColor=0}
+06-13 09:09:24.758 4338-4338/? V/LauncherAppWidgetHostView: calculateWidgetSize: (target widgetsize)  using w/h 618 264 span 3 1 (widgetid 23) [current Gridsize : GRID_5x5]
+06-13 09:09:24.758 4338-4338/? D/LauncherAppWidgetHostView: calculateWidgetSize() widget = Google App(widget id = 23) result hostview size = 772 x 330
+06-13 09:09:24.758 4338-4338/? D/LauncherAppWidgetHostView: setResizeScaleResult() 772/ 330 scaleToResize = 0.8(widget id = 23)
+06-13 09:09:24.758 4338-4338/? V/LauncherAppWidgetHostView: calculateWidgetSize: (target widgetsize)  using w/h 1032 264 span 5 1 (widgetid 25) [current Gridsize : GRID_5x5]
+06-13 09:09:24.758 4338-4338/? D/LauncherAppWidgetHostView: calculateWidgetSize() widget = Digital clock(widget id = 25) result hostview size = 1290 x 330
+06-13 09:09:24.758 4338-4338/? D/LauncherAppWidgetHostView: setResizeScaleResult() 1290/ 330 scaleToResize = 0.8(widget id = 25)
+06-13 09:09:24.758 4338-4338/? D/QuickViewWorkspace: onMeasure()
+06-13 09:09:24.759 714-714/? I/SurfaceFlinger: id=2191 createSurf (67x546),1 flag=4, DocktailBar
+06-13 09:09:24.768 2725-2725/? V/WallpaperService: dispatching insets=WindowInsets{systemWindowInsets=Rect(0, 0 - 0, 0) windowDecorInsets=Rect(0, 0 - 0, 0) stableInsets=Rect(0, 72 - 0, 0)}
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: onSurfaceRedrawNeeded
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=0 mLastRotation=0
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1080[frame.height()]1920
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=0 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:24.768 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:24.769 2725-2725/? D/WallpaperService: finishDrawing
+06-13 09:09:24.774 1560-6690/? V/WindowManager: Relayout Window{6d57be5d0 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}: viewVisibility=0 req=1080x1920 WM.LayoutParams{(0,0)(fillxfill) sim=#30 ty=1 fl=#81910d00 pfl=0x20000 fmt=-2 wanim=0x103038a vsysui=0x600 needsMenuKey=2 dimDuration=0 naviIconColor=0}
+06-13 09:09:24.790 1560-2859/? D/WindowManager: finishDrawingWindow: Window{97d207d0 u0 com.android.systemui.ImageWallpaper} mDrawState=DRAW_PENDING
+06-13 09:09:24.790 1560-1836/? D/WindowManager: finishDrawingWindow: Window{3fd3c9fd0 u0 Application Error: com.natatometry.natatometryapp} mDrawState=HAS_DRAWN
+06-13 09:09:24.790 2725-2725/? V/WallpaperService: Layout: x=0 y=0 w=1080 h=1920
+06-13 09:09:24.790 2725-2725/? V/WallpaperService: Offsets change in com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc: 0.0,0.0
+06-13 09:09:24.790 2725-2725/? D/ImageWallpaper: onOffsetsChanged: xOffset=0.0, yOffset=0.0, xOffsetStep=0.0, yOffsetStep=0.0, xPixels=0, yPixels=0
+06-13 09:09:24.790 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=0 mLastRotation=0
+06-13 09:09:24.791 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1080[frame.height()]1920
+06-13 09:09:24.791 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=0 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:24.791 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:24.791 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:24.791 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:24.791 2725-2725/? D/ViewRootImpl@4945f4d[StatusBar]: MSG_RESIZED_REPORT: ci=Rect(0, 0 - 0, 0) vi=Rect(0, 0 - 0, 0) or=1
+06-13 09:09:24.795 2725-2725/? D/CSTMPagedTileLayout: setPageMaxRows = 3
+06-13 09:09:24.795 2725-3107/? D/TileLifecycleManager: onStopListening
+06-13 09:09:24.795 2725-2725/? D/CSTMPagedTileLayout: setPageMaxRows = 2
+06-13 09:09:24.796 4338-4338/? D/QuickViewWorkspace: onLayout()7
+06-13 09:09:24.803 2725-3107/? D/Tile.AirplaneModeTile: # of NON-poweroff( in servicestate) : 1
+06-13 09:09:24.804 2725-3107/? D/Tile.AirplaneModeTile:  handleUpdateState:  value false  state.dim false
+06-13 09:09:24.809 2725-2725/? D/KeyguardServiceBoxContainer: onDisplayChanged() id = 0, density = 480, current density = 480
+06-13 09:09:24.810 2725-2725/? D/ViewRootImpl@557486[DockedStackDivider]: dispatchDetachedFromWindow
+06-13 09:09:24.810 2725-3107/? D/Tile.RotationLockTile: onRotationLockStateChangedfalse
+06-13 09:09:24.823 1560-4219/? W/AppOps: Finishing op nesting under-run: uid 10065 pkg com.android.systemui code 64 time=0 duration=0 nesting=0
+06-13 09:09:24.824 5438-5438/? I/AbstractCocktailPanelView: notifyPanelVisibilityChanged: visibility not changed 2 id: 13
+06-13 09:09:24.824 5438-5438/? D/CocktailBarUiController: onCocktailBarStateChanged: flag=0x1 vis=1 bgType=0 showTimeout=-1 activate=true
+06-13 09:09:24.824 5438-5438/? D/TrayStateTrigger: showTriggerView
+06-13 09:09:24.839 1560-4219/? D/InputTransport: Input channel destroyed: fd=603
+06-13 09:09:24.839 1560-4210/? D/WindowManager: finishDrawingWindow: Window{6d57be5d0 u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity} mDrawState=DRAW_PENDING
+06-13 09:09:24.839 2725-2725/? D/InputTransport: Input channel destroyed: fd=123
+06-13 09:09:24.839 2725-2725/? D/vol.SecVolumeDialog: updateWindowWidth lp.width=1080, mCurrentWindowWidth = 1248
+06-13 09:09:24.840 2725-2725/? W/SemDesktopModeManager: isDesktopMode: Desktop Mode feature not available
+06-13 09:09:24.842 1560-4288/? V/WindowManager: Relayout Window{e2b8f53d0 u0 com.samsung.android.app.cocktailbarservice/com.samsung.android.app.cocktailbarservice.CocktailBarService}: viewVisibility=0 req=67x546 WM.LayoutParams{(0,356)(67x546) gr=#33 sim=#20 ty=2226 fl=#1800348 pfl=0x50 fmt=-2 vsysui=0x2000 naviIconColor=0}
+06-13 09:09:24.875 1560-4255/? V/WindowManager: Relayout Window{e0a1284d0 u0 DockedStackDivider}: viewVisibility=4 req=1080x144 WM.LayoutParams{(0,0)(fillx144) sim=#20 ty=2034 fl=#21840028 pfl=0x40 fmt=-3 vsysui=0x700 naviIconColor=0}
+06-13 09:09:24.889 1560-1742/? D/WindowManager: finishDrawingWindow: Window{e2b8f53d0 u0 com.samsung.android.app.cocktailbarservice/com.samsung.android.app.cocktailbarservice.CocktailBarService} mDrawState=DRAW_PENDING
+06-13 09:09:24.891 1560-1898/? D/KnoxTimeoutHandler: notifyActivityDrawn [MsgParam] userId: 0 fullscreen is true showWhenlocked is false isMutiwindowRecord is false multiwindowstyle is 0
+06-13 09:09:24.891 1560-1560/? D/KnoxTimeoutHandler: activityDrawn [MsgParam] userId: 0 fullscreen is true showWhenlocked is false isMutiwindowRecord is false multiwindowstyle is 0
+06-13 09:09:24.892 1560-1560/? I/KnoxTimeoutHandler: SD activityfalse
+06-13 09:09:24.892 1560-1560/? I/KnoxTimeoutHandler: Fullscreen and mCurrent is not KNOX user. Hence hide keyguard
+06-13 09:09:24.909 1560-1898/? D/ViewRootImpl@9dd22a9[natatometryapp]: dispatchDetachedFromWindow
+06-13 09:09:24.910 1560-1898/? I/WindowManager: Destroying surface Surface(name=Starting com.natatometry.natatometryapp) called by com.android.server.wm.WindowStateAnimator.destroySurface:2847 com.android.server.wm.WindowStateAnimator.destroySurfaceLocked:1078 com.android.server.wm.WindowState.removeLocked:1776 com.android.server.wm.WindowManagerService.removeWindowInnerLocked:2876 com.android.server.wm.WindowManagerService.removeWindowLocked:2816 com.android.server.wm.WindowManagerService.removeWindowLocked:2641 com.android.server.wm.WindowManagerService.removeWindow:2636 com.android.server.wm.Session.remove:208 
+06-13 09:09:24.910 714-4855/? I/SurfaceFlinger: id=2183 Removed oatatometry (1/8)
+06-13 09:09:24.911 1560-5749/? D/GameManagerService: identifyGamePackage. com.sec.android.app.launcher
+06-13 09:09:24.911 714-741/? I/SurfaceFlinger: id=2183 Removed oatatometry (-2/8)
+06-13 09:09:24.917 1560-5749/? D/GameManagerService: identifyGamePackage. com.sec.android.app.launcher
+06-13 09:09:24.917 1560-5749/? D/GameManagerService: identifyGamePackage. com.sec.android.app.launcher
+06-13 09:09:24.922 1560-1898/? D/InputTransport: Input channel destroyed: fd=597
+06-13 09:09:24.923 1560-1898/? D/InputTransport: Input channel destroyed: fd=599
+06-13 09:09:24.933 1560-4293/? V/WindowManager: Relayout Window{bbc86b2d0 u0 StatusBar}: viewVisibility=0 req=1080x72 WM.LayoutParams{(0,0)(fillx72) gr=#30 sim=#10 ty=2000 fl=#81840048 fmt=-3 vsysui=0x600 naviIconColor=0}
+06-13 09:09:24.944 2725-2725/? D/ScrollView:  onsize change changed 
+06-13 09:09:24.949 2725-2725/? W/View: requestLayout() improperly called by android.widget.TextView{1829c83 V.ED..... ......ID 0,-18-1920,72 #7f1303c6 app:id/notification_panel_carrier_label} during layout: running second layout pass
+06-13 09:09:24.950 2725-2725/? I/ViewRootImpl@4945f4d[StatusBar]: requestLayout is already in process
+06-13 09:09:24.955 1560-6701/? D/WindowManager: finishDrawingWindow: Window{bbc86b2d0 u0 StatusBar} mDrawState=DRAW_PENDING
+06-13 09:09:24.955 2725-2725/? D/WallpaperService: MSG_UPDATE_SURFACE
+06-13 09:09:24.956 2725-2725/? D/WallpaperService: updateSurface forceRelayout=true redrawNeeded=false myWidth=1080 myHeight=1920 fixedSize=true mWidth=1080 mHeight=1920
+06-13 09:09:24.956 2725-2725/? V/WallpaperService: Changes: creating=false format=false size=false
+06-13 09:09:24.972 1560-6706/? V/WindowManager: Relayout Window{97d207d0 u0 com.android.systemui.ImageWallpaper}: viewVisibility=0 req=1080x1920 WM.LayoutParams{(0,0)(1080x1920) gr=#800033 ty=2013 fl=#318 fmt=2 wanim=0x10302f2 naviIconColor=0}
+06-13 09:09:24.989 2725-2725/? V/WallpaperService: New surface=Surface(name=null)/@0x97bcfda, frame=Rect(0, 0 - 1080, 1920),relayoutResult=1, mConfiguration={0 1.0 themeSeq = 0 showBtnBg = -1 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? mkbd/?}
+06-13 09:09:24.989 2725-2725/? V/WallpaperService: Wallpaper size has changed: (1080, 1920
+06-13 09:09:24.989 2725-2725/? V/WallpaperService: Layout: x=0 y=0 w=1080 h=1920
+06-13 09:09:24.992 1560-1898/? I/WindowManager: Screen frozen for +461ms due to Window{bbc86b2d0 u0 StatusBar}
+06-13 09:09:24.993 714-714/? I/SurfaceFlinger: id=2192 createSurf (3840x1080),-1 flag=20004, ClackSurfac
+06-13 09:09:24.994 714-714/? I/SurfaceFlinger: id=2193 createSurf (1920x2160),-1 flag=20004, ClackSurfac
+06-13 09:09:24.994 1560-4243/? D/PackageManager: getComponentMetadataForIconTray : com.natatometry.MainActivity does not exist in mServices
+06-13 09:09:24.994 1560-4243/? D/PackageManager: getComponentMetadataForIconTray : com.natatometry.MainActivity does not exist in mProviders
+06-13 09:09:24.994 1560-4243/? D/PackageManager: getComponentMetadataForIconTray : com.natatometry.MainActivity does not exist in mReceivers
+06-13 09:09:24.995 2725-2725/? I/ApplicationPackageManager: load=com.natatometry.natatometryapp, bg=144-144, dr=751-631, forDefault=true
+06-13 09:09:24.996 714-714/? I/SurfaceFlinger: id=2194 createSurf (3840x1080),-1 flag=20004, ClackSurfac
+06-13 09:09:24.996 2725-2725/? I/ApplicationPackageManager: DR-icon scaling ori=751,631 - scaled=144,120
+06-13 09:09:24.997 2725-2725/? I/ApplicationPackageManager: scaled rate=0.68, size=144, alpha=0, hold=26, target=144
+06-13 09:09:24.997 714-714/? I/SurfaceFlinger: id=2195 createSurf (1920x2160),-1 flag=20004, ClackSurfac
+06-13 09:09:24.999 1560-1898/? D/InputDispatcher: setInputDispatchMode: enabled=1, frozen=0
+06-13 09:09:24.999 2725-2725/? D/WallpaperService: MSG_WINDOW_RESIZED
+06-13 09:09:24.999 2725-2725/? D/WallpaperService: updateSurface forceRelayout=true redrawNeeded=true myWidth=1080 myHeight=1920 fixedSize=true mWidth=1080 mHeight=1920
+06-13 09:09:24.999 2725-2725/? V/WallpaperService: Changes: creating=false format=false size=false
+06-13 09:09:25.000 1560-1742/? V/WindowManager: Relayout Window{97d207d0 u0 com.android.systemui.ImageWallpaper}: viewVisibility=0 req=1080x1920 WM.LayoutParams{(0,0)(1080x1920) gr=#800033 ty=2013 fl=#318 fmt=2 wanim=0x10302f2 naviIconColor=0}
+06-13 09:09:25.006 2725-2725/? V/WallpaperService: New surface=Surface(name=null)/@0x97bcfda, frame=Rect(0, 0 - 1080, 1920),relayoutResult=1, mConfiguration={0 1.0 themeSeq = 0 showBtnBg = -1 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? mkbd/?}
+06-13 09:09:25.006 2725-2725/? V/WallpaperService: Wallpaper size has changed: (1080, 1920
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: onSurfaceRedrawNeeded
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=0 mLastRotation=0
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1080[frame.height()]1920
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=0 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:25.006 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:25.006 2725-2725/? D/WallpaperService: finishDrawing
+06-13 09:09:25.007 1560-3089/? D/WindowManager: finishDrawingWindow: Window{97d207d0 u0 com.android.systemui.ImageWallpaper} mDrawState=HAS_DRAWN
+06-13 09:09:25.007 2725-2725/? V/WallpaperService: Layout: x=0 y=0 w=1080 h=1920
+06-13 09:09:25.007 2725-2725/? V/WallpaperService: Offsets change in com.android.systemui.ImageWallpaper$DrawableEngine@e16aafc: 0.0,0.0
+06-13 09:09:25.007 2725-2725/? D/ImageWallpaper: onOffsetsChanged: xOffset=0.0, yOffset=0.0, xOffsetStep=0.0, yOffsetStep=0.0, xPixels=0, yPixels=0
+06-13 09:09:25.007 2725-2725/? D/ImageWallpaper: drawFrame=false rotation=0 mLastRotation=0
+06-13 09:09:25.007 2725-2725/? D/ImageWallpaper: drawFrame:[frame.width()]1080[frame.height()]1920
+06-13 09:09:25.008 2725-2725/? D/ImageWallpaper: surfaceDimensionsChanged=false mLastSurfaceRotation=0 mDisplayWidth=1920 mDisplayHeight=1080
+06-13 09:09:25.008 2725-2725/? D/ImageWallpaper: mNewKeyboard : 0 mLastKeyboard : 0 mForceDraw : false
+06-13 09:09:25.008 2725-2725/? D/ImageWallpaper: redrawNeeded = false, mOffsetsChanged = false
+06-13 09:09:25.008 2725-2725/? D/ImageWallpaper: Suppressed drawFrame since redraw is not needed and offsets have not changed.
+06-13 09:09:25.012 2725-2725/? V/hong: mid yDiff = 438
+06-13 09:09:25.012 2725-2725/? V/hong: mid yDiff = 438
+06-13 09:09:25.015 2725-2725/? V/hong: mid yDiff = 438
+06-13 09:09:25.015 2725-2725/? V/hong: mid yDiff = 438
+06-13 09:09:25.405 1560-6706/? V/WindowManager: Relayout Window{e0a1284d0 u0 DockedStackDivider}: viewVisibility=4 req=0x144 WM.LayoutParams{(0,0)(fillx144) sim=#20 ty=2034 fl=#21840028 pfl=0x40 fmt=-3 vsysui=0x700 naviIconColor=0}
+06-13 09:09:25.437 714-4855/? I/SurfaceFlinger: id=2190 Removed TcreenshotS (7/11)
+06-13 09:09:25.438 714-746/? I/SurfaceFlinger: id=2190 Removed TcreenshotS (-2/11)
+06-13 09:09:25.438 714-746/? I/SurfaceFlinger: id=2192 Removed ClackSurfac (7/10)
+06-13 09:09:25.438 714-2479/? I/SurfaceFlinger: id=2193 Removed ClackSurfac (7/9)
+06-13 09:09:25.438 714-2479/? I/SurfaceFlinger: id=2192 Removed ClackSurfac (-2/9)
+06-13 09:09:25.438 714-741/? I/SurfaceFlinger: id=2194 Removed ClackSurfac (7/8)
+06-13 09:09:25.439 714-741/? I/SurfaceFlinger: id=2193 Removed ClackSurfac (-2/8)
+06-13 09:09:25.439 714-741/? I/SurfaceFlinger: id=2194 Removed ClackSurfac (-2/8)
+06-13 09:09:25.439 714-4855/? I/SurfaceFlinger: id=2195 Removed ClackSurfac (7/7)
+06-13 09:09:25.439 714-2479/? I/SurfaceFlinger: id=2195 Removed ClackSurfac (-2/7)
+06-13 09:09:25.441 1560-1898/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:25.441 1560-1898/? V/WindowOrientationListener: OrientationSensorJudge.getProposedRotation, Rotation: -1
+06-13 09:09:25.441 1560-1898/? V/WindowManager: rotationForOrientationLw(orient=1, last=0); user=0  sensorRotation=-1 mLidState=-1 mDockMode=0 mHdmiPlugged=false
+06-13 09:09:26.379 3738-3738/? D/io_stats: !@   8,0 r 793277 33312372 w 928213 15336176 d 94488 3429256 f 366904 366779 iot 1225550 682910 th 371216 0 0 pt 0 inp 0 0 233564.761
+06-13 09:09:26.471 1560-1835/? D/CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 1324800  uid : 1000  pid : 1560  tag : AMS_RESUME@CPU_MIN@18
+06-13 09:09:26.471 1560-1835/? D/ActivityManager: mActivityResumeBooster.release()
+06-13 09:09:26.471 1560-1835/? D/ActivityManager: mActivityResumeBoosterTail.acquire()
+06-13 09:09:26.473 612-4767/? E/ANDR-PERF-MPCTL: Invalid profile no. 0, total profiles 0 only
+06-13 09:09:26.474 1560-1835/? D/CustomFrequencyManagerService: acquireDVFSLockLocked : type : DVFS_MIN_LIMIT  frequency : 1324800  uid : 1000  pid : 1560  pkgName : AMS_RESUME_TAIL@CPU_MIN@24
+06-13 09:09:26.530 1560-1560/? D/CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 2150400  uid : 1000  pid : 1560  tag : PWM_ROTATION@CPU_MIN@65
+06-13 09:09:26.776 1560-1560/? D/CustomFrequencyManagerService: releaseDVFSLockLocked : Getting Lock type frm List : DVFS_MIN_LIMIT  frequency : 1324800  uid : 1000  pid : 1560  tag : AMS_RESUME_TAIL@CPU_MIN@24
+06-13 09:09:26.874 2725-3009/? D/NetworkController.MobileSignalController(0/2): onSignalStrengthsChanged signalStrength=SignalStrength: 99 99 -76 -30 -120 -1 -1 26 -94 -12 -10 2147483647 2147483647 0x2040 gsm|lte level=2
+06-13 09:09:26.875 2725-3009/? D/NetworkController.MobileSignalController(0/2): getMobileIconGroup(): 13
+06-13 09:09:26.875 2725-3009/? D/NetworkController.MobileSignalController(0/2): updateVZWMobileIconGroup(): 13
+06-13 09:09:26.878 2665-2665/? D/HeadsetPhoneState: Signal level : previous=2 curr=2
+06-13 09:09:26.889 2725-3009/? D/NetworkController.MobileSignalController(0/2): callState:0, callStateByPhone:false voLTECall:false voiceNetTpe:7 dataNetType:13, ine911:false, emergencyCallbackMode:false
+06-13 09:09:27.001 1560-1898/? I/art: Starting a blocking GC Explicit
+06-13 09:09:27.206 1560-1898/? I/art: Explicit concurrent mark sweep GC freed 42885(2MB) AllocSpace objects, 8(160KB) LOS objects, 20% free, 63MB/79MB, paused 1.893ms total 205.215ms
+06-13 09:09:29.992 1560-2557/? D/BatteryService: !@BatteryListener : batteryPropertiesChanged!
+06-13 09:09:29.994 1560-2557/? D/BatteryService: level:91, scale:100, status:2, health:2, present:true, voltage: 4243, temperature: 264, technology: Li-ion, AC powered:false, USB powered:true, POGO powered:false, Wireless powered:false, icon:17303688, invalid charger:0, maxChargingCurrent:0, maxChargingVoltage:0, chargeCounter:0
+06-13 09:09:29.994 1560-2557/? D/BatteryService: online:4, current avg:31, charge type:2, power sharing:false, high voltage charger:false, capacity:280000, batterySWSelfDischarging:false, misc_event:0, current_now:84
+06-13 09:09:29.994 1560-1560/? D/BatteryService: Sending ACTION_BATTERY_CHANGED.
+06-13 09:09:30.004 1560-1560/? V/UiModeManager: updateLocked: null action, mDockState=0, category=null
+06-13 09:09:30.004 1560-1560/? D/UiModeManager: updateConfigurationLocked: mDockState=0; mCarMode=false; mNightMode=1; uiMode=17
+06-13 09:09:30.010 1560-1560/? D/GameManagerService: new battery level: 91
+06-13 09:09:30.015 2725-2725/? D/KeyguardUpdateMonitor: received broadcast android.intent.action.BATTERY_CHANGED
+06-13 09:09:30.016 2725-2725/? D/KeyguardUpdateMonitor: handleBatteryUpdate
+06-13 09:09:30.024 2652-2652/? D/PhoneApp: PhoneAppBroadcastReceiver onReceive android.intent.action.BATTERY_CHANGED
+06-13 09:09:30.024 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - isLowBatterySoundScheduled: false
+06-13 09:09:30.024 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - isPlayNow: false
+06-13 09:09:30.026 2652-2652/? D/TelephonyExtensionManager: isSpeakerON - false
+06-13 09:09:30.026 2725-2725/? D/PowerUI: priorPlugType = 2 mPlugType =  2
+06-13 09:09:30.027 4392-5982/? D/PeopleNotiListenerSvc: onEdgeNotificationRemoved() : pkg com.android.systemui,id=2131951673,extra=Bundle[mParcelledData.dataSize=84]
+06-13 09:09:30.031 2725-2725/? D/PowerUI.Notification: showChargingNotice oldChargingType : 5 currentChargingType : 5 oldChargingTime : 3120000 mChargingTime : 3120000
+06-13 09:09:30.031 2725-2725/? D/PowerUI.Notification: There is no change about charging status, so return!
+06-13 09:09:30.035 2725-2725/? D/BatteryMeterDrawable: isSomethingChanged - false
+06-13 09:09:30.035 2725-2725/? D/BatteryMeterDrawable: isSomethingChanged - false
+06-13 09:09:30.039 2725-2725/? D/Tile.FlashlightTile: ACTION_BATTERY_CHANGED - Level :: 91, emEnabled :: false
+06-13 09:09:30.039 2665-2665/? V/HeadsetService: HeadsetService - Received Intent.ACTION_BATTERY_CHANGED
+06-13 09:09:30.040 2665-3862/? D/HeadsetStateMachine: Disconnected process message: 10, size: 0
+06-13 09:09:30.050 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - batteryStatus: 2
+06-13 09:09:30.050 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - batteryLevel: 91
+06-13 09:09:30.050 2652-2652/? D/TelephonyExtensionManager: lowBatterySound - cancel
+06-13 09:09:30.050 1560-4218/? D/SamsungAlarmManager: Cancel Alarm calling from uid:1001 pid :2652 / op:PendingIntent{c4a2069: PendingIntentRecord{171b26a com.android.phone broadcastIntent}}
+06-13 09:09:30.051 2652-2652/? D/TelephonyExtension: Not stopping low battery tone
+
