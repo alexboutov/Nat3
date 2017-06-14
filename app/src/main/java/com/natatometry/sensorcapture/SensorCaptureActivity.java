@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
-import android.os.Handler;
 import android.os.IBinder;
 import android.view.View;
 import android.widget.Button;
@@ -91,15 +90,14 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 				public void run() {
 					mDataCollSvc.startCollection();
 					mSensorStopButton.setVisibility(View.VISIBLE);
-					final Handler handler = new Handler();
-					handler.postDelayed(new Runnable() {
-						@Override
-						public void run() {
-                            PeerDevComm pdc = PeerDevComm.instance();
-							pdc.closeConnection();
-					}
-					}, 2000);
-
+//					final Handler handler = new Handler();
+//					handler.postDelayed(new Runnable() {
+//						@Override
+//						public void run() {
+//                            PeerDevComm pdc = PeerDevComm.instance();
+//							pdc.closeConnection();
+//					}
+//					}, 2000);
 				}
 			});
 		}

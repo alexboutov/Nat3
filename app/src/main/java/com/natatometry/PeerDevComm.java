@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Handler;
 
 import org.apache.log4j.Logger;
 
@@ -110,6 +109,7 @@ public class PeerDevComm {
     }
 
     public void closeConnection() {
+        mIsConnected = false;
         try {
             mPeerComm.mCancel = true;
 
@@ -152,11 +152,9 @@ public class PeerDevComm {
         protected Socket socket;
         protected BufferedWriter bw;
         protected boolean mCancel;
-        protected Handler mHandler;
 
         protected DirectComm() {
 
-            mHandler = new Handler();
             Thread thread = new Thread() {
                 @Override
                 public void run() {
