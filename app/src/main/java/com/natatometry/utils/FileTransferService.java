@@ -4,7 +4,6 @@ package com.natatometry.utils;
 import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
-import android.widget.Toast;
 
 import org.apache.log4j.Logger;
 
@@ -46,7 +45,7 @@ public class FileTransferService extends IntentService {
     protected void onHandleIntent(Intent intent) {
 
         Context context = getApplicationContext();
-        Toast.makeText(context, "Starting File Transfer", Toast.LENGTH_SHORT).show();
+//        Toast.makeText(context, "Starting File Transfer", Toast.LENGTH_SHORT).show();
 
         if (intent.getAction().equals(ACTION_SEND_FILE)) {
             String filePath = intent.getExtras().getString(EXTRAS_FILE_PATH);
@@ -76,7 +75,7 @@ public class FileTransferService extends IntentService {
                         is = new FileInputStream(filePath);
                         copyFile(is, stream);  //send the file to the peer
                         mLog.debug("Client: Data written");
-                        Toast.makeText(context, "File Transfer Complete", Toast.LENGTH_LONG).show();
+//                        Toast.makeText(context, "File Transfer Complete", Toast.LENGTH_LONG).show();
                     } catch (FileNotFoundException e) {
                         mLog.error(e.toString(), e);
                     }
