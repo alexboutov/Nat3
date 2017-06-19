@@ -53,7 +53,8 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
     private int mCameraId;
     private Context myContext;
     private LinearLayout mCameraPreview;
-    private Button mRecordButton;
+    private Button mStartRecordButton;
+    private Button mStopRecordButton;
     private boolean mCameraFront = false;
     private KProgressHUD mHud;
     private FFmpeg ffmpeg;
@@ -69,8 +70,44 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
 
         myContext = this.getApplicationContext();
 
-        mRecordButton = (Button) findViewById(R.id.video_rec_button);
-        mRecordButton.setOnClickListener(new View.OnClickListener()
+        mStopRecordButton = (Button) findViewById(R.id.stop_video_rec_button);
+
+        mStartRecordButton = (Button) findViewById(R.id.start_video_rec_button);
+        mStartRecordButton.setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View v)
+            {
+                /* START recording */
+                if (!prepareVideoRecorder())
+                {
+                    Toast.makeText(VideoRecorderActivity.this, "Fail in prepareMediaRecorder()!\n - Ended -", Toast.LENGTH_LONG).show();
+                }
+                else
+                {
+                    try {
+                        mMediaRecorder.start();
+                    } catch (final Exception ex) {
+                        ex.printStackTrace();
+                    }
+                    mRecording = RecordingState.RECORDING;
+                    mStartRecordButton.setVisibility(View.GONE);
+                    mStopRecordButton.setVisibility(View.VISIBLE);
+                }
+                /* send start message to peer app to start recording sensor data */
+                final PeerDevComm pdc = PeerDevComm.instance();
+                pdc.sendMsg("START\n");
+//                    final Handler handler = new Handler();
+//                    handler.postDelayed(new Runnable() {
+//                        @Override
+//                        public void run() {
+//                            pdc.closeConnection();
+//                        }
+//                    }, 2000);
+            }
+        });
+
+        mStopRecordButton.setOnClickListener(new View.OnClickListener()
         {
             @Override
             public void onClick(View v)
@@ -81,7 +118,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                     mMediaRecorder.stop(); // stop the recording
                     releaseMediaRecorder(); // release the MediaRecorder object
                     mRecording = RecordingState.RECORDING_COMPLETE;
-                    mRecordButton.setVisibility(View.GONE);
+                    mStopRecordButton.setVisibility(View.GONE);
 
                     mHud = KProgressHUD.create(VideoRecorderActivity.this)
                             .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
@@ -122,38 +159,6 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                     thread.start();
 
                 }
-                else
-                {
-                    /* START recording */
-                    mRecordButton.setText("Stop Recording");
-
-                    if (!prepareVideoRecorder())
-                    {
-                        Toast.makeText(VideoRecorderActivity.this, "Fail in prepareMediaRecorder()!\n - Ended -", Toast.LENGTH_LONG).show();
-                        mRecordButton.setText("Start Recording");
-                        //			finish();
-                    }
-                    else
-                    {
-                        try {
-                            mMediaRecorder.start();
-                        } catch (final Exception ex) {
-                            ex.printStackTrace();
-                        }
-                        mRecording = RecordingState.RECORDING;
-                        mRecordButton.setText("Stop Recording");
-                    }
-                    /* send start message to peer app to start recording sensor data */
-                    final PeerDevComm pdc = PeerDevComm.instance();
-                    pdc.sendMsg("START\n");
-//                    final Handler handler = new Handler();
-//                    handler.postDelayed(new Runnable() {
-//                        @Override
-//                        public void run() {
-//                            pdc.closeConnection();
-//                        }
-//                    }, 2000);
-                }
             }
         });
 
@@ -181,8 +186,6 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                 ex.printStackTrace();
             }
         }
-
-        mRecordButton.setVisibility(View.VISIBLE);
 
         mBgSub = Video.createBackgroundSubtractorMOG2();
     }
