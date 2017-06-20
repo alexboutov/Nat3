@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -32,6 +33,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	private TextView mTextViewLaZData;
 	private Button mSensorStopButton;
 	private NataDataCollectService mDataCollSvc;
+	private PowerManager.WakeLock mWakeLock;
 
 	public static String SENSOR_DATA_FILENAME = "sensorData.csv";
 
@@ -63,8 +65,12 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 			public void onClick(View v) {
 				mDataCollSvc.stopCollection();
 				mSensorStopButton.setVisibility(View.INVISIBLE);
+				mWakeLock.release();
 			}
 		});
+
+		PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sensors");
 
         PeerDevComm pdc = PeerDevComm.instance();
 		pdc.setMsgListener(SensorCaptureActivity.this);
@@ -74,6 +80,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	public void onResume() {
 		super.onResume();
 		bindService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class), myNatCollConnection, Context.BIND_AUTO_CREATE);
+		mWakeLock.acquire();
 	}
 
 	@Override
