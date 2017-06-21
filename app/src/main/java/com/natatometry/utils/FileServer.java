@@ -70,7 +70,7 @@ public class FileServer extends AsyncTask<Void, Void, String> {
     @Override
     protected void onPostExecute(String result) {
         if (result != null) {
-            Toast.makeText(context, "File Transfer Complete", Toast.LENGTH_LONG).show();
+//            Toast.makeText(context, "File Transfer Complete", Toast.LENGTH_LONG).show();
             mFileServerListener.fileTransferComplete();
         }
 
@@ -82,7 +82,7 @@ public class FileServer extends AsyncTask<Void, Void, String> {
      */
     @Override
     protected void onPreExecute() {
-        Toast.makeText(context, "Starting File Transfer", Toast.LENGTH_LONG).show();
+        Toast.makeText(context, "Transferring Sensor Data File...", Toast.LENGTH_SHORT).show();
     }
 
     public interface FileServerListener

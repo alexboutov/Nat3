@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.Looper;
 
 import org.apache.log4j.Logger;
 
@@ -110,6 +112,7 @@ public class PeerDevComm {
     }
 
     public void closeConnection() {
+        mIsConnected = false;
         try {
             mPeerComm.mCancel = true;
 
@@ -152,27 +155,23 @@ public class PeerDevComm {
         protected Socket socket;
         protected BufferedWriter bw;
         protected boolean mCancel;
-        protected Handler mHandler;
 
         protected DirectComm() {
 
-            mHandler = new Handler();
-            Thread thread = new Thread() {
+            IntentFilter filter = new IntentFilter(SEND_MSG_INTENT);
+            BroadcastReceiver receiver = new BroadcastReceiver() {
                 @Override
-                public void run() {
-                    IntentFilter filter = new IntentFilter(SEND_MSG_INTENT);
-                    BroadcastReceiver receiver = new BroadcastReceiver() {
-                        @Override
-                        public void onReceive(Context context, Intent intent) {
-                            String msg =  intent.getExtras().getString("msg");
-                            sendMsg(msg);
-                        }
-                    };
-                    BaseApp.getContext().registerReceiver(receiver, filter);
+                public void onReceive(Context context, Intent intent) {
+                    String msg =  intent.getExtras().getString("msg");
+                    sendMsg(msg);
                 }
             };
 
-            thread.start();
+            HandlerThread handlerThread = new HandlerThread("ht");
+            handlerThread.start();
+            Looper looper = handlerThread.getLooper();
+            Handler handler = new Handler(looper);
+            BaseApp.getContext().registerReceiver(receiver, filter, null, handler); // Will not run on main thread
         }
 
         private void sendMsg(final String msg) {
