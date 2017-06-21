@@ -30,6 +30,7 @@ import java.util.Locale;
 
 /**
  * Created by alex.boutov@gmail.com on 2/20/2017.
+ * making change to test merging branches in Source Tree.
  */
 
 public class NataDataCollectService extends Service {
