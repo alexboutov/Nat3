@@ -180,6 +180,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 //        mAccelZHistorySeries = new SimpleXYSeries("az");
 //        mAccelZHistorySeries.useImplicitXVals();
 
+//        mDataHistoryPlot.setRangeBoundaries(-15, 15, BoundaryMode.FIXED);
         mDataHistoryPlot.setRangeBoundaries(-15, 15, BoundaryMode.FIXED);
         mDataHistoryPlot.setDomainBoundaries(0, HISTORY_SIZE, BoundaryMode.GROW);
         LineAndPointFormatter lpf;
@@ -265,7 +266,10 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
         try {
             // Open the file
-            FileInputStream fstream = new FileInputStream(Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/" + SensorCaptureActivity.SENSOR_DATA_FILENAME);
+            FileInputStream fstream =
+                    new FileInputStream(Environment.getExternalStorageDirectory().getAbsolutePath()
+                    + "/Android/data/com.natatometry/"
+                    + SensorCaptureActivity.SENSOR_DATA_FILENAME);
             mSensorFileReader = new BufferedReader(new InputStreamReader(fstream));
 
             String strLine;
@@ -275,7 +279,10 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                 String[] sensorData = strLine.split(",");
                 Float timestamp = Float.parseFloat(sensorData[0]);
 
-                if (sensorData[2].equals("25.0") && sensorData[3].equals("25.0") && sensorData[4].equals("25.0")) {
+                if (       sensorData[2].equals("25.0")
+                        && sensorData[3].equals("25.0")
+                        && sensorData[4].equals("25.0"))
+                {
                     mSensorDataFlashTime = timestamp;
                     break;
                 }
@@ -464,6 +471,12 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                                     break;
                                                 }
                                             }
+
+
+
+
+
+
                                             mLastSensorTimestamp = sensorTimestamp;
                                         }
                                         mDataHistoryPlot.redraw();
