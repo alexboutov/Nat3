@@ -75,6 +75,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private CheckBox showFpsCb;
 
     private SimpleXYSeries mLinAccelHistorySeries = null;
+    private SimpleXYSeries mAccelPHistorySeries = null; // Acceleration Projected onto lane AZIMUTH
 
 //    private SimpleXYSeries mAccelXHistorySeries = null;
 //    private SimpleXYSeries mAccelYHistorySeries = null;
@@ -89,7 +90,10 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private ScheduledFuture<?> mSensorFileReadTask;
     private float mSensorDataFlashTime;
     private float mSensorDataOffset;
-    private float[] mPrevSensorData = new float[3];
+//    private float[] mPrevSensorData = new float[3];
+    private float[] mPrevSensorData = new float[4]; // include accel [P]rojected onto AZIMUTH
+    private float[] p = new float[HISTORY_SIZE];
+
     private float mPrevSensorDataTimestamp;
     private StringBuilder trace = new StringBuilder();
 //    private long videoPlayerTime;
@@ -100,6 +104,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private float RATE_SCALAR = 1.0f;  //playback at rate
     private final float SYNC_FUDGE_FACTOR = 0.3f;
     private final float PLOT_LINE_WIDTH = 15.0f;
+
 
     /** Called when the activity is first created. */
     @Override
@@ -172,6 +177,8 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
         mLinAccelHistorySeries = new SimpleXYSeries("la");
         mLinAccelHistorySeries.useImplicitXVals();
+        mAccelPHistorySeries = new SimpleXYSeries("pa");
+        mAccelPHistorySeries.useImplicitXVals();
 
 //        mAccelXHistorySeries = new SimpleXYSeries("ax");
 //        mAccelXHistorySeries.useImplicitXVals();
@@ -188,6 +195,10 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         lpf = new LineAndPointFormatter(Color.rgb(0, 0, 0), null, null, null);
         lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
         mDataHistoryPlot.addSeries(mLinAccelHistorySeries, lpf);
+
+        lpf = new LineAndPointFormatter(Color.rgb(200, 100, 100), null, null, null);
+        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
+        mDataHistoryPlot.addSeries(mAccelPHistorySeries, lpf);
 
 //        lpf = new LineAndPointFormatter(Color.rgb(100, 100, 200), null, null, null);
 //        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
@@ -206,7 +217,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mDataHistoryPlot.setLinesPerRangeLabel(3);
 //        mDataHistoryPlot.setDomainLabel("Time");
         mDataHistoryPlot.getDomainTitle().pack();
-        mDataHistoryPlot.setRangeLabel("m/s^2");
+        mDataHistoryPlot.setRangeLabel("m/s and m/s^2");
         mDataHistoryPlot.getRangeTitle().pack();
 
         mDataHistoryPlot.getGraph().getLineLabelStyle(XYGraphWidget.Edge.LEFT).
@@ -352,6 +363,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                 mPrevSensorData[0] = Float.parseFloat(sensorData[2]);
                 mPrevSensorData[1] = Float.parseFloat(sensorData[3]);
                 mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
+                mPrevSensorData[3] = Float.parseFloat(sensorData[5]);
                 mPrevSensorDataTimestamp = mLastSensorTimestamp;
             }
         } catch (Exception ex) {
@@ -420,12 +432,19 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                             mPrevSensorData[0] = Float.parseFloat(sensorData[2]);
                                             mPrevSensorData[1] = Float.parseFloat(sensorData[3]);
                                             mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
+                                            mPrevSensorData[3] = Float.parseFloat(sensorData[5]);
                                             mPrevSensorDataTimestamp = sensorTimestamp;
                                             // add the last sample to the data history
                                             mLinAccelHistorySeries.addLast(null,
-                                                    Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
-                                                            Math.pow(Float.parseFloat(sensorData[3]), 2) +
-                                                            Math.pow(Float.parseFloat(sensorData[4]),2)));
+                                                Math.sqrt(
+                                                     Math.pow(Float.parseFloat(sensorData[2]),2) +
+                                                     Math.pow(Float.parseFloat(sensorData[3]),2) +
+                                                     Math.pow(Float.parseFloat(sensorData[4]),2))
+                                                );
+                                            mAccelPHistorySeries.addLast(null, Float.parseFloat((sensorData[5])));
+
+//                                             p[0] = Float.parseFloat(sensorData[5]);
+
 //                                            mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
 //                                            mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
 //                                            mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
@@ -437,6 +456,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 //                                            }
                                             if (mLinAccelHistorySeries.size() > HISTORY_SIZE) {
                                                 mLinAccelHistorySeries.removeFirst();
+                                                mAccelPHistorySeries.removeFirst();
                                             }
                                             trace.append("New sensor timestamp: " + convertedSensorTimestamp + "\n");
 
@@ -448,18 +468,22 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                                     mPrevSensorData[0] = Float.parseFloat(sensorData[2]);
                                                     mPrevSensorData[1] = Float.parseFloat(sensorData[3]);
                                                     mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
+                                                    mPrevSensorData[3] = Float.parseFloat(sensorData[5]);
                                                     mPrevSensorDataTimestamp = sensorTimestamp;
                                                     // add the last sample to the data history
                                                     mLinAccelHistorySeries.addLast(null,
                                                             Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
                                                                     Math.pow(Float.parseFloat(sensorData[3]), 2) +
                                                                     Math.pow(Float.parseFloat(sensorData[4]),2)));
+                                                    mAccelPHistorySeries.addLast(null, Float.parseFloat((sensorData[5])));
+
 //                                                    mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
 //                                                    mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
 //                                                    mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
                                                     // get rid the oldest sample in history
                                                     if (mLinAccelHistorySeries.size() > HISTORY_SIZE) {
                                                         mLinAccelHistorySeries.removeFirst();
+                                                        mAccelPHistorySeries.removeFirst();
                                                     }
 //                                                    if (mAccelXHistorySeries.size() > HISTORY_SIZE) {
 //                                                        mAccelXHistorySeries.removeFirst();
