@@ -16,6 +16,8 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.IBinder;
 import android.support.v7.app.NotificationCompat;
+import android.util.Log;
+import android.widget.Toast;
 
 import org.apache.log4j.Logger;
 
@@ -30,6 +32,7 @@ import java.util.Locale;
 
 /**
  * Created by alex.boutov@gmail.com on 2/20/2017.
+ * making change to test merging branches in Source Tree.
  */
 
 public class NataDataCollectService extends Service {
@@ -184,7 +187,7 @@ public class NataDataCollectService extends Service {
                 buffOut.close();
                 logXYZcsvFile.flush();
                 logXYZcsvFile.close();
-
+//                Log.d("VELOCITY", "from stop() goes a call to generateVelocityData()\n");
                 generateVelocityData();
             } catch (Exception ex) {
                 ex.printStackTrace();
@@ -290,7 +293,7 @@ public class NataDataCollectService extends Service {
 
                 mDataCollectListener.notifyData(latestGravity[0], latestGravity[1], latestGravity[2],
                         latestMagneticField[0], latestMagneticField[1], latestMagneticField[2],
-                        latestLinearAcceleration[0], latestLinearAcceleration[1], latestLinearAcceleration[2]);
+                        latestLinearAcceleration[0], latestLinearAcceleration[1], latestLinearAcceleration[2], P);
             }
         }
 
@@ -298,10 +301,13 @@ public class NataDataCollectService extends Service {
         }
 
         private void generateVelocityData() {
+//            Toast.makeText(this, "generateVelocityData called", Toast.LENGTH_LONG).show();
+//            Toast.makeText(this, "generateVelocityData called", Toast.LENGTH_LONG);
+//            Toast.makeText(this, "asdf", Toast.LENGTH_SHORT).show();
             try {
                 File dir = new File(Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/");
                 String fileName = SensorCaptureActivity.SENSOR_DATA_FILENAME;
-                File dataFile = new File(dir, fileName);
+                File dataFile = new File(dir, "vel_" + fileName);
                 BufferedReader br;
 
                 if (dataFile.canRead()) {
@@ -335,6 +341,7 @@ public class NataDataCollectService extends Service {
                             sb.append(line);
                             sb.append(",");
                             sb.append(Float.toString(V_MA));
+                            sb.append("V_MA"); // debugging - trying to locate the file with velocity data
                             sb.append("\n");
                             mWriteLoc = (mWriteLoc + 1) % mBufSize;
                         }
@@ -437,7 +444,7 @@ public class NataDataCollectService extends Service {
     }
 
     public interface NataDataCollectListener {
-        public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz);
+        public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz, float P);
     }
 }
 

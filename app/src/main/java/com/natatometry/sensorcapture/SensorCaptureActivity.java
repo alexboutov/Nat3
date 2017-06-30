@@ -31,6 +31,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	private TextView mTextViewLaXData;
 	private TextView mTextViewLaYData;
 	private TextView mTextViewLaZData;
+	private TextView mTextViewLaPData;
 	private Button mSensorStopButton;
 	private NataDataCollectService mDataCollSvc;
 	private PowerManager.WakeLock mWakeLock;
@@ -44,19 +45,21 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
         
         setContentView(R.layout.sensor_capture_activity);
         
-		mTextViewGravityXData = (TextView) findViewById(R.id.x_accel_value);
-		mTextViewGravityYData = (TextView) findViewById(R.id.y_accel_value);
-		mTextViewGravityZData = (TextView) findViewById(R.id.z_accel_value);
-
-		//grab the display locations for the gyro data output
-		mTextViewLaXData = (TextView) findViewById(R.id.x_gyro_value);
-		mTextViewLaYData = (TextView) findViewById(R.id.y_gyro_value);
-		mTextViewLaZData = (TextView) findViewById(R.id.z_gyro_value);
+		mTextViewGravityXData = (TextView) findViewById(R.id.x_gravity_value);
+		mTextViewGravityYData = (TextView) findViewById(R.id.y_gravity_value);
+		mTextViewGravityZData = (TextView) findViewById(R.id.z_gravity_value);
 
 		//grab the display locations for the magnet data output
 		mTextViewMagXData = (TextView) findViewById(R.id.x_mag_value);
 		mTextViewMagYData = (TextView) findViewById(R.id.y_mag_value);
 		mTextViewMagZData = (TextView) findViewById(R.id.z_mag_value);
+
+		//grab the display locations for the gyro data output
+		mTextViewLaXData = (TextView) findViewById(R.id.x_accel_value);
+		mTextViewLaYData = (TextView) findViewById(R.id.y_accel_value);
+		mTextViewLaZData = (TextView) findViewById(R.id.z_accel_value);
+		// LaP - Linear Acceleration [P]rojected  onto forward direction, i.e. AZIMUTH of the pool.
+		mTextViewLaPData = (TextView) findViewById(R.id.P_accel_value);
 
 		mSensorStopButton = (Button) this.findViewById(R.id.processing_on_off);
 		mSensorStopButton.setVisibility(View.INVISIBLE);
@@ -64,6 +67,8 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		mSensorStopButton.setOnClickListener(new View.OnClickListener() {
 			public void onClick(View v) {
 				mDataCollSvc.stopCollection();
+
+				// generateVelocityData();
 				mSensorStopButton.setVisibility(View.INVISIBLE);
 				mWakeLock.release();
 			}
@@ -110,7 +115,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		}
 	}
 
-	public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz) {
+	public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz, float P) {
 		mTextViewGravityXData.setText(String.valueOf(gx));
 		mTextViewGravityYData.setText(String.valueOf(gy));
 		mTextViewGravityZData.setText(String.valueOf(gz));
@@ -120,6 +125,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		mTextViewLaXData.setText(String.valueOf(lax));
 		mTextViewLaYData.setText(String.valueOf(lay));
 		mTextViewLaZData.setText(String.valueOf(laz));
+		mTextViewLaPData.setText(String.valueOf(P));
 	}
 	/** Defines callbacks for service binding, passed to bindService() */
 	private ServiceConnection myNatCollConnection = new ServiceConnection()

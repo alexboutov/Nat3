@@ -47,8 +47,11 @@ import de.mindpipe.android.logging.log4j.LogConfigurator;
 
 import static android.os.Environment.getExternalStorageDirectory;
 
-public class MainActivity extends AppCompatActivity implements WifiP2pManager.ChannelListener, WifiP2pManager.ConnectionInfoListener,
-        WifiP2pManager.GroupInfoListener, PeerListListener, PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener, FileServer.FileServerListener {
+public class MainActivity extends AppCompatActivity
+        implements WifiP2pManager.ChannelListener,
+        WifiP2pManager.ConnectionInfoListener, WifiP2pManager.GroupInfoListener,
+        PeerListListener, PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener,
+        FileServer.FileServerListener {
 
     private final Logger mLog = Logger.getLogger(MainActivity.class);
 
