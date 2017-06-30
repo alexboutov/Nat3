@@ -96,10 +96,12 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private long mInitialTime;
     private boolean mOneTime;
     private float mVideoStartupOffsetTime;
+    private float mSensorAvg;
 
     private float RATE_SCALAR = 1.0f;  //playback at rate
     private final float SYNC_FUDGE_FACTOR = 0.3f;
     private final float PLOT_LINE_WIDTH = 15.0f;
+    private final float ALPHA = 0.7f;
 
     /** Called when the activity is first created. */
     @Override
@@ -111,6 +113,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mVideoSurfaceViewHolder = mVideoSurfaceView.getHolder();
         mVideoPlayer = (RelativeLayout) findViewById(R.id.video_player);
         mTimeLabel = (TextView) findViewById(R.id.pb_info);
+        mSensorAvg = 0;
 
 //        Button b1 = (Button) findViewById(R.id.one_tenth_x);
 //        b1.setOnClickListener(new View.OnClickListener() {
@@ -395,6 +398,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                 float videoTimestamp = videoPlayerTime * 0.001f;    //to float
                                 final float tmpVideoTimestamp = videoTimestamp;
                                 String strLine;
+                                float newSensorVal;
 
                                 trace.append("Video timestamp: " + videoTimestamp + "\n");
 
@@ -414,11 +418,15 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                             mPrevSensorData[1] = Float.parseFloat(sensorData[3]);
                                             mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
                                             mPrevSensorDataTimestamp = sensorTimestamp;
-                                            // add the last sample to the data history
-                                            mLinAccelHistorySeries.addLast(null,
-                                                    Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
+                                            newSensorVal =
+                                                    (float)Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
                                                             Math.pow(Float.parseFloat(sensorData[3]), 2) +
-                                                            Math.pow(Float.parseFloat(sensorData[4]),2)));
+                                                            Math.pow(Float.parseFloat(sensorData[4]),2)
+                                                    );
+                                            mSensorAvg = mSensorAvg * ALPHA + (1 - ALPHA) * newSensorVal;
+
+                                            // add the last sample to the data history
+                                            mLinAccelHistorySeries.addLast(null, mSensorAvg);
 //                                            mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
 //                                            mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
 //                                            mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));
@@ -442,11 +450,15 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
                                                     mPrevSensorData[1] = Float.parseFloat(sensorData[3]);
                                                     mPrevSensorData[2] = Float.parseFloat(sensorData[4]);
                                                     mPrevSensorDataTimestamp = sensorTimestamp;
+
+                                                    newSensorVal =
+                                                            (float)Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
+                                                                      Math.pow(Float.parseFloat(sensorData[3]), 2) +
+                                                                      Math.pow(Float.parseFloat(sensorData[4]),2)
+                                                                     );
+                                                    mSensorAvg = mSensorAvg * ALPHA + (1 - ALPHA) * newSensorVal;
                                                     // add the last sample to the data history
-                                                    mLinAccelHistorySeries.addLast(null,
-                                                            Math.sqrt(Math.pow(Float.parseFloat(sensorData[2]),2) +
-                                                                    Math.pow(Float.parseFloat(sensorData[3]), 2) +
-                                                                    Math.pow(Float.parseFloat(sensorData[4]),2)));
+                                                    mLinAccelHistorySeries.addLast(null, mSensorAvg);
 //                                                    mAccelXHistorySeries.addLast(null, Float.parseFloat(sensorData[2]));
 //                                                    mAccelYHistorySeries.addLast(null, Float.parseFloat(sensorData[3]));
 //                                                    mAccelZHistorySeries.addLast(null, Float.parseFloat(sensorData[4]));

@@ -353,8 +353,8 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
 //        mMediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
         mMediaRecorder.setOrientationHint(90);
 
-//		mediaRecorder.setMaxDuration(600000); // Set max duration 60 sec.
-        mMediaRecorder.setMaxFileSize(200000000); // Set max file size 200M
+        mMediaRecorder.setMaxDuration(600000); // Set max duration 10 minutes
+//        mMediaRecorder.setMaxFileSize(200000000); // Set max file size 200M
         String path = new File(Environment.getExternalStorageDirectory() + "/nat_video.mp4").getAbsolutePath();
         mMediaRecorder.setOutputFile(path);
 
