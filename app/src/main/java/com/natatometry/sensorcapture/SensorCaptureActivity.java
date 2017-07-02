@@ -14,6 +14,7 @@ import android.widget.TextView;
 
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
+import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Logger;
 
@@ -76,9 +77,6 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 
 		PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
 		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sensors");
-
-        PeerDevComm pdc = PeerDevComm.instance();
-		pdc.setMsgListener(SensorCaptureActivity.this);
 	}
 
 	@Override
@@ -86,6 +84,13 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		super.onResume();
 		bindService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class), myNatCollConnection, Context.BIND_AUTO_CREATE);
 		mWakeLock.acquire();
+		PeerDevComm pdc = PeerDevComm.instance();
+		pdc.setMsgListener(SensorCaptureActivity.this);
+	}
+
+	@Override
+	public void onPause() {
+		super.onPause();
 	}
 
 	@Override
@@ -95,21 +100,14 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		}
 		super.onDestroy();
 	}
+
 	@Override
-	public void receivePeerMsg(String msg) {
-		if (msg.equals("START")) {
+	public void receivePeerMsg(PNMessageResult msg) {
+		if (msg.getMessage().getAsString().equals("START")) {
 			runOnUiThread(new Runnable() {
 				public void run() {
 					mDataCollSvc.startCollection();
 					mSensorStopButton.setVisibility(View.VISIBLE);
-//					final Handler handler = new Handler();
-//					handler.postDelayed(new Runnable() {
-//						@Override
-//						public void run() {
-//                            PeerDevComm pdc = PeerDevComm.instance();
-//							pdc.closeConnection();
-//					}
-//					}, 2000);
 				}
 			});
 		}

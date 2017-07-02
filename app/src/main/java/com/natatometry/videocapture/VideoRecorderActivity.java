@@ -96,7 +96,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                 }
                 /* send start message to peer app to start recording sensor data */
                 final PeerDevComm pdc = PeerDevComm.instance();
-                pdc.sendMsg("START\n");
+                pdc.sendMsg("START");
 //                    final Handler handler = new Handler();
 //                    handler.postDelayed(new Runnable() {
 //                        @Override
