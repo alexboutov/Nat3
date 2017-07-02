@@ -52,10 +52,10 @@ public class PeerDevComm {
 
         /* configure PubNub used for communication between devices */
         PNConfiguration pnConfiguration = new PNConfiguration();
-        pnConfiguration.setSubscribeKey("sub-c-37759c48-5df5-11e7-b6db-02ee2ddab7fe");
-        pnConfiguration.setPublishKey("pub-c-043559af-bfe8-4b22-8ab7-3b8293729c9c");
-//        pnConfiguration.setSubscribeKey("sub-c-88caf3d6-5df5-11e7-8948-02ee2ddab7fe");
-//        pnConfiguration.setPublishKey("pub-c-717315ba-a079-4fa0-9ad7-246c6d35589d");
+//        pnConfiguration.setSubscribeKey("sub-c-37759c48-5df5-11e7-b6db-02ee2ddab7fe");
+//        pnConfiguration.setPublishKey("pub-c-043559af-bfe8-4b22-8ab7-3b8293729c9c");
+        pnConfiguration.setSubscribeKey("sub-c-88caf3d6-5df5-11e7-8948-02ee2ddab7fe");
+        pnConfiguration.setPublishKey("pub-c-717315ba-a079-4fa0-9ad7-246c6d35589d");
         if (videoDevice)
             pnConfiguration.setUuid("com.natatometry.video_device");
         else
