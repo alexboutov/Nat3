@@ -103,7 +103,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private float mSensorAvg;
 
     private float RATE_SCALAR = 1.0f;  //playback at rate
-    private final float SYNC_FUDGE_FACTOR = 0.3f;
+    private final float SYNC_FUDGE_FACTOR = 0.35f;
     private final float PLOT_LINE_WIDTH = 15.0f;
     private final float ALPHA = 0.7f;
 
@@ -313,13 +313,13 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mSensorDataOffset = videoFlashTime - mSensorDataFlashTime;
         mLog.info("Offset: " + mSensorDataOffset);
 
-        createPlayer(Environment.getExternalStorageDirectory() + "/nat_video.mp4");
+        createPlayer(Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4");
     }
 
     @Override
     public void onResume() {
         super.onResume();
-//        createPlayer(Environment.getExternalStorageDirectory() + "/nat_video.mp4");
+//        createPlayer(Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4");
     }
 
     @Override

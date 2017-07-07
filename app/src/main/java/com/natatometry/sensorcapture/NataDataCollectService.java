@@ -16,8 +16,6 @@ import android.os.Build;
 import android.os.Environment;
 import android.os.IBinder;
 import android.support.v7.app.NotificationCompat;
-import android.util.Log;
-import android.widget.Toast;
 
 import org.apache.log4j.Logger;
 
@@ -279,8 +277,9 @@ public class NataDataCollectService extends Service {
 //            } else if (sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
 
                 String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
-                        Float.toString(latestLinearAcceleration[0]) + "," + Float.toString(latestLinearAcceleration[1]) + "," + Float.toString(latestLinearAcceleration[2]) + "," +
-                        Float.toString(P) + "\n";
+                        String.format("%3.1f", latestLinearAcceleration[0]) + "," + String.format("%3.1f", latestLinearAcceleration[1]) + "," +
+                        String.format("%3.1f", latestLinearAcceleration[2]) + "," +
+                        String.format("%.5f", P) + "\n";
 //                String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
 //                        Float.toString(accelerometer[0]) + "," + Float.toString(accelerometer[1]) + "," + Float.toString(accelerometer[2]) + "," +
 //                        Float.toString(P) + "\n";

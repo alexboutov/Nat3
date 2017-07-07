@@ -355,7 +355,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
 
         mMediaRecorder.setMaxDuration(600000); // Set max duration 10 minutes
 //        mMediaRecorder.setMaxFileSize(200000000); // Set max file size 200M
-        String path = new File(Environment.getExternalStorageDirectory() + "/nat_video.mp4").getAbsolutePath();
+        String path = new File(Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4").getAbsolutePath();
         mMediaRecorder.setOutputFile(path);
 
         try {
@@ -394,7 +394,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
 
         // Step 4: Set output file
         mMediaRecorder.setMaxFileSize(200000000); // Set max file size 200M
-        String path = new File(Environment.getExternalStorageDirectory() + "/nat_video.mp4").getAbsolutePath();
+        String path = new File(Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4").getAbsolutePath();
         mMediaRecorder.setOutputFile(path);
 
         // Step 5: Set the preview output
@@ -434,14 +434,14 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
 
         final String[] cmd = new String[11];
 //        cmd[0] = "-i";
-//        cmd[1] = Environment.getExternalStorageDirectory() + "/nat_video.mp4";
+//        cmd[1] = Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4";
 
         cmd[0] = "-ss";
         cmd[1] = "00:00:00.5";
         cmd[2] = "-t";
         cmd[3] = "00:00:00.6";
         cmd[4] = "-i";
-        cmd[5] = Environment.getExternalStorageDirectory() + "/nat_video.mp4";
+        cmd[5] = Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4";
         cmd[6] = "-filter:v";
         cmd[7] = "fps=fps=25, showinfo";
 //        cmd[6] = "-r";
@@ -455,7 +455,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
 //        cmd[2] = "-t";
 //        cmd[3] = "00:00:00.6";
 //        cmd[4] = "-i";
-//        cmd[5] = Environment.getExternalStorageDirectory() + "/nat_video.mp4";
+//        cmd[5] = Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4";
 //        cmd[6] = "-filter:v";
 //        cmd[7] = "fps=fps=25, showinfo";
 ////        cmd[6] = "-r";
