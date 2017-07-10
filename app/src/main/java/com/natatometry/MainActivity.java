@@ -49,9 +49,10 @@ public class MainActivity extends AppCompatActivity
     private String[] mSensorFileChunks;
     private KProgressHUD mHud;
     private int mFileXferNumLinesRcvd;
-    private boolean mVideoDevice;
+    private static boolean mVideoDevice;
     private final int MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 0;
     private final int FILE_XFER_LINES_PER_CHUNK = 50;
+    private static boolean mHasItRun = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,26 +136,37 @@ public class MainActivity extends AppCompatActivity
 
         CharSequence deviceType[] = new CharSequence[] {"Video Device", "Sensor Device"};
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Select Device Type");
-        builder.setItems(deviceType, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                if (which == 0) {
-                    mVideoDevice = true;
-                    LinearLayout buttonLayout = (LinearLayout) findViewById(R.id.buttons);
-                    buttonLayout.setVisibility(View.VISIBLE);
-                } else {
-                    mVideoDevice = false;
-                    ImageView swimmerImg = (ImageView) findViewById(R.id.swimmerImg);
-                    swimmerImg.setVisibility(View.VISIBLE);
-                }
+        if (!mHasItRun) {
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle("Select Device Type");
+            builder.setItems(deviceType, new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    if (which == 0) {
+                        mVideoDevice = true;
+                        LinearLayout buttonLayout = (LinearLayout) findViewById(R.id.buttons);
+                        buttonLayout.setVisibility(View.VISIBLE);
+                    } else {
+                        mVideoDevice = false;
+                        ImageView swimmerImg = (ImageView) findViewById(R.id.swimmerImg);
+                        swimmerImg.setVisibility(View.VISIBLE);
+                    }
 
-                PeerDevComm pdc = PeerDevComm.instance();
-                pdc.init(MainActivity.this, mVideoDevice);
+                    PeerDevComm pdc = PeerDevComm.instance();
+                    pdc.init(MainActivity.this, mVideoDevice);
+                }
+            });
+            builder.show();
+            mHasItRun = true;
+        } else {
+            if (mVideoDevice) {
+                LinearLayout buttonLayout = (LinearLayout) findViewById(R.id.buttons);
+                buttonLayout.setVisibility(View.VISIBLE);
+            } else {
+                ImageView swimmerImg = (ImageView) findViewById(R.id.swimmerImg);
+                swimmerImg.setVisibility(View.VISIBLE);
             }
-        });
-        builder.show();
+        }
 
         /* configure OpenCV, used for flash detection */
         if (!OpenCVLoader.initDebug()) {
@@ -299,7 +311,8 @@ public class MainActivity extends AppCompatActivity
                     });
 
                     int chunkNum = Integer.parseInt(parts[1]);
-                    mSensorFileChunks[chunkNum] = parts[2];
+                    if (chunkNum < mSensorFileChunks.length)
+                        mSensorFileChunks[chunkNum] = parts[2];
                 }
             }
         }
@@ -357,7 +370,8 @@ public class MainActivity extends AppCompatActivity
                         eofReached = true;
                     }
                 } while (!eofReached && (linesInChunk != FILE_XFER_LINES_PER_CHUNK));
-                pdc.sendMsg("SENSOR_DATA:" + curSendLine + ":" + sb.toString());
+                if (sb.length() != 0)
+                    pdc.sendMsg("SENSOR_DATA:" + curSendLine + ":" + sb.toString());
                 curSendLine++;
             }
 

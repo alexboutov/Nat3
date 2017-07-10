@@ -39,7 +39,7 @@ public class LedOnOffDetector
         // turns one channel (grey) image
         Mat imgToProcess = new Mat();
         inputFrame.copyTo(imgToProcess);
-//        Imgproc.cvtColor(imgToProcess, imgToProcess, Imgproc.COLOR_BGR2GRAY);
+        Imgproc.cvtColor(imgToProcess, imgToProcess, Imgproc.COLOR_BGR2GRAY);  //use for rgba (absdiff)
 //    	Mat imgToProcess = inputFrame.gray();
 
         // select the region of interest to process on

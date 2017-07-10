@@ -261,7 +261,7 @@ public class NataDataCollectService extends Service {
             }
             durationSeconds = (float) elapsedGravityNanoSeconds / 1000000000; // TODO: change this back
 
-            if (!mFlashed && (currentTimeMillis > 1000)) {
+            if (!mFlashed && (currentTimeMillis > 500)) {
                 doFlash();
                 mFlashed = true;
 

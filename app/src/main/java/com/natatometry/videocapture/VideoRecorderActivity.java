@@ -439,7 +439,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
         cmd[0] = "-ss";
         cmd[1] = "00:00:00.5";
         cmd[2] = "-t";
-        cmd[3] = "00:00:00.6";
+        cmd[3] = "00:00:01.2";
         cmd[4] = "-i";
         cmd[5] = Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4";
         cmd[6] = "-filter:v";
@@ -508,7 +508,7 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                             boolean ledDetected = false;
                             int count = 1;
 
-                            while (!ledDetected && (count < 16)) {
+                            while (!ledDetected && (count < 30)) {
                                 try {
                                     Bitmap bmp = null;
                                     String formattedNum = String.format("%04d", count);
@@ -540,9 +540,25 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                                     roi.height = rgba1.height();
                                     roi.width = rgba1.width();
 
-                                    if (detector.process(fgmask, roi) > 0) {
-//                            if (detector.process(rgba, roi) > 0) {
-                                        float videoFlashTime = mFrameListTimestamps.get(count-1) + 0.5f;
+                                    //debugging: display image from video frame used for recognition
+//                                    final Mat dispImg = rgba.clone();
+//                                    VideoRecorderActivity.this.runOnUiThread(new Runnable() {
+//                                        public void run() {
+//                                            Bitmap out = Bitmap.createBitmap(dispImg.cols(), dispImg.rows(), Bitmap.Config.ARGB_8888);
+//                                            try {
+//                                                Utils.matToBitmap(dispImg, out);
+//                                            } catch (CvException e) {
+//                                                Log.d("Exception", e.getMessage());
+//                                            }
+//                                            ImageView detectBmp = (ImageView) findViewById(R.id.detect_bmp);
+//                                            detectBmp.setVisibility(View.VISIBLE);
+//                                            detectBmp.setImageBitmap(out);
+//                                        }
+//                                    });
+
+//                                    if (detector.process(fgmask, roi) > 0) {  //background subtraction
+                                    if (detector.process(rgba, roi) > 0) {      //absdiff between current frame and next frame
+                                        float videoFlashTime = mFrameListTimestamps.get(count) + 0.5f;
                                         SharedPreferences settings = BaseApp.getContext().getSharedPreferences("com.natatometry", 0);
                                         SharedPreferences.Editor editor = settings.edit();
                                         editor.putFloat("videoFlashTime", videoFlashTime);
@@ -565,17 +581,15 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                                             }
                                         });
                                     }
-//                            Bitmap out = detector.getProcessedImg();
-//                            if (count == 10) {
-//                                Bitmap out = Bitmap.createBitmap(fgmask.cols(), fgmask.rows(), Bitmap.Config.ARGB_8888);
-//                                try {
-//                                    Utils.matToBitmap(fgmask, out);
-//                                } catch (CvException e) {
-//                                    Log.d("Exception", e.getMessage());
-//                                }
-//                                ImageView detectBmp = (ImageView) findViewById(R.id.detect_bmp);
-//                                detectBmp.setImageBitmap(out);
-//                            }
+                                    //debugging: display image used during led detection
+//                                    final Bitmap detectorImg = detector.getProcessedImg();
+//                                    VideoRecorderActivity.this.runOnUiThread(new Runnable() {
+//                                        public void run() {
+//                                            ImageView detectBmp = (ImageView) findViewById(R.id.detect_bmp);
+//                                            detectBmp.setVisibility(View.VISIBLE);
+//                                            detectBmp.setImageBitmap(detectorImg);
+//                                        }
+//                                    });
 
                                 } catch (FileNotFoundException e) {
                                     e.printStackTrace();
