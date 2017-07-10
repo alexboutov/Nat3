@@ -564,7 +564,8 @@ public class VideoRecorderActivity extends Activity implements KProgressHUD.KPro
                                         editor.putFloat("videoFlashTime", videoFlashTime);
                                         editor.commit();
 
-                                        mLog.info("LED on at: " +  videoFlashTime);
+                                        mLog.error("LED on at time: " +  videoFlashTime);
+                                        mLog.error("LED on at frame number: " + count);
                                         ledDetected = true;
                                         mHud.dismiss();
 
