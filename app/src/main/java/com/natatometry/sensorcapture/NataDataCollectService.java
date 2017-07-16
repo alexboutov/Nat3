@@ -14,6 +14,8 @@ import android.hardware.camera2.CameraManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.support.v7.app.NotificationCompat;
 
@@ -40,6 +42,8 @@ public class NataDataCollectService extends Service {
     Intent superintent;
     private AllSensorEventListener mSensorEventListener;
     private NataDataCollectListener mDataCollectListener;
+    private HandlerThread mSensorThread;
+    private Handler mHandler;
 
     private Camera camera;
     private boolean isFlashOn;
@@ -167,12 +171,16 @@ public class NataDataCollectService extends Service {
             elapsedGravityNanoSeconds = 0;
             elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
 
+            mSensorThread = new HandlerThread("sensor_thread"); //$NON-NLS-1$
+            mSensorThread.start();
+            mHandler = new Handler(mSensorThread.getLooper());
+
             SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
             int sensorDelay = SensorManager.SENSOR_DELAY_FASTEST;
 
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), sensorDelay);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_FASTEST); // slower rate of magnetic field sampling
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), sensorDelay);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), sensorDelay, mHandler);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_FASTEST, mHandler); // slower rate of magnetic field sampling
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), sensorDelay, mHandler);
 //            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), sensorDelay);
         }
 
@@ -378,6 +386,14 @@ public class NataDataCollectService extends Service {
             try {
                 cameraId = camManager.getCameraIdList()[0];
                 camManager.setTorchMode(cameraId, true);   //Turn ON
+                try
+                {
+                    Thread.sleep(100);
+                }
+                catch(InterruptedException ex)
+                {
+                    Thread.currentThread().interrupt();
+                }
                 camManager.setTorchMode(cameraId, false); // Turn OFF
             } catch (Exception e) {
                 e.printStackTrace();

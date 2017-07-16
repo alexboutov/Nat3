@@ -113,17 +113,21 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		}
 	}
 
-	public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz, float P) {
-		mTextViewGravityXData.setText(String.valueOf(gx));
-		mTextViewGravityYData.setText(String.valueOf(gy));
-		mTextViewGravityZData.setText(String.valueOf(gz));
-		mTextViewMagXData.setText(String.valueOf(mx));
-		mTextViewMagYData.setText(String.valueOf(my));
-		mTextViewMagZData.setText(String.valueOf(mz));
-		mTextViewLaXData.setText(String.valueOf(lax));
-		mTextViewLaYData.setText(String.valueOf(lay));
-		mTextViewLaZData.setText(String.valueOf(laz));
-		mTextViewLaPData.setText(String.valueOf(P));
+	public void notifyData(final float gx, final float gy, final float gz, final float mx, final float my, final float mz, final float lax, final float lay, final float laz, final float P) {
+		runOnUiThread(new Runnable() {
+			public void run() {
+				mTextViewGravityXData.setText(String.valueOf(gx));
+				mTextViewGravityYData.setText(String.valueOf(gy));
+				mTextViewGravityZData.setText(String.valueOf(gz));
+				mTextViewMagXData.setText(String.valueOf(mx));
+				mTextViewMagYData.setText(String.valueOf(my));
+				mTextViewMagZData.setText(String.valueOf(mz));
+				mTextViewLaXData.setText(String.valueOf(lax));
+				mTextViewLaYData.setText(String.valueOf(lay));
+				mTextViewLaZData.setText(String.valueOf(laz));
+				mTextViewLaPData.setText(String.valueOf(P));
+			}
+		});
 	}
 	/** Defines callbacks for service binding, passed to bindService() */
 	private ServiceConnection myNatCollConnection = new ServiceConnection()
