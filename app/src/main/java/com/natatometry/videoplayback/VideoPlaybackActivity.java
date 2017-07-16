@@ -315,6 +315,13 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mLog.info("SensorDataFlashTime: " + mSensorDataFlashTime);
         mLog.info("Offset: " + mSensorDataOffset);
 
+        /* prepopulate data to avoid initial graph display period that isn't constant rate of scroll across screen */
+        for (int i=0; i < HISTORY_SIZE; i++) {
+            mLinAccelHistorySeries.addLast(null, 0.0f);
+            mAccelPHistorySeries.addLast(null, 0.0f);
+            mDataHistoryPlot.redraw();
+        }
+
         createPlayer(Environment.getExternalStorageDirectory() + "/Android/data/com.natatometry/nat_video.mp4");
     }
 
