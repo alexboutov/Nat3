@@ -18,10 +18,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.androidplot.Plot;
-import com.androidplot.util.PlotStatistics;
 import com.androidplot.util.Redrawer;
 import com.androidplot.xy.BoundaryMode;
-import com.androidplot.xy.LineAndPointFormatter;
+import com.androidplot.xy.FastLineAndPointRenderer;
 import com.androidplot.xy.SimpleXYSeries;
 import com.androidplot.xy.StepMode;
 import com.androidplot.xy.XYGraphWidget;
@@ -65,8 +64,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private SurfaceHolder mVideoSurfaceViewHolder;
     private TextView mTimeLabel;
 
-//    private static final int HISTORY_SIZE = 75;
-    private static final int HISTORY_SIZE = 250;
+    private static final int HISTORY_SIZE = 100;  //about 2 seconds of sensor data
 
     private SensorManager sensorMgr = null;
     private Sensor orSensor = null;
@@ -77,10 +75,6 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private SimpleXYSeries mLinAccelHistorySeries = null;
     private SimpleXYSeries mAccelPHistorySeries = null; // Acceleration Projected onto lane AZIMUTH
 
-//    private SimpleXYSeries mAccelXHistorySeries = null;
-//    private SimpleXYSeries mAccelYHistorySeries = null;
-//    private SimpleXYSeries mAccelZHistorySeries = null;
-
     private Redrawer redrawer;
 
     private static BufferedReader mSensorFileReader;
@@ -90,22 +84,20 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private ScheduledFuture<?> mSensorFileReadTask;
     private float mSensorDataFlashTime;
     private float mSensorDataOffset;
-//    private float[] mPrevSensorData = new float[3];
     private float[] mPrevSensorData = new float[4]; // include accel [P]rojected onto AZIMUTH
     private float[] p = new float[HISTORY_SIZE];
 
     private float mPrevSensorDataTimestamp;
     private StringBuilder trace = new StringBuilder();
-//    private long videoPlayerTime;
     private long mInitialTime;
     private boolean mOneTime;
     private float mVideoStartupOffsetTime;
     private float mSensorAvg;
 
     private float RATE_SCALAR = 1.0f;  //playback at rate
-    private final float SYNC_FUDGE_FACTOR = 1.6f;
+    private final float SYNC_FUDGE_FACTOR = 2.0f;
     private final float PLOT_LINE_WIDTH = 15.0f;
-    private final float ALPHA = 0.7f;
+    private final float ALPHA = 0.5f;
 
 
     /** Called when the activity is first created. */
@@ -118,109 +110,34 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mVideoSurfaceViewHolder = mVideoSurfaceView.getHolder();
         mVideoPlayer = (RelativeLayout) findViewById(R.id.video_player);
         mTimeLabel = (TextView) findViewById(R.id.pb_info);
-        mSensorAvg = 0;
-
-//        Button b1 = (Button) findViewById(R.id.one_tenth_x);
-//        b1.setOnClickListener(new View.OnClickListener() {
-//            public void onClick(View v) {
-//                RATE_SCALAR = 0.1f;
-//                if (mMediaPlayer != null)
-//                    mMediaPlayer.setRate(RATE_SCALAR);
-//                if (mDataHistoryPlot != null)
-//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-//            }
-//        });
-//
-//        Button b2 = (Button) findViewById(R.id.one_half_x);
-//        b2.setOnClickListener(new View.OnClickListener() {
-//            public void onClick(View v) {
-//                RATE_SCALAR = 0.5f;
-//                if (mMediaPlayer != null)
-//                    mMediaPlayer.setRate(RATE_SCALAR);
-//                if (mDataHistoryPlot != null)
-//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-//            }
-//        });
-//
-//        Button b3 = (Button) findViewById(R.id.one_x);
-//        b3.setOnClickListener(new View.OnClickListener() {
-//            public void onClick(View v) {
-//                RATE_SCALAR = 1.0f;
-//                if (mMediaPlayer != null)
-//                    mMediaPlayer.setRate(RATE_SCALAR);
-//                if (mDataHistoryPlot != null)
-//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-//            }
-//        });
-//
-//        Button b4 = (Button) findViewById(R.id.two_x);
-//        b4.setOnClickListener(new View.OnClickListener() {
-//            public void onClick(View v) {
-//                RATE_SCALAR = 2.0f;
-//                if (mMediaPlayer != null)
-//                    mMediaPlayer.setRate(RATE_SCALAR);
-//                if (mDataHistoryPlot != null)
-//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-//            }
-//        });
-//
-//        Button b5 = (Button) findViewById(R.id.four_x);
-//        b5.setOnClickListener(new View.OnClickListener() {
-//            public void onClick(View v) {
-//                RATE_SCALAR = 4.0f;
-//                if (mMediaPlayer != null)
-//                    mMediaPlayer.setRate(RATE_SCALAR);
-//                if (mDataHistoryPlot != null)
-//                    mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
-//            }
-//        });
-
-    // setup the accel/velocity History plot:
         mDataHistoryPlot = (XYPlot) findViewById(R.id.avHistoryPlot);
 
+        mSensorAvg = 0;
+
+        // setup the graph
         mLinAccelHistorySeries = new SimpleXYSeries("la");
         mLinAccelHistorySeries.useImplicitXVals();
         mAccelPHistorySeries = new SimpleXYSeries("pa");
         mAccelPHistorySeries.useImplicitXVals();
 
-//        mAccelXHistorySeries = new SimpleXYSeries("ax");
-//        mAccelXHistorySeries.useImplicitXVals();
-//        mAccelYHistorySeries = new SimpleXYSeries("ay");
-//        mAccelYHistorySeries.useImplicitXVals();
-//        mAccelZHistorySeries = new SimpleXYSeries("az");
-//        mAccelZHistorySeries.useImplicitXVals();
-
-//        mDataHistoryPlot.setRangeBoundaries(-15, 15, BoundaryMode.FIXED);
         mDataHistoryPlot.setRangeBoundaries(-15, 15, BoundaryMode.FIXED);
         mDataHistoryPlot.setDomainBoundaries(0, HISTORY_SIZE, BoundaryMode.GROW);
-        LineAndPointFormatter lpf;
 
-        lpf = new LineAndPointFormatter(Color.rgb(0, 0, 0), null, null, null);
+        FastLineAndPointRenderer.Formatter lpf;
+
+        lpf = new FastLineAndPointRenderer.Formatter(Color.argb(150, 0, 0, 0), null, null);
+        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
         lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
         mDataHistoryPlot.addSeries(mLinAccelHistorySeries, lpf);
 
-        lpf = new LineAndPointFormatter(Color.rgb(200, 100, 100), null, null, null);
+        lpf = new FastLineAndPointRenderer.Formatter(Color.argb(150, 200, 100, 100), null, null);
         lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
         mDataHistoryPlot.addSeries(mAccelPHistorySeries, lpf);
-
-//        lpf = new LineAndPointFormatter(Color.rgb(100, 100, 200), null, null, null);
-//        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
-//        mDataHistoryPlot.addSeries(mAccelXHistorySeries, lpf);
-//
-//        lpf = new LineAndPointFormatter(Color.rgb(200, 100, 100), null, null, null);
-//        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
-//        mDataHistoryPlot.addSeries(mAccelYHistorySeries, lpf);
-//
-//        lpf = new LineAndPointFormatter(Color.rgb(100, 200, 100), null, null, null);
-//        lpf.getLinePaint().setStrokeWidth(PLOT_LINE_WIDTH);
-//        mDataHistoryPlot.addSeries(mAccelZHistorySeries, lpf);
 
         mDataHistoryPlot.setDomainStepMode(StepMode.INCREMENT_BY_VAL);
         mDataHistoryPlot.setDomainStepValue(HISTORY_SIZE/(10*RATE_SCALAR));
         mDataHistoryPlot.setLinesPerRangeLabel(3);
-//        mDataHistoryPlot.setDomainLabel("Time");
         mDataHistoryPlot.getDomainTitle().pack();
-        mDataHistoryPlot.setRangeLabel("m/s and m/s^2");
         mDataHistoryPlot.getRangeTitle().pack();
 
         mDataHistoryPlot.getGraph().getLineLabelStyle(XYGraphWidget.Edge.LEFT).
@@ -229,12 +146,10 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mDataHistoryPlot.getGraph().getLineLabelStyle(XYGraphWidget.Edge.BOTTOM).
                 setFormat(new DecimalFormat("#"));
 
-
         /* make the background transparent */
         XYGraphWidget widget = mDataHistoryPlot.getGraph();
         mDataHistoryPlot.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
 
-//        int color = Color.TRANSPARENT;
         int color = Color.argb(0, 255, 255, 255);
         mDataHistoryPlot.getBorderPaint().setColor(color);
         mDataHistoryPlot.getBackgroundPaint().setColor(color);
@@ -243,36 +158,14 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         widget.getDomainGridLinePaint().setColor(color);
         widget.getRangeGridLinePaint().setColor(color);
         widget.getRangeSubGridLinePaint().setColor(color);
+        widget.getDomainOriginLinePaint().setColor(color);
+        widget.getRangeOriginLinePaint().setColor(color);
+        mDataHistoryPlot.getLegend().setVisible(false);
 
         XYGraphWidget.LineLabelStyle lls = new XYGraphWidget.LineLabelStyle();
         lls.getPaint().setColor(color);
         widget.setLineLabelStyle(XYGraphWidget.Edge.BOTTOM, lls);
-
-
-//        // setup checkboxes:
-//        hwAcceleratedCb = (CheckBox) findViewById(R.id.hwAccelerationCb);
-//
-//        mDataHistoryPlot.addListener(histStats);
-//        hwAcceleratedCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-//            @Override
-//            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
-//                if(b) {
-//                    mDataHistoryPlot.setLayerType(View.LAYER_TYPE_NONE, null);
-//                } else {
-//                    mDataHistoryPlot.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-//                }
-//            }
-//        });
-
-        final PlotStatistics histStats = new PlotStatistics(1000, false);
-//        showFpsCb = (CheckBox) findViewById(R.id.showFpsCb);
-//        showFpsCb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-//            @Override
-//            public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
-//                histStats.setAnnotatePlotEnabled(b);
-//            }
-//        });
-
+        widget.setLineLabelStyle(XYGraphWidget.Edge.LEFT, lls);
 
         redrawer = new Redrawer(
                 Arrays.asList(new Plot[]{mDataHistoryPlot}),
@@ -288,7 +181,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
 
             String strLine;
 
-            //Read File Line By Line
+            //Read File Line By Line and look for the flash time in the sensor data
             while ((strLine = mSensorFileReader.readLine()) != null) {
                 String[] sensorData = strLine.split(",");
                 Float timestamp = Float.parseFloat(sensorData[0]);

@@ -2,7 +2,7 @@
     xmlns:ap="http://schemas.android.com/apk/res-auto"
     android:id="@+id/video_player"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:visibility="visible">
 
     <SurfaceView
@@ -55,72 +55,22 @@
         android:text="loading..."/>
 
     <View
+        android:id="@+id/va_center_vert"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_centerInParent="true" />
+
+    <View
+        android:layout_width="fill_parent"
+        android:layout_height="2dp"
+        android:layout_marginBottom="18dp"
+        android:background="#FF0000FF"
+        android:layout_above="@+id/va_center_vert"/>
+
+    <View
         android:layout_width="10dp"
         android:layout_height="fill_parent"
         android:background="#FF0000FF"
         android:layout_centerHorizontal="true"/>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <Button
-            android:id="@+id/one_tenth_x"
-            android:text="0.1x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="35dp"
-            android:background="@drawable/buttonshape"
-            />
-
-        <Button
-            android:id="@+id/one_half_x"
-            android:text="0.5x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
-
-        <Button
-            android:id="@+id/one_x"
-            android:text="1x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
-
-        <Button
-            android:id="@+id/two_x"
-            android:text="2x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
-
-        <Button
-            android:id="@+id/four_x"
-            android:text="4x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
-
-    </LinearLayout>
 </RelativeLayout>
