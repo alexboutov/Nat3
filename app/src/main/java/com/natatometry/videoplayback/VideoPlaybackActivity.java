@@ -95,7 +95,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
     private float mSensorAvg;
 
     private float RATE_SCALAR = 1.0f;  //playback at rate
-    private final float SYNC_FUDGE_FACTOR = 2.0f;
+    private final float SYNC_FUDGE_FACTOR = 3.2f;
     private final float PLOT_LINE_WIDTH = 15.0f;
     private final float ALPHA = 0.5f;
 
@@ -209,7 +209,7 @@ public class VideoPlaybackActivity extends Activity implements IVLCVout.Callback
         mLog.info("Offset: " + mSensorDataOffset);
 
         /* prepopulate data to avoid initial graph display period that isn't constant rate of scroll across screen */
-        for (int i=0; i < HISTORY_SIZE; i++) {
+        for (int i=0; i < 3*HISTORY_SIZE; i++) {
             mLinAccelHistorySeries.addLast(null, 0.0f);
             mAccelPHistorySeries.addLast(null, 0.0f);
             mDataHistoryPlot.redraw();
