@@ -32,7 +32,7 @@ public class PeerDevComm {
     private PubNub mPubnub;
     private Map<String, Object> mPubNubMeta;
     private PdcCommStatus mCommStatus;
-    private final String mNatPubSubChnl = "com.natatometry.test";
+    private final String mNatPubSubChnl = "com.natatometry";
 
     private PeerDevComm() {
         mInstance = null;
