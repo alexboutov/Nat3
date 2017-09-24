@@ -37,8 +37,6 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	private NataDataCollectService mDataCollSvc;
 	private PowerManager.WakeLock mWakeLock;
 
-	public static String SENSOR_DATA_FILENAME = "sensorData.csv";
-
     @Override
     protected void onCreate(Bundle savedInstanceState) 
     {

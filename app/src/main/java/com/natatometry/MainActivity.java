@@ -27,7 +27,6 @@ import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
-import org.opencv.android.OpenCVLoader;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -37,8 +36,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 import de.mindpipe.android.logging.log4j.LogConfigurator;
-
-import static android.os.Environment.getExternalStorageDirectory;
 
 public class MainActivity extends AppCompatActivity
         implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener {
@@ -59,6 +56,7 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
 
+        Constants.init();
         configureLogger();
 
         mPeerConnStatusText = (TextView)findViewById(R.id.peer_conn_status);
@@ -97,7 +95,6 @@ public class MainActivity extends AppCompatActivity
             public void onClick(View v) {
 
                 PeerDevComm pdc = PeerDevComm.instance();
-//                if (pdc.getCommStatus() == PeerDevComm.PdcCommStatus.PEER_AVAIL) {
                 if (pdc.getCommStatus() == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
                     pdc.sendMsg("RECORD_SENSORS");
 
@@ -106,9 +103,6 @@ public class MainActivity extends AppCompatActivity
                 } else {
                     Toast.makeText(MainActivity.this, "Not connected to Sensor Device.", Toast.LENGTH_SHORT).show();
                 }
-
-                Intent myIntent = new Intent(MainActivity.this, VideoRecorderActivity.class);
-                MainActivity.this.startActivity(myIntent);
             }
         });
 
@@ -166,13 +160,6 @@ public class MainActivity extends AppCompatActivity
                 ImageView swimmerImg = (ImageView) findViewById(R.id.swimmerImg);
                 swimmerImg.setVisibility(View.VISIBLE);
             }
-        }
-
-        /* configure OpenCV, used for flash detection */
-        if (!OpenCVLoader.initDebug()) {
-            Log.e(this.getClass().getSimpleName(), "  OpenCVLoader.initDebug(), not working.");
-        } else {
-            Log.d(this.getClass().getSimpleName(), "  OpenCVLoader.initDebug(), working.");
         }
     }
 
@@ -267,10 +254,9 @@ public class MainActivity extends AppCompatActivity
                         if (mSensorFileChunks[i] != null)
                             sb.append(mSensorFileChunks[i]);
                     }
-                    FileOutputStream os = new FileOutputStream(new File(Environment.getExternalStorageDirectory().getAbsolutePath()
-                            + "/Android/data/com.natatometry/"
-                            + SensorCaptureActivity.SENSOR_DATA_FILENAME));
+                    FileOutputStream os = new FileOutputStream(new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME));
                     os.write(sb.toString().getBytes());
+                    os.close();
                 } catch (IOException e) {
                     mLog.error("Exception writing sensor data file", e);
                     e.printStackTrace();
@@ -334,9 +320,7 @@ public class MainActivity extends AppCompatActivity
         try {
             // Open the file
             FileInputStream fstream =
-                    new FileInputStream(Environment.getExternalStorageDirectory().getAbsolutePath()
-                            + "/Android/data/com.natatometry/"
-                            + SensorCaptureActivity.SENSOR_DATA_FILENAME);
+                    new FileInputStream(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME);
             BufferedReader br = new BufferedReader(new InputStreamReader(fstream));
 
             String strLine;
@@ -387,7 +371,7 @@ public class MainActivity extends AppCompatActivity
         final LogConfigurator logConfigurator = new LogConfigurator();
 
         /* open the new log file and set the logging levels */
-        logConfigurator.setFileName(getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/logFile.txt");
+        logConfigurator.setFileName(Constants.APP_DIR_ABSOLUTE_PATH + File.separator + Constants.APP_LOG_FILE);
 
         logConfigurator.setRootLevel(Level.INFO);  //change to ALL for debugging
 

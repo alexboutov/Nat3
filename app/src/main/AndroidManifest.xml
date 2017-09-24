@@ -51,8 +51,8 @@
 
         <!-- Used for transferring files  after a successful connection -->
         <!--    <service android:enabled="true" android:name=".FileTransferService" /> -->
-        <service android:enabled="true" android:name="com.natatometry.utils.FileTransferService"  android:exported="false" />
         <service android:enabled="true" android:name="com.natatometry.sensorcapture.NataDataCollectService"  android:exported="false" />
+        <service android:enabled="true" android:name="com.natatometry.videoplayback.ScreenCaptureService"  android:exported="false" />
         <!--    <service android:enabled="true" android:name="com.natatometry.cloudcomm.CloudCommSvcImpl"  android:exported="false" /> -->
         <!--    <service android:enabled="true" android:name="com.natatometry.cloudcomm.awsutils.NetworkService"  android:exported="false" /> -->
 
