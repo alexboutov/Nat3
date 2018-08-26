@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/activity_main"
     android:layout_width="match_parent"
@@ -16,48 +17,69 @@
         android:background="#ff0000"
         android:textColor="#000000"
         android:textSize="15sp"
-        android:text="Wifi Direct Not Connected"/>
+        android:text="Not Connected"/>
 
-    <View
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="30dp"/>
+        android:layout_height="wrap_content">
 
-    <Button
-        android:id="@+id/record_video_btn"
+        <LinearLayout
+            android:id="@+id/buttons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        android:text="Record Swimmer"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="30dp"/>
 
-        android:layout_width="250dp"
-        android:layout_height="50dp"
-        android:layout_gravity="center_horizontal"
-        android:background="@drawable/buttonshape"
-        android:shadowColor="#A8A8A8"
-        android:shadowDx="0"
-        android:shadowDy="0"
-        android:shadowRadius="5"
-        />
+            <Button
+                android:id="@+id/record_video_btn"
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="50dp"/>
+                android:text="Record Swimmer"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
 
-    <Button
-        android:id="@+id/playback_btn"
+                android:layout_width="250dp"
+                android:layout_height="50dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/buttonshape"
+                android:shadowColor="#A8A8A8"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="5"
+                />
 
-        android:text="Playback\nVideo &amp; Sensor"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="50dp"/>
 
-        android:layout_width="250dp"
-        android:layout_height="50dp"
-        android:layout_gravity="center_horizontal"
-        android:background="@drawable/buttonshape"
-        android:shadowColor="#A8A8A8"
-        android:shadowDx="0"
-        android:shadowDy="0"
-        android:shadowRadius="5"
-        />
+            <Button
+                android:id="@+id/playback_btn"
+
+                android:text="Playback\nVideo &amp; Sensor"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+
+                android:layout_width="250dp"
+                android:layout_height="50dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/buttonshape"
+                android:shadowColor="#A8A8A8"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="5"
+                />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/swimmerImg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:srcCompat="@drawable/swimmer"
+            android:visibility="gone" />
+
+    </RelativeLayout>
 
 </LinearLayout>

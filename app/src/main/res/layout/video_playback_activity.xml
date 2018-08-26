@@ -1,8 +1,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:ap="http://schemas.android.com/apk/res-auto"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/video_player"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:visibility="visible">
 
     <SurfaceView
@@ -26,101 +26,153 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_margin="0dp"
-            android:layout_weight="0.7"
-            android:layout_marginTop="10px"
-            android:layout_marginLeft="10px"
-            android:layout_marginRight="10px"
-            androidPlot.backgroundPaint.color="#00000000"
-            androidPlot.borderPaint.color="#00000000" />
-    <!--
-                ap:title="History"
-        ap:domainTitle="Domain"
-        ap:rangeTitle="Range"
-        androidplot.renderMode="use_background_thread" -->
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="0.3"/>
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp" />
 
     </LinearLayout>
-    <TextView
-        android:id="@+id/pb_info"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentRight="true"
-        android:layout_alignParentTop="true"
-        android:textSize="12sp"
-        android:textColor="@color/ap_white"
-        android:text="loading..."/>
+
+    <com.synnapps.carouselview.CarouselView
+        android:id="@+id/sync_imgs_carousel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:fillColor="#FFFFFFFF"
+        app:pageColor="#00000000"
+        app:radius="6dp"
+        app:slideInterval="3000"
+        app:strokeColor="#FF777777"
+        app:strokeWidth="1dp"
+        app:autoPlay="false"
+        android:visibility="gone"/>
 
     <View
+        android:id="@+id/va_center_vert"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_centerInParent="true"/>
+
+    <View
+        android:id="@+id/va_horiz_bar"
+        android:layout_width="fill_parent"
+        android:layout_height="2dp"
+        android:layout_marginBottom="45dp"
+        android:background="#FF0000FF"
+        android:layout_above="@+id/va_center_vert"
+        android:visibility="invisible"/>
+
+    <View
+        android:id="@+id/va_vert_bar"
         android:layout_width="10dp"
         android:layout_height="fill_parent"
         android:background="#FF0000FF"
-        android:layout_centerHorizontal="true"/>
+        android:layout_centerHorizontal="true"
+        android:visibility="invisible"/>
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="250dp"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:layout_alignParentBottom="true"
-        android:orientation="horizontal"
-        android:visibility="gone">
+        android:layout_alignParentRight="true"
+        android:paddingBottom="5dp"
+        android:layout_marginBottom="80dp"
+        android:background="#80FFFFFF">
 
-        <Button
-            android:id="@+id/one_tenth_x"
-            android:text="0.1x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="35dp"
-            android:background="@drawable/buttonshape"
-            />
+        <TextView
+            android:id="@+id/pb_info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="5dp"
+            android:textSize="36sp"
+            android:text="0.00"/>
 
-        <Button
-            android:id="@+id/one_half_x"
-            android:text="0.5x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
+        <TextView
+            android:id="@+id/pb_lin_accel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="5dp"
+            android:text="Accel: 0"
+            android:textSize="36sp"/>
 
-        <Button
-            android:id="@+id/one_x"
-            android:text="1x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
-
-        <Button
-            android:id="@+id/two_x"
-            android:text="2x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
-
-        <Button
-            android:id="@+id/four_x"
-            android:text="4x"
-            android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:layout_width="30dp"
-            android:layout_height="25dp"
-            android:layout_marginLeft="5dp"
-            android:background="@drawable/buttonshape"
-            />
+        <TextView
+            android:id="@+id/pb_velocity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="5dp"
+            android:text="Velocity: 0"
+            android:textSize="36sp"/>
 
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/video_analysis_thumbnail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/video_pb_control_buttons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="20dp"
+        android:layout_centerVertical="true"
+        android:layout_alignParentLeft="true"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/play_for_sync"
+            android:layout_width="180dp"
+            android:layout_height="40dp"
+            android:padding="5dp"
+            android:layout_marginBottom="20dp"
+            android:lines="1"
+            android:background="@color/ap_gray"
+            android:text="1. Play"
+            android:textSize="14sp"/>
+
+        <Button
+            android:id="@+id/select_sync_point"
+            android:layout_width="180dp"
+            android:layout_height="40dp"
+            android:padding="5dp"
+            android:layout_marginBottom="20dp"
+            android:lines="1"
+            android:background="@color/ap_gray"
+            android:text="2. Select Sync Pts"
+            android:textSize="14sp"/>
+
+        <Button
+            android:id="@+id/select_data_sync_button"
+            android:layout_width="180dp"
+            android:layout_height="40dp"
+            android:padding="5dp"
+            android:lines="1"
+            android:layout_marginBottom="20dp"
+            android:background="@color/ap_gray"
+            android:text="3. Mark Data Sync"
+            android:textSize="14sp"/>
+
+        <Button
+            android:id="@+id/select_video_sync_button"
+            android:layout_width="180dp"
+            android:layout_height="40dp"
+            android:padding="5dp"
+            android:lines="1"
+            android:layout_marginBottom="20dp"
+            android:background="@color/ap_gray"
+            android:text="4. Mark Video Sync"
+            android:textSize="14sp"/>
+
+        <Button
+            android:id="@+id/record_w_offset_button"
+            android:layout_width="180dp"
+            android:layout_height="40dp"
+            android:padding="5dp"
+            android:lines="1"
+            android:background="@color/ap_gray"
+            android:text="5. Record With Offset"
+            android:textSize="14sp"/>
+
+    </LinearLayout>
+
 </RelativeLayout>

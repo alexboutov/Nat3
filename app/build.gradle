@@ -2,10 +2,10 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 25
-    buildToolsVersion "25.0.0"
+    buildToolsVersion '26.0.1'
     defaultConfig {
         applicationId "com.natatometry.natatometryapp"
-        minSdkVersion 16
+        minSdkVersion 23
         targetSdkVersion 25
         versionCode 1
         versionName "1.0"
@@ -24,12 +24,13 @@ dependencies {
     androidTestCompile('com.android.support.test.espresso:espresso-core:2.2.2', {
         exclude group: 'com.android.support', module: 'support-annotations'
     })
-    compile 'com.android.support:appcompat-v7:25.0.0'
+    compile 'com.android.support:appcompat-v7:25.3.1'
     testCompile 'junit:junit:4.12'
-    compile "com.androidplot:androidplot-core:1.4.1"
-    compile "de.mrmaffen:vlc-android-sdk:2.0.6"
-    compile project(':openCVLibrary320')
-    compile 'com.writingminds:FFmpegAndroid:0.3.2'
     compile group: 'de.mindpipe.android', name: 'android-logging-log4j', version: '1.0.3'
     compile group: 'log4j', name: 'log4j', version: '1.2.17'
+    compile group: 'com.pubnub', name: 'pubnub-gson', version: '4.6.5'
+    compile 'com.writingminds:FFmpegAndroid:0.3.2'
+    compile 'com.synnapps:carouselview:0.1.4'
+    compile "de.mrmaffen:vlc-android-sdk:2.0.6"
+    compile group: 'com.androidplot', name: 'androidplot-core', version: '1.5.1'
 }

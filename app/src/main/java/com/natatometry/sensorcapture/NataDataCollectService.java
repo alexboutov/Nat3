@@ -4,20 +4,18 @@ import android.app.Notification;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.hardware.Camera;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.hardware.camera2.CameraManager;
 import android.os.Binder;
-import android.os.Build;
-import android.os.Environment;
+import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.support.v7.app.NotificationCompat;
 import android.util.Log;
-import android.widget.Toast;
+
+import com.natatometry.Constants;
 
 import org.apache.log4j.Logger;
 
@@ -38,15 +36,10 @@ import java.util.Locale;
 public class NataDataCollectService extends Service {
     private final Logger mLog = Logger.getLogger(NataDataCollectService.class);
 
-    private Context context = this;
-    Intent superintent;
     private AllSensorEventListener mSensorEventListener;
     private NataDataCollectListener mDataCollectListener;
-
-    private Camera camera;
-    private boolean isFlashOn;
-    private boolean hasFlash;
-    Camera.Parameters params;
+    private HandlerThread mSensorThread;
+    private Handler mHandler;
 
     @Override
     public synchronized IBinder onBind(Intent intent)
@@ -76,9 +69,6 @@ public class NataDataCollectService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId)
     {
-        // Let it continue running until it is stopped
-        superintent = intent;
-
         // To avoid accidental user interface interaction with the service starting it in foreground
         // kind of counterintuitive, but it works.  Taken from very bottom of
         // http://stackoverflow.com/questions/3856767/android-keeping-a-background-service-alive-preventing-process-death
@@ -117,21 +107,18 @@ public class NataDataCollectService extends Service {
 
         SimpleDateFormat fileTimeFormatUS = new SimpleDateFormat("yyyy:MM:dd,HH:mm:ss.SSS", Locale.US);
 
-        float[] RotationMatrix16 = new float[16]; // RR not R since R is already used in setContentView(R.layout.activity_main);
-        float[] InclinationMatrix16 = new float[16];  // Inclination matrix
-        float[] invRotationMatrix16 = new float[16]; // mInv	float: the array that holds the output inverted matrix
         float[] RotationMatrix = new float[9]; // RR not R since R is already used in setContentView(R.layout.activity_main);
         float[] InclinationMatrix = new float[9];  // Inclination matrix
         float[] latestGravity = new float[3];
         float[] latestMagneticField = new float[3];
         float[] A_D = new float[3]; // acceleration in device coordinates
         float[] A_W1 = new float[4]; // acceleration in World coordinates East, North, Sky, Flat
-        float[] A_W2 = new float[4]; // acceleration in World coordinates using method 2 (4 steps)
-        float[] latestGyroscope = new float[3];
         float[] latestLinearAcceleration = new float[4];
-        float[] accelerometer = new float[3];
+        float[] latestAccelerometer = new float[3];
+        float[] latestOrientation = new float[3];
+        private boolean mLastAccelerometerSet = false;
+        private boolean mLastMagnetometerSet = false;
 
-        boolean mFlashed;
         long start;
         long currentTimeMillis = 0;
         FileOutputStream logXYZcsvFile;
@@ -147,11 +134,7 @@ public class NataDataCollectService extends Service {
 
         public void init() {
             try {
-                File dir = new File(Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/");
-                dir.mkdirs();
-
-                String fileName = SensorCaptureActivity.SENSOR_DATA_FILENAME;
-                File file = new File(dir, fileName);
+                File file = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.SENSOR_DATA_FILENAME);
                 logXYZcsvFile = new FileOutputStream(file);
                 buffOut = new BufferedOutputStream(logXYZcsvFile);
             } catch (Exception ex) {
@@ -164,18 +147,20 @@ public class NataDataCollectService extends Service {
             durationSeconds_arr = new float[mBufSize];
             mWriteLoc = 0;
 
-            mFlashed = false;
             start = System.currentTimeMillis();
             elapsedGravityNanoSeconds = 0;
             elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
 
-            SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
-            int sensorDelay = SensorManager.SENSOR_DELAY_FASTEST;
+            mSensorThread = new HandlerThread("sensor_thread"); //$NON-NLS-1$
+            mSensorThread.start();
+            mHandler = new Handler(mSensorThread.getLooper());
 
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), sensorDelay);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_FASTEST); // slower rate of magnetic field sampling
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), sensorDelay);
-//            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), sensorDelay);
+            SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
+
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
         }
 
         public void stop() {
@@ -207,15 +192,14 @@ public class NataDataCollectService extends Service {
                     elapsedGravityNanoSeconds = timestampNanoSeconds - lastNanoTimestampGravity;
                 lastNanoTimestampGravity = timestampNanoSeconds;
                 latestGravity = se.values.clone();
-
             } else if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
                 elapsedMagneticFieldNanoSeconds = timestampNanoSeconds - lastNanoTimestampMagneticField;
                 lastNanoTimestampMagneticField = timestampNanoSeconds;
                 latestMagneticField = se.values.clone();
-
+                mLastMagnetometerSet = true;
             } else if (sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-                accelerometer = se.values.clone();
-
+                latestAccelerometer = se.values.clone();
+                mLastAccelerometerSet = true;
             } else if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
                 elapsedLinearAccelerationNanoSeconds = timestampNanoSeconds - lastNanoTimestampLinearAcceleration;
                 lastNanoTimestampLinearAcceleration = timestampNanoSeconds;
@@ -261,29 +245,25 @@ public class NataDataCollectService extends Service {
                 latestLinearAcceleration[2] = se.values[2];
                 latestLinearAcceleration[3] = 0f;
             }
+
             durationSeconds = (float) elapsedGravityNanoSeconds / 1000000000; // TODO: change this back
 
-            if (!mFlashed && (currentTimeMillis > 1000)) {
-                doFlash();
-                mFlashed = true;
+            if (mLastAccelerometerSet && mLastMagnetometerSet) {
+                float[] rotMatrix = new float[9];
 
-                /* set flag in recorded data */
-                String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + ",25.0,25.0,25.0,0.0\n";
+                SensorManager.getRotationMatrix(rotMatrix, null, latestAccelerometer, latestMagneticField);
+                SensorManager.getOrientation(rotMatrix, latestOrientation);
+                Log.i("OrientationTestActivity", String.format("Orientation: %f, %f, %f",
+                        latestOrientation[0], latestOrientation[1], latestOrientation[2]));
+                mLastAccelerometerSet = mLastMagnetometerSet = false;
+            }
 
-                try {
-                    buffOut.write(logStr.getBytes());
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-            } else if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
-//            } else if (sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
+            if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
 
                 String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
-                        Float.toString(latestLinearAcceleration[0]) + "," + Float.toString(latestLinearAcceleration[1]) + "," + Float.toString(latestLinearAcceleration[2]) + "," +
-                        Float.toString(P) + "\n";
-//                String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
-//                        Float.toString(accelerometer[0]) + "," + Float.toString(accelerometer[1]) + "," + Float.toString(accelerometer[2]) + "," +
-//                        Float.toString(P) + "\n";
+                        String.format("%3.1f", latestLinearAcceleration[0]) + "," + String.format("%3.1f", latestLinearAcceleration[1]) + "," +
+                        String.format("%3.1f", latestLinearAcceleration[2]) + "," + String.format("%3.1f", latestOrientation[1]*57.2958f) + "," +
+                        String.format("%3.1f", latestOrientation[2]*57.2958f) + "," + String.format("%.5f", P) + "\n";
 
                 try {
                     buffOut.write(logStr.getBytes());
@@ -301,13 +281,8 @@ public class NataDataCollectService extends Service {
         }
 
         private void generateVelocityData() {
-//            Toast.makeText(this, "generateVelocityData called", Toast.LENGTH_LONG).show();
-//            Toast.makeText(this, "generateVelocityData called", Toast.LENGTH_LONG);
-//            Toast.makeText(this, "asdf", Toast.LENGTH_SHORT).show();
             try {
-                File dir = new File(Environment.getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/");
-                String fileName = SensorCaptureActivity.SENSOR_DATA_FILENAME;
-                File dataFile = new File(dir, "vel_" + fileName);
+                File dataFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.SENSOR_DATA_FILENAME);
                 BufferedReader br;
 
                 if (dataFile.canRead()) {
@@ -327,7 +302,7 @@ public class NataDataCollectService extends Service {
                         if ((line != null) && (!line.equals(""))) {
                             String[] sensorData = line.split(",");
 
-                            P_arr[mWriteLoc] = Float.parseFloat(sensorData[5]);
+                            P_arr[mWriteLoc] = Float.parseFloat(sensorData[7]);
                             durationSeconds_arr[mWriteLoc] = Float.parseFloat(sensorData[1]);
                             V_arr[mWriteLoc] = V_arr[getBufReadLoc(1)] + P_arr[mWriteLoc] * durationSeconds_arr[mWriteLoc];
                             V_MA = 0;
@@ -341,7 +316,6 @@ public class NataDataCollectService extends Service {
                             sb.append(line);
                             sb.append(",");
                             sb.append(Float.toString(V_MA));
-                            sb.append("V_MA"); // debugging - trying to locate the file with velocity data
                             sb.append("\n");
                             mWriteLoc = (mWriteLoc + 1) % mBufSize;
                         }
@@ -349,7 +323,8 @@ public class NataDataCollectService extends Service {
                     while (line != null);
 
                     try {
-                        FileOutputStream os = new FileOutputStream(dataFile);
+                        File outDataFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME);
+                        FileOutputStream os = new FileOutputStream(outDataFile);
                         os.write(sb.toString().getBytes());
                         os.close();
                     } catch (IOException e) {
@@ -362,84 +337,6 @@ public class NataDataCollectService extends Service {
 
         private int getBufReadLoc(int loc) {
             return ((mWriteLoc - (loc) >= 0) ? (mWriteLoc - loc) : (mBufSize + (mWriteLoc - (loc))));
-        }
-    }
-
-    private void doFlash() {
-        boolean flashLightIsThere = getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH);
-        if (flashLightIsThere){
-            mLog.info("flashLightIsThere = TRUE");
-        }else {
-            mLog.info("flashLightIsThere = FALSE");        }
-        // flash camera light for synching with the external video camera
-        //from http://stackoverflow.com/questions/6068803/how-to-turn-on-camera-flash-light-programmatically-in-android
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            CameraManager camManager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
-            String cameraId = null; // Usually back camera is at 0 position.
-            try {
-                cameraId = camManager.getCameraIdList()[0];
-                camManager.setTorchMode(cameraId, true);   //Turn ON
-                camManager.setTorchMode(cameraId, false); // Turn OFF
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        } else {
-            getCamera();
-            turnOnFlash();
-            turnOffFlash();
-            releaseCamera();
-        }
-    }
-
-    private void getCamera() {
-
-        if (camera == null) {
-            try {
-                camera = Camera.open();
-                params = camera.getParameters();
-            }catch (Exception e) {
-
-            }
-        }
-
-    }
-
-    private void releaseCamera() {
-        // on stop release the camera
-        if (camera != null) {
-            camera.release();
-            camera = null;
-        }
-    }
-
-    private void turnOnFlash() {
-
-        if(!isFlashOn) {
-            if(camera == null || params == null) {
-                return;
-            }
-
-            params = camera.getParameters();
-            params.setFlashMode(Camera.Parameters.FLASH_MODE_TORCH);
-            camera.setParameters(params);
-            camera.startPreview();
-            isFlashOn = true;
-        }
-
-    }
-
-    private void turnOffFlash() {
-
-        if (isFlashOn) {
-            if (camera == null || params == null) {
-                return;
-            }
-
-            params = camera.getParameters();
-            params.setFlashMode(Camera.Parameters.FLASH_MODE_OFF);
-            camera.setParameters(params);
-            camera.stopPreview();
-            isFlashOn = false;
         }
     }
 

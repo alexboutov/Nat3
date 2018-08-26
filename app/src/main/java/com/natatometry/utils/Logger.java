@@ -18,7 +18,7 @@ public class Logger {
         /* open the new log file and set the logging levels */
         logConfigurator.setFileName(getExternalStorageDirectory().getAbsolutePath() + "/Android/data/com.natatometry/logFile.txt");
 
-        logConfigurator.setRootLevel(Level.INFO);  //change to ALL for debugging
+        logConfigurator.setRootLevel(Level.ALL);  //change to ALL for debugging
 
         // Set log level of a specific logger
         logConfigurator.setLevel("org.apache",Level.INFO);

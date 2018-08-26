@@ -1,26 +1,20 @@
 package com.natatometry;
 
-import android.app.Activity;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.os.Handler;
-import android.os.HandlerThread;
-import android.os.Looper;
+import com.pubnub.api.PNConfiguration;
+import com.pubnub.api.PubNub;
+import com.pubnub.api.callbacks.PNCallback;
+import com.pubnub.api.callbacks.SubscribeCallback;
+import com.pubnub.api.enums.PNStatusCategory;
+import com.pubnub.api.models.consumer.PNPublishResult;
+import com.pubnub.api.models.consumer.PNStatus;
+import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
+import com.pubnub.api.models.consumer.pubsub.PNPresenceEventResult;
 
 import org.apache.log4j.Logger;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.net.InetSocketAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Created by Keller Office on 3/21/2017.
@@ -30,23 +24,18 @@ public class PeerDevComm {
 
     private final Logger mLog = Logger.getLogger(PeerDevComm.class);
 
+    public enum PdcCommStatus { COMM_CONNECTED, COMM_DISCONNECTED, PEER_AVAIL };
+
     private static PeerDevComm mInstance;
-    private static ServerSocket serverSocket;
-    private boolean mInitialized;
-    private String mGroupOwnerAddr;
-    private boolean mGroupOwner;
-    private Activity mActivity;
-    private DirectComm mPeerComm;
-    private PeerConnStateListener mPeerConnStateListener;
+    private PeerConnStateListener mConnStateListener;
     private PeerMsgListener mPeerMsgListener;
-    private String mPeerIpAddress;
-    private final int PORT = 6770;
-    private boolean mIsConnected;
-    private final String SEND_MSG_INTENT = "com.natatometry.sendMsg";
+    private PubNub mPubnub;
+    private Map<String, Object> mPubNubMeta;
+    private PdcCommStatus mCommStatus;
+    private final String mNatPubSubChnl = "com.natatometry";
 
     private PeerDevComm() {
         mInstance = null;
-        mInitialized = false;
     }
 
     public static PeerDevComm instance()
@@ -57,308 +46,133 @@ public class PeerDevComm {
         return mInstance;
     }
 
-    public void init(Activity activity, boolean groupOwner, String goAddr, PeerConnStateListener listener) {
-        mLog.info("Initializing Peer Comm: " + goAddr);
-        mActivity = activity;
-        mGroupOwner = groupOwner;
-        mGroupOwnerAddr = goAddr;
-        mPeerConnStateListener = listener;
-        mIsConnected = false;
-        mInitialized = true;
+    public void init(PeerConnStateListener connStateListener, boolean videoDevice) {
+        mConnStateListener = connStateListener;
+        mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
+
+        /* configure PubNub used for communication between devices */
+        PNConfiguration pnConfiguration = new PNConfiguration();
+//        pnConfiguration.setSubscribeKey("sub-c-37759c48-5df5-11e7-b6db-02ee2ddab7fe");
+//        pnConfiguration.setPublishKey("pub-c-043559af-bfe8-4b22-8ab7-3b8293729c9c");
+        pnConfiguration.setSubscribeKey("sub-c-88caf3d6-5df5-11e7-8948-02ee2ddab7fe");
+        pnConfiguration.setPublishKey("pub-c-717315ba-a079-4fa0-9ad7-246c6d35589d");
+        if (videoDevice)
+            pnConfiguration.setUuid("com.natatometry.video_device");
+        else
+            pnConfiguration.setUuid("com.natatometry.sensor_device");
+        String expression = "uuid != '" + pnConfiguration.getUuid() + "'";
+        pnConfiguration.setFilterExpression("uuid != '" + pnConfiguration.getUuid() + "'");
+
+        mPubnub = new PubNub(pnConfiguration);
+        mPubNubMeta = new HashMap<>();
+        mPubNubMeta.put("uuid", mPubnub.getConfiguration().getUuid());
+
+        mPubnub.addListener(new SubscribeCallback() {
+            @Override
+            public void status(PubNub pubnub, PNStatus status) {
+
+
+                if (status.getCategory() == PNStatusCategory.PNUnexpectedDisconnectCategory) {
+                    // This event happens when radio / connectivity is lost
+                    mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
+                    mConnStateListener.notifyCommStateChange(mCommStatus);
+                }
+
+                else if (status.getCategory() == PNStatusCategory.PNConnectedCategory) {
+
+                    // Connect event. You can do stuff like publish, and know you'll get it.
+                    // Or just use the connected event to confirm you are subscribed for
+                    // UI / internal notifications, etc
+
+                    if (status.getCategory() == PNStatusCategory.PNConnectedCategory){
+                        mCommStatus = PdcCommStatus.COMM_CONNECTED;
+                        mConnStateListener.notifyCommStateChange(mCommStatus);
+                    }
+                }
+                else if (status.getCategory() == PNStatusCategory.PNReconnectedCategory) {
+                    mCommStatus = PdcCommStatus.COMM_CONNECTED;
+                    mConnStateListener.notifyCommStateChange(mCommStatus);
+
+                    // Happens as part of our regular operation. This event happens when
+                    // radio / connectivity is lost, then regained.
+                }
+                else if (status.getCategory() == PNStatusCategory.PNDecryptionErrorCategory) {
+
+                    // Handle messsage decryption error. Probably client configured to
+                    // encrypt messages and on live data feed it received plain text.
+                }
+            }
+
+            @Override
+            public void message(PubNub pubnub, final PNMessageResult message) {
+                // Handle new message stored in message.message
+                if (message.getChannel() != null) {
+                    // Message has been received on channel group stored in
+                    // message.getChannel()
+                    if (mPeerMsgListener != null)
+                        mPeerMsgListener.receivePeerMsg(message);
+                }
+                else {
+//                    runOnUiThread(new Runnable() {
+//                        public void run() {
+//                            Toast.makeText(MainActivity.this, "Got a Subs Message! " + message.getMessage(), Toast.LENGTH_SHORT).show();
+//                        }
+//                    });
+                    // Message has been received on channel stored in
+                    // message.getSubscription()
+                }
+
+            /*
+                log the following items with your favorite logger
+                    - message.getMessage()
+                    - message.getSubscription()
+                    - message.getTimetoken()
+            */
+            }
+
+            @Override
+            public void presence(PubNub pubnub, PNPresenceEventResult presence) {
+
+            }
+        });
+
+        mPubnub.subscribe().channels(Arrays.asList(mNatPubSubChnl)).execute();
     }
 
     public void setMsgListener(PeerMsgListener listener) {
         mPeerMsgListener = listener;
     }
 
-    public String getGroupOwnerAddr() {
-        return mGroupOwnerAddr;
-    }
-
-    public void doConnectPeer() {
-
-        if (mInitialized) {
-            mLog.info("Connecting to Wifi Direct peer...");
-            if (mGroupOwner) {
-                /* this device is the group owner
-                 * 1. setup a server socket
-                 * 2. wait for client to connect
-                 */
-                mPeerComm = new Server();
-            } else {
-                /* the other device is the group owner
-                 * 1. setup a client socket
-                 * 2. connect to server socket at the group owner device address
-                 */
-                mPeerIpAddress = mGroupOwnerAddr;
-                mPeerComm = new Client();
-            }
-        } else {
-            mLog.error("Tried to connect to peer when not initialized");
-        }
-    }
-
     public void sendMsg(String msg) {
-        if (mIsConnected) {
-            mLog.debug("Sending Message: " + msg);
-            Intent intent = new Intent(SEND_MSG_INTENT);
-            intent.putExtra("msg", msg);
-            BaseApp.getContext().sendBroadcast(intent);
-        }
+        mPubnub.publish().channel(mNatPubSubChnl).meta(mPubNubMeta).message(msg).async(new PNCallback<PNPublishResult>() {
+            @Override
+            public void onResponse(PNPublishResult result, PNStatus status) {
+                // Check whether request successfully completed or not.
+                if (!status.isError()) {
+                    // Message successfully published to specified channel.
+                }
+                // Request processing failed.
+                else {
+                    // Handle message publish error. Check 'category' property to find out possible issue
+                    // because of which request did fail.
+                    //
+                    // Request can be resent using: [status retry];
+                    mLog.error("Error Sending Message: " + status.getCategory());
+                }
+            }
+        });
     }
 
-    public String getPeerIpAddress() {
-        return mPeerIpAddress;
+    public PdcCommStatus getCommStatus() {
+        return mCommStatus;
     }
 
-    public void closeConnection() {
-        mIsConnected = false;
-        try {
-            mPeerComm.mCancel = true;
-
-//            if (mPeerComm.bw != null)
-//                mPeerComm.bw.close();
-
-            if ((mPeerComm != null) && (mPeerComm.socket != null))
-                mPeerComm.socket.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public boolean isConnected() {
-        return mIsConnected;
-    }
 
     public interface PeerConnStateListener {
-        public void notifyPeerConnected();
-        public void notifyPeerDisconnected();
+        public void notifyCommStateChange(PdcCommStatus newStatus);
     }
 
     public interface PeerMsgListener {
-        public void receivePeerMsg(String msg);
-    }
-
-    private String getDottedDecimalIP(byte[] ipAddr) {
-        //convert to dotted decimal notation:
-        String ipAddrStr = "";
-        for (int i = 0; i < ipAddr.length; i++) {
-            if (i > 0) {
-                ipAddrStr += ".";
-            }
-            ipAddrStr += ipAddr[i] & 0xFF;
-        }
-        return ipAddrStr;
-    }
-
-    private class DirectComm {
-        protected Socket socket;
-        protected BufferedWriter bw;
-        protected boolean mCancel;
-
-        protected DirectComm() {
-
-            IntentFilter filter = new IntentFilter(SEND_MSG_INTENT);
-            BroadcastReceiver receiver = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent) {
-                    String msg =  intent.getExtras().getString("msg");
-                    sendMsg(msg);
-                }
-            };
-
-            HandlerThread handlerThread = new HandlerThread("ht");
-            handlerThread.start();
-            Looper looper = handlerThread.getLooper();
-            Handler handler = new Handler(looper);
-            BaseApp.getContext().registerReceiver(receiver, filter, null, handler); // Will not run on main thread
-        }
-
-        private void sendMsg(final String msg) {
-            try {
-                mLog.debug("Sending message to peer: " + msg);
-                //Sending msg to the client
-                bw.write(msg);
-//                mActivity.runOnUiThread(new Runnable() {
-//                    public void run() {
-//                        Toast.makeText(mActivity, "Message sent to the client: " + msg, Toast.LENGTH_LONG).show();
-//                    }
-//                });
-                System.out.println("Message sent to the client is " + msg);
-                bw.flush();
-            } catch (Exception e) {
-                e.printStackTrace();
-                if (mIsConnected) {
-                    mIsConnected = false;
-                    closeConnection();
-                    mPeerConnStateListener.notifyPeerDisconnected();
-                }
-            }
-        }
-    }
-
-    private class Client extends DirectComm
-    {
-        public Client() {
-
-            Thread thread = new Thread(new Runnable() {
-
-                @Override
-                public void run() {
-                    try {
-//                        mActivity.runOnUiThread(new Runnable() {
-//                            public void run() {
-//                                Toast.makeText(mActivity, "Setting up client socket", Toast.LENGTH_LONG).show();
-//                            }
-//                        });
-                        mCancel = false;
-
-                        socket = new Socket();
-                        socket.bind(null);
-                        InetSocketAddress peerAddr = new InetSocketAddress(mGroupOwnerAddr, PORT);
-
-                        // If the client is not listening when the server create the connection, the connection is not established => Try again
-                        do {
-                            try {
-                                socket.connect(peerAddr, 500);
-                                if (!socket.isConnected())
-                                    Thread.sleep(3000);
-                            } catch (Exception ex) {
-                                ex.printStackTrace();
-                                socket = new Socket();
-                                socket.bind(null);
-                                Thread.sleep(3000);
-                            }
-                        }
-                        while (!socket.isConnected());
-
-                        if (socket.isConnected()) {
-                            mIsConnected = true;
-                            mPeerConnStateListener.notifyPeerConnected();
-//                            mActivity.runOnUiThread(new Runnable() {
-//                                public void run() {
-//                                    Toast.makeText(mActivity, "Connected to Server!", Toast.LENGTH_LONG).show();
-//                                }
-//                            });
-                            OutputStream os = socket.getOutputStream();
-                            OutputStreamWriter osw = new OutputStreamWriter(os);
-                            bw = new BufferedWriter(osw);
-
-                            //Get the return message from the server
-                            InputStream is = socket.getInputStream();
-                            InputStreamReader isr = new InputStreamReader(is);
-                            BufferedReader br = new BufferedReader(isr);
-
-                            while (!mCancel) {
-                                //Read the message from the client
-                                final String msg = br.readLine();
-                                if (msg != null) {
-                                    if (msg != null)
-                                        mLog.debug("Received Msg: " + msg);
-//                                    mActivity.runOnUiThread(new Runnable() {
-//                                        public void run() {
-//                                            Toast.makeText(mActivity, "Received msg: " + msg, Toast.LENGTH_LONG).show();
-//                                        }
-//                                    });
-
-                                    if (mPeerMsgListener != null)
-                                        mPeerMsgListener.receivePeerMsg(msg);
-                                }
-                            }
-                        }
-                    } catch (Exception exception) {
-                        exception.printStackTrace();
-                    } finally {
-                        //Closing the socket
-                        try {
-                            socket.close();
-                            if (mIsConnected) {
-                                mIsConnected = false;
-                                mPeerConnStateListener.notifyPeerDisconnected();
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-                }
-            });
-            thread.start();
-        }
-    }
-
-    private class Server extends DirectComm
-    {
-        public Server() {
-
-            Thread thread = new Thread(new Runnable() {
-
-                @Override
-                public void run() {
-                    try {
-//                        mActivity.runOnUiThread(new Runnable() {
-//                            public void run() {
-//                                Toast.makeText(mActivity, "Setting up server socket", Toast.LENGTH_LONG).show();
-//                            }
-//                        });
-
-                        // setup the socket and the read & write mechanisms
-                        if (serverSocket == null) {
-                            serverSocket = new ServerSocket();
-                            serverSocket.setReuseAddress(true);
-                            serverSocket.bind(new InetSocketAddress(PORT));
-                        }
-
-                        socket = serverSocket.accept();
-                        mPeerIpAddress = getDottedDecimalIP(socket.getInetAddress().getAddress());
-
-                        mCancel = false;
-//                        mActivity.runOnUiThread(new Runnable() {
-//                            public void run() {
-//                                Toast.makeText(mActivity, "Connected to Client!", Toast.LENGTH_LONG).show();
-//                            }
-//                        });
-                        mIsConnected = true;
-                        mPeerConnStateListener.notifyPeerConnected();
-
-                        InputStream is = socket.getInputStream();
-                        InputStreamReader isr = new InputStreamReader(is);
-                        BufferedReader br = new BufferedReader(isr);
-
-                        OutputStream os = socket.getOutputStream();
-                        OutputStreamWriter osw = new OutputStreamWriter(os);
-                        bw = new BufferedWriter(osw);
-
-                        //Server is running always. This is done using this while(true) loop
-                        while (!mCancel) {
-                            //Read the message from the client
-                            final String msg = br.readLine();
-                            if (msg != null)
-                                mLog.debug("Received Msg: " + msg);
-//                            mActivity.runOnUiThread(new Runnable() {
-//                                public void run() {
-//                                    Toast.makeText(mActivity, "Received msg: " + msg, Toast.LENGTH_LONG).show();
-//                                }
-//                            });
-
-                            if (mPeerMsgListener != null)
-                                mPeerMsgListener.receivePeerMsg(msg);
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        mLog.error("Server socket exception", e);
-                    } finally {
-                        try {
-                            socket.close();
-                            if (mIsConnected) {
-                                mIsConnected = false;
-                                mPeerConnStateListener.notifyPeerDisconnected();
-                            }
-                        } catch (Exception e) {
-                        }
-                    }
-                }
-            });
-            thread.start();
-        }
+        public void receivePeerMsg(PNMessageResult msg);
     }
 }
