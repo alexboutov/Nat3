@@ -1,15 +1,16 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdkVersion 25
-    buildToolsVersion '26.0.1'
+    buildToolsVersion '28.0.2'
     defaultConfig {
         applicationId "com.natatometry.natatometryapp"
-        minSdkVersion 23
-        targetSdkVersion 25
+        minSdkVersion 21
+        targetSdkVersion 26
+        compileSdkVersion 28
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        vectorDrawables.useSupportLibrary = true
     }
     buildTypes {
         release {
@@ -17,20 +18,30 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
 }
 
 dependencies {
-    compile fileTree(dir: 'libs', include: ['*.jar'])
-    androidTestCompile('com.android.support.test.espresso:espresso-core:2.2.2', {
-        exclude group: 'com.android.support', module: 'support-annotations'
-    })
-    compile 'com.android.support:appcompat-v7:25.3.1'
-    testCompile 'junit:junit:4.12'
-    compile group: 'de.mindpipe.android', name: 'android-logging-log4j', version: '1.0.3'
-    compile group: 'log4j', name: 'log4j', version: '1.2.17'
-    compile group: 'com.pubnub', name: 'pubnub-gson', version: '4.6.5'
-    compile 'com.writingminds:FFmpegAndroid:0.3.2'
-    compile 'com.synnapps:carouselview:0.1.4'
-    compile "de.mrmaffen:vlc-android-sdk:2.0.6"
-    compile group: 'com.androidplot', name: 'androidplot-core', version: '1.5.1'
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+//    androidTestCompile('com.android.support.test.espresso:espresso-core:2.2.2', {
+//        exclude group: 'com.android.support', module: 'support-annotations'
+//    })
+
+    implementation 'com.android.support:support-compat:28.0.0'
+    implementation 'com.android.support:appcompat-v7:28.0.0'
+    compile 'com.android.support:design:28.0.0'
+
+    implementation 'de.mindpipe.android:android-logging-log4j:1.0.3'
+    implementation 'log4j:log4j:1.2.17'
+    implementation 'com.pubnub:pubnub-gson:4.6.5'
+    implementation 'com.writingminds:FFmpegAndroid:0.3.2'
+//    implementation 'com.synnapps:carouselview:0.1.4'
+    //    implementation "de.mrmaffen:vlc-android-sdk:2.0.6"
+    implementation 'com.androidplot:androidplot-core:1.5.1'
+    implementation 'com.google.android.exoplayer:exoplayer-core:2.9.0'
+    implementation 'com.google.android.exoplayer:exoplayer-ui:2.9.0'
 }

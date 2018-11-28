@@ -11,11 +11,11 @@ import java.io.File;
 public class Constants {
 
     public static String APP_DIR_ABSOLUTE_PATH;
-    public static String SCREEN_CAPTURE_ABSOLUTE_PATH;
+    public static String DATA_DIR;
     public static final String RECORD_VIDEO_FILE_NAME = "nat_video.mp4";
     public static final String SYNC_VIDEO_FILE_W_OFFSET = "nat_with_offset.mp4";
-    public static String SENSOR_DATA_FILENAME = "sensorData.csv";
-    public static String VELOCITY_SENSOR_DATA_FILENAME = "vel_sensorData.csv";
+    public static final String SENSOR_DATA_FILENAME = "sensorData.csv";
+    public static final String VELOCITY_SENSOR_DATA_FILENAME = "vel_sensorData.csv";
     public static final String APP_LOG_FILE = "natatometry.log";
 
     public static final String APP_PREFS = "com.natatometry.app_prefs";
@@ -30,10 +30,9 @@ public class Constants {
         if (!dir.exists()) /* create directory if it doesn't already exist */
             dir.mkdirs();
 
-        Constants.SCREEN_CAPTURE_ABSOLUTE_PATH = sdCard.getAbsolutePath() + File.separator + "Movies/Natatometry";
-        dir = new File (Constants.SCREEN_CAPTURE_ABSOLUTE_PATH);
+        Constants.DATA_DIR = Constants.APP_DIR_ABSOLUTE_PATH + File.separator + "data";
+        dir = new File (Constants.DATA_DIR);
         if (!dir.exists())
             dir.mkdirs();
-
     }
 }

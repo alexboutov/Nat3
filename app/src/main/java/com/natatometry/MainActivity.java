@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Environment;
-import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.app.AppCompatActivity;
@@ -22,6 +21,7 @@ import android.widget.Toast;
 import com.kaopiz.kprogresshud.KProgressHUD;
 import com.natatometry.sensorcapture.SensorCaptureActivity;
 import com.natatometry.videocapture.VideoRecorderActivity;
+import com.natatometry.videoplayback.NatatometryVideoPlaybackActivity;
 import com.natatometry.videoplayback.VideoPlaybackActivity;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
@@ -68,25 +68,25 @@ public class MainActivity extends AppCompatActivity
                     != PackageManager.PERMISSION_GRANTED) {
                 Log.d("myAppName", "permission:WRITE_EXTERNAL_STORAGE: NOT granted!");
                 // Should we show an explanation?
-                if (ActivityCompat.shouldShowRequestPermissionRationale(this,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-
-                    // Show an expanation to the user *asynchronously* -- don't block
-                    // this thread waiting for the user's response! After the user
-                    // sees the explanation, try again to request the permission.
-
-                } else {
-
-                    // No explanation needed, we can request the permission.
-
-                    ActivityCompat.requestPermissions(this,
-                            new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                            MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE);
-
-                    // MY_PERMISSIONS_REQUEST_READ_CONTACTS is an
-                    // app-defined int constant. The callback method gets the
-                    // result of the request.
-                }
+//                if (ActivityCompat.shouldShowRequestPermissionRationale(this,
+//                        Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+//
+//                    // Show an expanation to the user *asynchronously* -- don't block
+//                    // this thread waiting for the user's response! After the user
+//                    // sees the explanation, try again to request the permission.
+//
+//                } else {
+//
+//                    // No explanation needed, we can request the permission.
+//
+//                    ActivityCompat.requestPermissions(this,
+//                            new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+//                            MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE);
+//
+//                    // MY_PERMISSIONS_REQUEST_READ_CONTACTS is an
+//                    // app-defined int constant. The callback method gets the
+//                    // result of the request.
+//                }
             }
         }
 
@@ -254,15 +254,19 @@ public class MainActivity extends AppCompatActivity
                         if (mSensorFileChunks[i] != null)
                             sb.append(mSensorFileChunks[i]);
                     }
-                    FileOutputStream os = new FileOutputStream(new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME));
+                    FileOutputStream os = new FileOutputStream(new File(Constants.DATA_DIR + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME));
                     os.write(sb.toString().getBytes());
                     os.close();
                 } catch (IOException e) {
                     mLog.error("Exception writing sensor data file", e);
                     e.printStackTrace();
                 }
-                Intent myIntent = new Intent(MainActivity.this, VideoPlaybackActivity.class);
+                Intent myIntent = new Intent(MainActivity.this, NatatometryVideoPlaybackActivity.class);
+                myIntent.putExtra(VideoPlaybackActivity.VIDEO_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + Constants.RECORD_VIDEO_FILE_NAME);
+                myIntent.putExtra(VideoPlaybackActivity.DATA_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME);
+                myIntent.putExtra(VideoPlaybackActivity.OFFSET_EXTRA, 0.0f);
                 MainActivity.this.startActivity(myIntent);
+
             } else {
                 final String[] parts = message.getMessage().getAsString().split(":");
 

@@ -14,6 +14,7 @@ import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.params.StreamConfigurationMap;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -196,7 +197,9 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
 //        if (CameraUtil.shouldShowRequestPermissionRationale(VideoRecorderActivity.this, Camera2PermissionDialog.VIDEO_PERMISSIONS)) {
 //            Camera2PermissionDialog.newInstance(VideoRecorderActivity.this, mRationaleMessage).show(, Camera2PermissionDialog.FRAGMENT_DIALOG);
 //        } else {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             requestPermissions(Camera2PermissionDialog.VIDEO_PERMISSIONS, Camera2PermissionDialog.REQUEST_VIDEO_PERMISSIONS);
+        }
 //        }
     }
 
@@ -321,6 +324,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
             surfaces.add(recorderSurface);
             mPreviewBuilder.addTarget(recorderSurface);
 
+            //https://stackoverflow.com/questions/43628278/how-to-use-android-camera2-api-to-record-60-fps-video-with-fixed-exposure-time
             mPreviewBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF);
 
         } catch (CameraAccessException cae) {
@@ -379,7 +383,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
 //        mStartTime = Calendar.getInstance();
 //        mVideoFileName = df.format(mStartTime.getTime()) + ".mp4";
 
-        mCurrentFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.RECORD_VIDEO_FILE_NAME);
+        mCurrentFile = new File(Constants.DATA_DIR + "/" + Constants.RECORD_VIDEO_FILE_NAME);
 
         mMediaRecorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
         mMediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
