@@ -36,6 +36,7 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
 import com.google.android.exoplayer2.util.Util;
 import com.natatometry.Constants;
 import com.natatometry.R;
+import com.natatometry.utils.AppPrefsManager;
 
 import org.apache.log4j.Logger;
 
@@ -43,6 +44,10 @@ import java.io.File;
 import java.io.FileDescriptor;
 import java.io.FileInputStream;
 import java.io.IOException;
+
+/**
+ * Created by Keller on 7/18/2017.
+ */
 
 /**
  * Created by Keller on 7/18/2017.
@@ -154,7 +159,7 @@ public abstract class VideoPlaybackActivity extends Activity implements View.OnC
                                               }
                                           }
         );
-        cbView.setChecked(false);
+        cbView.setChecked(AppPrefsManager.instance().displayPitch());
 
         /* add listener for drawer menu disp roll */
         menuItem = navMenu.findItem(R.id.nav_vp_roll);
@@ -167,7 +172,7 @@ public abstract class VideoPlaybackActivity extends Activity implements View.OnC
                                               }
                                           }
         );
-        cbView.setChecked(false);
+        cbView.setChecked(AppPrefsManager.instance().displayRoll());
 
         /* add listener for drawer menu disp accel */
         menuItem = navMenu.findItem(R.id.nav_vp_accel);
@@ -180,7 +185,7 @@ public abstract class VideoPlaybackActivity extends Activity implements View.OnC
                                               }
                                           }
         );
-        cbView.setChecked(true);
+        cbView.setChecked(AppPrefsManager.instance().displayAccel());
 
         /* add listener for drawer menu disp decel */
         menuItem = navMenu.findItem(R.id.nav_vp_decel);
@@ -193,7 +198,7 @@ public abstract class VideoPlaybackActivity extends Activity implements View.OnC
                                               }
                                           }
         );
-        cbView.setChecked(true);
+        cbView.setChecked(AppPrefsManager.instance().displayDecel());
 
         /* add listener for drawer menu adjust sync switch */
         menuItem = navMenu.findItem(R.id.nav_vp_adj_sync);
@@ -387,7 +392,7 @@ public abstract class VideoPlaybackActivity extends Activity implements View.OnC
     private void getVideoFrameRate() {
         MediaExtractor extractor = new MediaExtractor();
         mFrameRate = 30; //may be default
-        File file = new File(Constants.DATA_DIR + "/" + Constants.RECORD_VIDEO_FILE_NAME);
+        File file = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.RECORD_VIDEO_FILE_NAME);
         FileInputStream fis = null;
 
         try {

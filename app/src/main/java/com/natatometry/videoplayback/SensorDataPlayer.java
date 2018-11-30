@@ -14,6 +14,7 @@ import com.androidplot.xy.XYGraphWidget;
 import com.androidplot.xy.XYPlot;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.natatometry.R;
+import com.natatometry.utils.AppPrefsManager;
 
 import java.io.BufferedReader;
 import java.io.FileInputStream;
@@ -98,10 +99,10 @@ public abstract class SensorDataPlayer {
         mRollHistorySeries = new SimpleXYSeries("");
         mRollHistorySeries.useImplicitXVals();
 
-        mDispPitchData = false;
-        mDispRollData = false;
-        mDispAccelData = true;
-        mDispDecelData = true;
+        mDispPitchData = AppPrefsManager.instance().displayPitch();
+        mDispRollData = AppPrefsManager.instance().displayRoll();
+        mDispAccelData = AppPrefsManager.instance().displayAccel();
+        mDispDecelData = AppPrefsManager.instance().displayDecel();
 
         addPlotSeries();
 
@@ -276,21 +277,25 @@ public abstract class SensorDataPlayer {
 
     public void setPitchDisp(boolean enabled) {
         mDispPitchData = enabled;
+        AppPrefsManager.instance().setDisplayPitch(enabled);
         restartSensorPlayback();
     }
 
     public void setRollDisp(boolean enabled) {
         mDispRollData = enabled;
+        AppPrefsManager.instance().setDisplayRoll(enabled);
         restartSensorPlayback();
     }
 
     public void setAccelDisp(boolean enabled) {
         mDispAccelData = enabled;
+        AppPrefsManager.instance().setDisplayAccel(enabled);
         restartSensorPlayback();
     }
 
     public void setDecelDisp(boolean enabled) {
         mDispDecelData = enabled;
+        AppPrefsManager.instance().setDisplayDecel(enabled);
         restartSensorPlayback();
     }
 
@@ -478,12 +483,17 @@ public abstract class SensorDataPlayer {
                 mCurDataPoint = 0;
 
                 for (LinAccelDataModel data : mLinAccelData) {
-                    if (convertSensorTimeToVideoTime(data.timestamp) > videoPlayerTime)
+                    if (convertSensorTimeToVideoTime(data.timestamp) > videoPlayerTime) {
+                        if (mCurDataPoint > 1)
+                            mCurDataPoint--;
+                        else
+                            mCurDataPoint = 1;
                         break;
-                    else
+                    }
+                    else {
                         mCurDataPoint++;
+                    }
                 }
-                mCurDataPoint--;
                 //        mSensorDataPlot.redraw();
             }
         }
