@@ -1,5 +1,9 @@
 package com.natatometry.videoplayback;
 
+import com.sporttech.videosensorplayback.LinAccelDataModel;
+import com.sporttech.videosensorplayback.SensorDataPlayer;
+import com.sporttech.videosensorplayback.VideoPlaybackActivity;
+
 /**
  * Created by Keller Office on 11/23/2018.
  */
@@ -25,11 +29,13 @@ public class NatatometrySensorDataPlayer extends SensorDataPlayer {
         linAccelVals[1] = Float.parseFloat(sensorData[3]);
         linAccelVals[2] = Float.parseFloat(sensorData[4]);
 
-        linAccelData.linAccelDisp = (float) Math.sqrt(linAccelVals[0] * linAccelVals[0] +
-                linAccelVals[1] * linAccelVals[1] + linAccelVals[2] * linAccelVals[2]) * 100.0f;
+//        linAccelData.linAccelDisp = (float) Math.sqrt(linAccelVals[0] * linAccelVals[0] +
+//                linAccelVals[1] * linAccelVals[1] + linAccelVals[2] * linAccelVals[2]) * 100.0f;
+//
+//        linAccelData.linAccel = (float) Math.sqrt(linAccelVals[0] * linAccelVals[0] +
+//                linAccelVals[1] * linAccelVals[1] + linAccelVals[2] * linAccelVals[2]);
 
-        linAccelData.linAccel = (float) Math.sqrt(linAccelVals[0] * linAccelVals[0] +
-                linAccelVals[1] * linAccelVals[1] + linAccelVals[2] * linAccelVals[2]);
+        linAccelData.linAccelDisp = Float.parseFloat(sensorData[7]);
 
         linAccelData.pitch = Float.parseFloat(sensorData[5]);
         linAccelData.roll = Float.parseFloat(sensorData[6]);

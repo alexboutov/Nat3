@@ -32,7 +32,6 @@ public class PeerDevComm {
     private PubNub mPubnub;
     private Map<String, Object> mPubNubMeta;
     private PdcCommStatus mCommStatus;
-    private final String mNatPubSubChnl = "com.natatometry";
 
     private PeerDevComm() {
         mInstance = null;
@@ -136,7 +135,7 @@ public class PeerDevComm {
             }
         });
 
-        mPubnub.subscribe().channels(Arrays.asList(mNatPubSubChnl)).execute();
+        mPubnub.subscribe().channels(Arrays.asList(Constants.NAT_PUB_SUB_CHNL)).execute();
     }
 
     public void setMsgListener(PeerMsgListener listener) {
@@ -144,7 +143,7 @@ public class PeerDevComm {
     }
 
     public void sendMsg(String msg) {
-        mPubnub.publish().channel(mNatPubSubChnl).meta(mPubNubMeta).message(msg).async(new PNCallback<PNPublishResult>() {
+        mPubnub.publish().channel(Constants.NAT_PUB_SUB_CHNL).meta(mPubNubMeta).message(msg).async(new PNCallback<PNPublishResult>() {
             @Override
             public void onResponse(PNPublishResult result, PNStatus status) {
                 // Check whether request successfully completed or not.

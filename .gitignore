@@ -57,5 +57,4 @@ Thumbs.db
 .idea/tasks.xml
 .idea/datasources.xml
 .idea/dataSources.ids
-app/libs/
 app/lint.xml

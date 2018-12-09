@@ -37,7 +37,7 @@
             <Button
                 android:id="@+id/record_video_btn"
 
-                android:text="Record Swimmer"
+                android:text="Record"
                 android:textColor="#FFFFFF"
                 android:textSize="20sp"
 
@@ -58,7 +58,7 @@
             <Button
                 android:id="@+id/playback_btn"
 
-                android:text="Playback\nVideo &amp; Sensor"
+                android:text="Playback"
                 android:textColor="#FFFFFF"
                 android:textSize="20sp"
 

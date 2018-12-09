@@ -1,5 +1,7 @@
 package com.natatometry.videoplayback;
 
+import com.sporttech.videosensorplayback.VideoPlaybackActivity;
+
 /**
  * Created by Keller on 11/23/2018.
  */
