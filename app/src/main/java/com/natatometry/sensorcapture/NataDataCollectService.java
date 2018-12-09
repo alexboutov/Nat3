@@ -177,6 +177,19 @@ public class NataDataCollectService extends Service {
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
+
+//  read file with V_MA column and write V_MA_HP column
+//  V_MA_MP is the velocity after High Pass filter added to Moving Average filter.
+//            try {
+//                buffOut.flush();
+//                buffOut.close();
+//                logXYZcsvFile.flush();
+//                logXYZcsvFile.close();
+////                Log.d("VELOCITY", "from stop() goes a call to generateVelocityData()\n");
+//                generateVelocityData();
+//            } catch (Exception ex) {
+//                ex.printStackTrace();
+//            }
         }
 
         public void onSensorChanged(SensorEvent se) {
