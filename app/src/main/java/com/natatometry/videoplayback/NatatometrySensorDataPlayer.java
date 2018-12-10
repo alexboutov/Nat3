@@ -1,8 +1,11 @@
 package com.natatometry.videoplayback;
 
-import com.sporttech.videosensorplayback.LinAccelDataModel;
 import com.sporttech.videosensorplayback.SensorDataPlayer;
+import com.sporttech.videosensorplayback.SensorDispDataModel;
+import com.sporttech.videosensorplayback.SensorRawDataModel;
 import com.sporttech.videosensorplayback.VideoPlaybackActivity;
+
+import java.util.ArrayList;
 
 /**
  * Created by Keller Office on 11/23/2018.
@@ -14,34 +17,36 @@ public class NatatometrySensorDataPlayer extends SensorDataPlayer {
         super(parentActivity, sensorDataPath);
     }
 
-    protected float getLaScale() {
-        return 0.9f;
+    @Override
+    protected SensorRawDataModel parseSensorDataLine(String line) {
+        String[] sensorData = line.split(",");
+        SensorRawDataModel rawData = new SensorRawDataModel();
+
+        rawData.timestamp = Float.parseFloat(sensorData[0]);
+        rawData.linAccel = Float.parseFloat(sensorData[7]);
+        rawData.pitch = Float.parseFloat(sensorData[5]);
+        rawData.roll = Float.parseFloat(sensorData[6]);
+        rawData.velocity = Float.parseFloat(sensorData[8]);
+
+        return rawData;
     }
 
-    protected LinAccelDataModel parseSensorDataLine(String line) {
-        String[] sensorData = line.split(",");
-        LinAccelDataModel linAccelData = new LinAccelDataModel();
+    @Override
+    protected ArrayList<SensorDispDataModel> getSensorDispData(ArrayList<SensorRawDataModel> rawDataList) {
+        ArrayList<SensorDispDataModel> sensorDispList = new ArrayList<>();
 
-        linAccelData.timestamp = Float.parseFloat(sensorData[0]);
+        for (SensorRawDataModel data : rawDataList) {
+            SensorDispDataModel dispData = new SensorDispDataModel();
 
-        float linAccelVals[] = new float[3];
-        linAccelVals[0] = Float.parseFloat(sensorData[2]);
-        linAccelVals[1] = Float.parseFloat(sensorData[3]);
-        linAccelVals[2] = Float.parseFloat(sensorData[4]);
+            dispData.timestamp = data.timestamp;
+            dispData.linAccel = data.linAccel;
+            dispData.pitch = data.pitch;
+            dispData.roll = data.roll;
+            dispData.velocity = data.velocity;
 
-//        linAccelData.linAccelDisp = (float) Math.sqrt(linAccelVals[0] * linAccelVals[0] +
-//                linAccelVals[1] * linAccelVals[1] + linAccelVals[2] * linAccelVals[2]) * 100.0f;
-//
-//        linAccelData.linAccel = (float) Math.sqrt(linAccelVals[0] * linAccelVals[0] +
-//                linAccelVals[1] * linAccelVals[1] + linAccelVals[2] * linAccelVals[2]);
+            sensorDispList.add(dispData);
+        }
 
-        linAccelData.linAccelDisp = Float.parseFloat(sensorData[7]);
-
-        linAccelData.pitch = Float.parseFloat(sensorData[5]);
-        linAccelData.roll = Float.parseFloat(sensorData[6]);
-
-        linAccelData.velocityDisp = Float.parseFloat(sensorData[8]) * 100.0f;
-        linAccelData.velocity = Float.parseFloat(sensorData[8]);
-        return linAccelData;
+        return sensorDispList;
     }
 }
