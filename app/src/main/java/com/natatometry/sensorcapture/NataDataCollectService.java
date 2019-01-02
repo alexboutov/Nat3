@@ -40,6 +40,7 @@ public class NataDataCollectService extends Service {
     private NataDataCollectListener mDataCollectListener;
     private HandlerThread mSensorThread;
     private Handler mHandler;
+    private String mSensorDataFilePath;
 
     @Override
     public synchronized IBinder onBind(Intent intent)
@@ -83,13 +84,15 @@ public class NataDataCollectService extends Service {
 
     private final IBinder mBinder = new LocalBinder();
 
-    public void startCollection() {
+    public void startCollection(String filePath) {
+        mSensorDataFilePath = filePath;
         mSensorEventListener = new AllSensorEventListener();
         mSensorEventListener.init();
     }
 
     public void stopCollection() {
-        mSensorEventListener.stop();
+        if (mSensorEventListener != null)
+            mSensorEventListener.stop();
     }
 
     public void setListener(NataDataCollectListener listener) {
@@ -97,8 +100,8 @@ public class NataDataCollectService extends Service {
     }
 
     private class AllSensorEventListener implements SensorEventListener {
-        long elapsedMagneticFieldNanoSeconds, lastNanoTimestampMagneticField;
-        long elapsedGravityNanoSeconds, lastNanoTimestampGravity;
+//        long elapsedMagneticFieldNanoSeconds, lastNanoTimestampMagneticField;
+//        long elapsedGravityNanoSeconds, lastNanoTimestampGravity;
         long elapsedLinearAccelerationNanoSeconds, lastNanoTimestampLinearAcceleration;
         long totalSensorNanoSeconds = 0l;
         long timestampNanoSeconds;
@@ -148,8 +151,8 @@ public class NataDataCollectService extends Service {
             mWriteLoc = 0;
 
             start = System.currentTimeMillis();
-            elapsedGravityNanoSeconds = 0;
-            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
+//            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
+            elapsedLinearAccelerationNanoSeconds = 0;
 
             mSensorThread = new HandlerThread("sensor_thread"); //$NON-NLS-1$
             mSensorThread.start();
@@ -188,13 +191,13 @@ public class NataDataCollectService extends Service {
             currentTimeMillis = System.currentTimeMillis() - start;
 
             if (sensor.getType() == Sensor.TYPE_GRAVITY) {
-                if (lastNanoTimestampGravity != 0)
-                    elapsedGravityNanoSeconds = timestampNanoSeconds - lastNanoTimestampGravity;
-                lastNanoTimestampGravity = timestampNanoSeconds;
+//                if (lastNanoTimestampGravity != 0)
+//                    elapsedGravityNanoSeconds = timestampNanoSeconds - lastNanoTimestampGravity;
+//                lastNanoTimestampGravity = timestampNanoSeconds;
                 latestGravity = se.values.clone();
             } else if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
-                elapsedMagneticFieldNanoSeconds = timestampNanoSeconds - lastNanoTimestampMagneticField;
-                lastNanoTimestampMagneticField = timestampNanoSeconds;
+//                elapsedMagneticFieldNanoSeconds = timestampNanoSeconds - lastNanoTimestampMagneticField;
+//                lastNanoTimestampMagneticField = timestampNanoSeconds;
                 latestMagneticField = se.values.clone();
                 mLastMagnetometerSet = true;
             } else if (sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
@@ -246,7 +249,8 @@ public class NataDataCollectService extends Service {
                 latestLinearAcceleration[3] = 0f;
             }
 
-            durationSeconds = (float) elapsedGravityNanoSeconds / 1000000000; // TODO: change this back
+//            durationSeconds = (float) elapsedGravityNanoSeconds / 1000000000; // TODO: change this back
+            durationSeconds = (float) elapsedLinearAccelerationNanoSeconds / 1000000000;
 
             if (mLastAccelerometerSet && mLastMagnetometerSet) {
                 float[] rotMatrix = new float[9];
@@ -255,6 +259,7 @@ public class NataDataCollectService extends Service {
                 SensorManager.getOrientation(rotMatrix, latestOrientation);
                 Log.i("OrientationTestActivity", String.format("Orientation: %f, %f, %f",
                         latestOrientation[0], latestOrientation[1], latestOrientation[2]));
+
                 mLastAccelerometerSet = mLastMagnetometerSet = false;
             }
 
@@ -262,8 +267,9 @@ public class NataDataCollectService extends Service {
 
                 String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
                         String.format("%3.1f", latestLinearAcceleration[0]) + "," + String.format("%3.1f", latestLinearAcceleration[1]) + "," +
-                        String.format("%3.1f", latestLinearAcceleration[2]) + "," + String.format("%3.1f", latestOrientation[1]*57.2958f) + "," +
-                        String.format("%3.1f", latestOrientation[2]*57.2958f) + "," + String.format("%.5f", P) + "\n";
+                        String.format("%3.1f", latestLinearAcceleration[2]) + "," +  String.format("%3.1f", (float)(Math.toDegrees(latestOrientation[0])+360)%360) + "," +
+                        String.format("%3.1f", latestOrientation[1]*57.2958f) + "," + String.format("%3.1f", latestOrientation[2]*57.2958f) + "," +
+                        String.format("%.5f", P) + "\n";
 
                 try {
                     buffOut.write(logStr.getBytes());
@@ -302,20 +308,21 @@ public class NataDataCollectService extends Service {
                         if ((line != null) && (!line.equals(""))) {
                             String[] sensorData = line.split(",");
 
-                            P_arr[mWriteLoc] = Float.parseFloat(sensorData[7]);
+                            P_arr[mWriteLoc] = Float.parseFloat(sensorData[8]);
                             durationSeconds_arr[mWriteLoc] = Float.parseFloat(sensorData[1]);
                             V_arr[mWriteLoc] = V_arr[getBufReadLoc(1)] + P_arr[mWriteLoc] * durationSeconds_arr[mWriteLoc];
-                            V_MA = 0;
-
-                            /* calculate velocity moving average */
-                            for (int i = 1; i < 2 * MA_Window; i++) {
-                                V_MA = V_MA + V_arr[getBufReadLoc(i)];
-                            }
-                            V_MA = V_MA / (2 * MA_Window + 1);
+//                            V_MA = 0;
+//
+//                            /* calculate velocity moving average */
+//                            for (int i = 1; i < 2 * MA_Window; i++) {
+//                                V_MA = V_MA + V_arr[getBufReadLoc(i)];
+//                            }
+//                            V_MA = V_MA / (2 * MA_Window + 1);
 
                             sb.append(line);
                             sb.append(",");
-                            sb.append(Float.toString(V_MA));
+//                            sb.append(Float.toString(V_MA));
+                            sb.append(Float.toString(V_arr[mWriteLoc]));
                             sb.append("\n");
                             mWriteLoc = (mWriteLoc + 1) % mBufSize;
                         }
@@ -323,7 +330,7 @@ public class NataDataCollectService extends Service {
                     while (line != null);
 
                     try {
-                        File outDataFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.VELOCITY_SENSOR_DATA_FILENAME);
+                        File outDataFile = new File(mSensorDataFilePath);
                         FileOutputStream os = new FileOutputStream(outDataFile);
                         os.write(sb.toString().getBytes());
                         os.close();

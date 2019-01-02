@@ -5,7 +5,7 @@
         android:label="Nat-Video">
 
         <activity android:name="com.natatometry.MainActivity"
-            android:screenOrientation="landscape">
+            android:screenOrientation="portrait">
         </activity>
 
         <activity android:name="com.natatometry.videocapture.VideoRecorderActivity"
@@ -13,7 +13,8 @@
         </activity>
 
         <activity android:name="com.natatometry.videoplayback.NatatometryVideoPlaybackActivity"
-            android:screenOrientation="landscape">
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen">
         </activity>
 
     </application>

@@ -18,11 +18,19 @@ public class Constants {
 
     public static String APP_DIR_ABSOLUTE_PATH;
     public static String DATA_DIR;
-    public static final String RECORD_VIDEO_FILE_NAME = "nat_video.mp4";
     public static final String SENSOR_DATA_FILENAME = "sensorData.csv";
-    public static final String VELOCITY_SENSOR_DATA_FILENAME = "vel_sensorData.csv";
     public static final String APP_LOG_FILE = "natatometry.log";
     public static String NAT_PUB_SUB_CHNL;
+
+    public static final String RETRIEVE_SENSOR_FILE_CMD = "SEND_SENSOR_FILE";
+    public static final String RECORD_SENSORS_CMD = "RECORD_SENSORS_CMD";
+    public static final String SENSOR_FILE_XFER_START_CMD = "SENSOR_DATA_FILE_XFER_START";
+    public static final String SENSOR_FILE_XFER_COMPLETE_EVENT = "SENSOR_DATA_FILE_XFER_DONE";
+    public static final String SENSOR_FILE_XFER_DATA_CHUNK = "SENSOR_DATA";
+    public static final String START_SENSORS_CMD = "START_SENSORS_CMD";
+    public static final String START_SENSORS_ACK = "START_SENSORS_ACK";
+    public static final String SENSOR_DEV_CHECK = "SENSOR_DEV_CHECK";
+    public static final String SENSOR_DEV_CHECK_RESP = "SENSOR_DEV_CHECK_RESP";
 
     public static void init(Context context) {
         File sdCard = Environment.getExternalStorageDirectory();

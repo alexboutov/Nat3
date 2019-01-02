@@ -24,7 +24,7 @@ public class PeerDevComm {
 
     private final Logger mLog = Logger.getLogger(PeerDevComm.class);
 
-    public enum PdcCommStatus { COMM_CONNECTED, COMM_DISCONNECTED, PEER_AVAIL };
+    public enum PdcCommStatus { COMM_CONNECTED, COMM_DISCONNECTED };
 
     private static PeerDevComm mInstance;
     private PeerConnStateListener mConnStateListener;
@@ -70,7 +70,6 @@ public class PeerDevComm {
             @Override
             public void status(PubNub pubnub, PNStatus status) {
 
-
                 if (status.getCategory() == PNStatusCategory.PNUnexpectedDisconnectCategory) {
                     // This event happens when radio / connectivity is lost
                     mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
@@ -83,10 +82,8 @@ public class PeerDevComm {
                     // Or just use the connected event to confirm you are subscribed for
                     // UI / internal notifications, etc
 
-                    if (status.getCategory() == PNStatusCategory.PNConnectedCategory){
-                        mCommStatus = PdcCommStatus.COMM_CONNECTED;
-                        mConnStateListener.notifyCommStateChange(mCommStatus);
-                    }
+                    mCommStatus = PdcCommStatus.COMM_CONNECTED;
+                    mConnStateListener.notifyCommStateChange(mCommStatus);
                 }
                 else if (status.getCategory() == PNStatusCategory.PNReconnectedCategory) {
                     mCommStatus = PdcCommStatus.COMM_CONNECTED;
@@ -105,6 +102,8 @@ public class PeerDevComm {
             @Override
             public void message(PubNub pubnub, final PNMessageResult message) {
                 // Handle new message stored in message.message
+                mLog.info("Received peer msg: " + message.getMessage().getAsString());
+
                 if (message.getChannel() != null) {
                     // Message has been received on channel group stored in
                     // message.getChannel()
@@ -135,6 +134,7 @@ public class PeerDevComm {
             }
         });
 
+        mLog.info("Subscribing to PubNub channel: " + Constants.NAT_PUB_SUB_CHNL);
         mPubnub.subscribe().channels(Arrays.asList(Constants.NAT_PUB_SUB_CHNL)).execute();
     }
 
@@ -143,6 +143,7 @@ public class PeerDevComm {
     }
 
     public void sendMsg(String msg) {
+        mLog.info("Sending peer message: " + msg);
         mPubnub.publish().channel(Constants.NAT_PUB_SUB_CHNL).meta(mPubNubMeta).message(msg).async(new PNCallback<PNPublishResult>() {
             @Override
             public void onResponse(PNPublishResult result, PNStatus status) {
@@ -166,6 +167,9 @@ public class PeerDevComm {
         return mCommStatus;
     }
 
+    public void reconnect() {
+        mPubnub.reconnect();
+    }
 
     public interface PeerConnStateListener {
         public void notifyCommStateChange(PdcCommStatus newStatus);

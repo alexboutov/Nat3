@@ -28,7 +28,7 @@ public class NatatometryApp extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.main_activity);
+//        setContentView(R.layout.main_activity);
 
         if (!mHasItRun)
         {
@@ -41,6 +41,11 @@ public class NatatometryApp extends AppCompatActivity {
             } else {
                 doInitApp(false);
             }
+        } else {
+            Intent intent = new Intent(NatatometryApp.this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(intent);
+            NatatometryApp.this.finish();
         }
     }
 
@@ -81,22 +86,22 @@ public class NatatometryApp extends AppCompatActivity {
 
     private void doInitApp(boolean launchMainActivity) {
         mHasItRun = true;
-        mLog.info("*******************************************************************************");
 
         try {
             Constants.init(NatatometryApp.this);
         } catch (Exception e) {
-            mLog.error("Exception initializing constants", e);
+            e.printStackTrace();
         }
 
         try {
             //configure logging
             configureLogger();
         } catch (Exception e) {
-            mLog.error("Exception initializing logging", e);
+            e.printStackTrace();
         }
 
         try {
+            mLog.info("*******************************************************************************");
             mLog.info("Natatometry App software version: " + this.getPackageManager().getPackageInfo(this.getPackageName(), 0).versionName);
 
             String manufacturer = Build.MANUFACTURER;
@@ -113,11 +118,10 @@ public class NatatometryApp extends AppCompatActivity {
             mLog.error("Exception retrieving app/device info", e);
         }
 
-        NatatometryApp.this.finish();
-
         Intent intent = new Intent(NatatometryApp.this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
+        NatatometryApp.this.finish();
     }
     private void configureLogger() {
         final LogConfigurator logConfigurator = new LogConfigurator();

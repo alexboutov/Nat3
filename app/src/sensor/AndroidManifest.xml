@@ -3,17 +3,21 @@
 
     <application
         android:label="Nat-Sensor">
+
         <activity android:name="com.natatometry.MainActivity"
-            android:screenOrientation="landscape">
+            android:screenOrientation="portrait">
         </activity>
 
         <activity android:name="com.natatometry.sensorcapture.SensorCaptureActivity"
             android:screenOrientation="portrait">
         </activity>
 
-        <activity android:name="com.natatometry.videoplayback.NatatometryVideoPlaybackActivity"
-            android:screenOrientation="landscape">
-        </activity>
+        <receiver android:name="com.natatometry.MainActivity$wifiBroadcastReceiver" >
+            <intent-filter>
+                <action android:name="android.net.wifi.supplicant.CONNECTION_CHANGE" />
+                <action android:name="android.net.wifi.STATE_CHANGE" />
+            </intent-filter>
+        </receiver>
 
         <!-- Used for transferring files  after a successful connection -->
         <!--    <service android:enabled="true" android:name=".FileTransferService" /> -->
