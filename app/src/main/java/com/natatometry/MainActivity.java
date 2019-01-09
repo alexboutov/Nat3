@@ -27,6 +27,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -45,7 +46,6 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
@@ -85,6 +85,10 @@ public class MainActivity extends AppCompatActivity
         mActivity = MainActivity.this;
 
         if (BuildConfig.FLAVOR.equals("video")) {
+            String version = BuildConfig.VERSION_NAME;
+            String[] split = version.split("\\.");
+            getSupportActionBar().setTitle("Nat-Video (" + split[0] + "." + split[1] + ")");
+
             BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
             navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
                 @Override
@@ -200,6 +204,10 @@ public class MainActivity extends AppCompatActivity
             });
             isVideoDevice = true;
         } else {
+            String version = BuildConfig.VERSION_NAME;
+            String[] split = version.split("\\.");
+            getSupportActionBar().setTitle("Nat-Sensor (" + split[0] + "." + split[1] + ")");
+
             isVideoDevice = false;
         }
 
@@ -441,7 +449,6 @@ public class MainActivity extends AppCompatActivity
     public static class PlaybackInputDialog extends DialogFragment {
         private EditText mVelAvgPerCycleEditText;
         private RadioGroup mNorthSouthRg;
-        private MainActivity mParentActivity; // outer Activity
 
         public PlaybackInputDialog() {
 
@@ -450,7 +457,6 @@ public class MainActivity extends AppCompatActivity
         @Override
         public void onActivityCreated(Bundle savedInstanceState) {
             super.onActivityCreated(savedInstanceState);
-            mParentActivity = (MainActivity) getActivity();
         }
 
         @Override
@@ -458,9 +464,20 @@ public class MainActivity extends AppCompatActivity
             AlertDialog.Builder myDialog = new AlertDialog.Builder(getActivity());
             final LayoutInflater inflater = getActivity().getLayoutInflater();
             final View dialogView = inflater.inflate(R.layout.playback_input_dialog, null);
+            SwimSession swimSession = new SwimSession(Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".csv");
 
             mVelAvgPerCycleEditText = dialogView.findViewById(R.id.pb_vel_avg_per_cycle);
             mNorthSouthRg = dialogView.findViewById(R.id.pb_north_south_rb);
+
+            if (swimSession.isNorth()) {
+                RadioButton b = dialogView.findViewById(R.id.pb_north_rb);
+                b.setChecked(true);
+            } else {
+                RadioButton b = dialogView.findViewById(R.id.pb_south_rb);
+                b.setChecked(true);
+            }
+
+            mVelAvgPerCycleEditText.setText(String.format("%.2f", swimSession.getVelAvgPerCycle()));
 
             myDialog.setTitle("Swim Parameters");
             myDialog.setView(dialogView);
@@ -472,35 +489,22 @@ public class MainActivity extends AppCompatActivity
                         public void onClick(DialogInterface dialog, int whichButton) {
                             int checkedRadioButtonId = mNorthSouthRg.getCheckedRadioButtonId();
                             if ((checkedRadioButtonId == -1) || (checkedRadioButtonId == R.id.pb_north_rb)) {
-                                ((BaseApp)mParentActivity.getApplicationContext()).setNorth(true);
+                                swimSession.setIsNorth(true);
                             } else {
-                                ((BaseApp)mParentActivity.getApplicationContext()).setNorth(false);
+                                swimSession.setIsNorth(false);
                             }
                             float avgVel;
                             if (mVelAvgPerCycleEditText.getText().toString().equals(""))
                                 avgVel = 0.0f;
                             else
                                 avgVel = Float.parseFloat(mVelAvgPerCycleEditText.getText().toString());
-                            ((BaseApp)mParentActivity.getApplicationContext()).setVelAvgPerCycle(avgVel);
+                            swimSession.setVelAvgPerCycle(avgVel);
 
                             // Playback
-                            Intent myIntent = new Intent(mParentActivity, NatatometryVideoPlaybackActivity.class);
-                            myIntent.putExtra(VideoPlaybackActivity.VIDEO_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mParentActivity.mFileNameRoot + ".mp4");
-                            myIntent.putExtra(VideoPlaybackActivity.DATA_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mParentActivity.mFileNameRoot + ".csv");
-
-                            String offsetFile = Constants.DATA_DIR + "/" + mParentActivity.mFileNameRoot + ".txt";
-                            float offset = 0;
-                            try (BufferedReader br = new BufferedReader(new FileReader(offsetFile))) {
-                                String line;
-                                while ((line = br.readLine()) != null) {
-                                    offset = Float.parseFloat(line);
-                                }
-                            } catch (Exception ex) {
-                                ex.printStackTrace();
-                                mParentActivity.mLog.error("Exception: ", ex);
-                            }
-                            myIntent.putExtra(VideoPlaybackActivity.OFFSET_EXTRA, offset);
-                            mParentActivity.startActivity(myIntent);
+                            Intent myIntent = new Intent(mActivity, NatatometryVideoPlaybackActivity.class);
+                            myIntent.putExtra(VideoPlaybackActivity.VIDEO_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".mp4");
+                            myIntent.putExtra(VideoPlaybackActivity.DATA_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".csv");
+                            mActivity.startActivity(myIntent);
                         }
                     });
 

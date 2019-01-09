@@ -22,6 +22,13 @@ public class Constants {
     public static final String APP_LOG_FILE = "natatometry.log";
     public static String NAT_PUB_SUB_CHNL;
 
+    public static final String APP_PREFS = "com.natatometry.app_prefs";
+    public static final String APP_PREF_START_TIME = APP_PREFS + "." + "start_time";
+    public static final String APP_PREF_STOP_TIME = APP_PREFS + "." + "stop_time";
+    public static final String APP_PREF_IS_NORTH = APP_PREFS + "." + "is_north";
+    public static final String APP_PREF_AVG_VEL = APP_PREFS + "." + "avg_vel";
+    public static final String APP_PREF_SYNC_OFFSET = APP_PREFS + "." + "sync_offset";
+
     public static final String RETRIEVE_SENSOR_FILE_CMD = "SEND_SENSOR_FILE";
     public static final String RECORD_SENSORS_CMD = "RECORD_SENSORS_CMD";
     public static final String SENSOR_FILE_XFER_START_CMD = "SENSOR_DATA_FILE_XFER_START";

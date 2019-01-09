@@ -9,9 +9,6 @@ import android.content.Context;
 
 public class BaseApp extends Application {
     private static BaseApp mInstance;
-    private int mSensorDuration;
-    private float mVelAvgPerCycle;
-    private boolean mNorth;
 
     public static BaseApp instance()
     {
@@ -27,29 +24,5 @@ public class BaseApp extends Application {
     public void onCreate() {
         mInstance = this;
         super.onCreate();
-    }
-
-    public int getSensorDuration() {
-        return mSensorDuration;
-    }
-
-    public void setSensorDuration(int sensorDuration) {
-        this.mSensorDuration = sensorDuration;
-    }
-
-    public float getVelAvgPerCycle() {
-        return mVelAvgPerCycle;
-    }
-
-    public void setVelAvgPerCycle(float mVelAvgPerCycle) {
-        this.mVelAvgPerCycle = mVelAvgPerCycle;
-    }
-
-    public boolean isNorth() {
-        return mNorth;
-    }
-
-    public void setNorth(boolean mNorth) {
-        this.mNorth = mNorth;
     }
 }

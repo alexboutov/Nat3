@@ -3,7 +3,7 @@ package com.natatometry.videoplayback;
 import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 
-import com.natatometry.BaseApp;
+import com.natatometry.SwimSession;
 import com.sporttech.videosensorplayback.SensorDataFile;
 import com.sporttech.videosensorplayback.SensorDataModel;
 
@@ -17,10 +17,12 @@ import java.util.ArrayList;
 
 public class NatatometrySensorDataFile extends SensorDataFile {
 
-    private float alpha = 0.01f;
+    private SwimSession mSwimSession;
 
-    public NatatometrySensorDataFile(String filePath) {
-        super(filePath);
+    public NatatometrySensorDataFile(SwimSession swimSession) {
+        super(swimSession.getSensorDataFilePath());
+
+        mSwimSession = swimSession;
     }
 
     @Override
@@ -47,31 +49,51 @@ public class NatatometrySensorDataFile extends SensorDataFile {
     }
 
     @Override
-    protected ArrayList<SensorDataModel> getSensorDispData(AppCompatActivity activity, ArrayList<SensorDataModel> rawDataList) {
+    protected float getStartDataNormTime() {
+        float startTime = mSwimSession.getStartDataNormTime();
+
+        if (startTime == 0.0f)
+            return mRawDataList.get(0).timestamp;
+        else
+            return startTime;
+    }
+
+    @Override
+    protected float getStopDataNormTime() {
+        float stopTime = mSwimSession.getStopDataNormTime();
+
+        if (stopTime == 0.0f)
+            return mRawDataList.get(mRawDataList.size()-1).timestamp;
+        else
+            return stopTime;
+    }
+
+
+    @Override
+    protected ArrayList<SensorDataModel> getSensorDispData(AppCompatActivity activity) {
         ArrayList<SensorDataModel> sensorDispList = new ArrayList<>();
         float prevVelocity = 0;
         float prevFilteredVelocity = 0;
-        SimpleRegression sr = new SimpleRegression();
+        SimpleRegression simpleRegression = new SimpleRegression();
         float intercept;
         float slope;
-        float velAvgPerCycle;
-        boolean north;
 
-        north = ((BaseApp)activity.getApplicationContext()).isNorth();
-        velAvgPerCycle = ((BaseApp)activity.getApplicationContext()).getVelAvgPerCycle();
+        float startTime = mSwimSession.getStartDataNormTime();
+        float stopTime = mSwimSession.getStopDataNormTime();
+        float velAvgPerCycle = mSwimSession.getVelAvgPerCycle();
+        boolean north = mSwimSession.isNorth();
 
-        for (SensorDataModel rawData : rawDataList) {
-            if (!north)
-                rawData.velocity = -rawData.velocity;
-
-            sr.addData(rawData.timestamp, rawData.velocity);
+        for (SensorDataModel rawData : mRawDataList) {
+            if ((rawData.timestamp > startTime) && (rawData.timestamp < stopTime)) {
+                simpleRegression.addData(rawData.timestamp, ((north) ? rawData.velocity : -rawData.velocity));
+            }
         }
-        slope = (float)sr.getSlope();
-        intercept = (float)sr.getIntercept();
+        slope = (float)simpleRegression.getSlope();
+        intercept = (float)simpleRegression.getIntercept();
         Log.i("Nata", "Slope: " + slope);
         Log.i("Nata", "Intercept: " + intercept);
 
-        for (SensorDataModel rawData : rawDataList) {
+        for (SensorDataModel rawData : mRawDataList) {
             SensorDataModel dispData = new SensorDataModel();
 
             dispData.timestamp = rawData.timestamp;
@@ -79,7 +101,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             dispData.pitch = rawData.pitch;
             dispData.roll = rawData.roll;
 
-            dispData.velocity = rawData.velocity - (rawData.timestamp * slope + intercept) + velAvgPerCycle;
+            dispData.velocity = ((north)?rawData.velocity:-rawData.velocity) - (rawData.timestamp * slope + intercept) + velAvgPerCycle;
 
 //            dispData.velocity = alpha * (prevFilteredVelocity + rawData.velocity - prevVelocity);
 //
