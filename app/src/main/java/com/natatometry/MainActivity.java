@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
@@ -26,12 +27,15 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.baoyz.swipemenulistview.SwipeMenu;
+import com.baoyz.swipemenulistview.SwipeMenuCreator;
+import com.baoyz.swipemenulistview.SwipeMenuItem;
+import com.baoyz.swipemenulistview.SwipeMenuListView;
 import com.kaopiz.kprogresshud.KProgressHUD;
 import com.natatometry.sensorcapture.SensorCaptureActivity;
 import com.natatometry.utils.DirectoryDelete;
@@ -40,6 +44,7 @@ import com.natatometry.videoplayback.NatatometryVideoPlaybackActivity;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 import com.sporttech.videosensorplayback.VideoPlaybackActivity;
 
+import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 
 import java.io.BufferedReader;
@@ -66,7 +71,8 @@ public class MainActivity extends AppCompatActivity
     private String[] mSensorFileChunks;
     private KProgressHUD mHud;
     private int mFileXferNumLinesRcvd;
-    private ArrayList<String> mFileNames;
+    private ArrayList<String> mFileRootNames;
+    private ArrayList<String> mFileDispNames;
     private String mFileNameRoot;
     private String mActiveSensorFileRetrieve;
     private ArrayAdapter<String> mFileListAdapter;
@@ -80,7 +86,8 @@ public class MainActivity extends AppCompatActivity
         boolean isVideoDevice;
         mPeerConnStatusText = (TextView)findViewById(R.id.peer_conn_status);
         mPeerConnStatusBar = findViewById(R.id.peer_conn_status_bar);
-        mFileNames = new ArrayList<>();
+        mFileRootNames = new ArrayList<>();
+        mFileDispNames = new ArrayList<>();
         mPeerConnected = true;
         mActivity = MainActivity.this;
 
@@ -155,11 +162,123 @@ public class MainActivity extends AppCompatActivity
                 // Third parameter - ID of the TextView to which the data is written
                 // Fourth - the Array of data
                 mFileListAdapter = new ArrayAdapter<String>(MainActivity.this,
-                        android.R.layout.simple_list_item_1, android.R.id.text1, mFileNames);
+                        android.R.layout.simple_list_item_1, android.R.id.text1, mFileDispNames);
 
                 // Assign adapter to ListView
-                ListView listView = (ListView) findViewById(R.id.list);
+                //https://github.com/baoyongzhang/SwipeMenuListView
+                //https://github.com/daimajia/AndroidSwipeLayout
+                SwipeMenuListView listView = (SwipeMenuListView) findViewById(R.id.listView);
                 listView.setAdapter(mFileListAdapter);
+
+                SwipeMenuCreator creator = new SwipeMenuCreator() {
+
+                    @Override
+                    public void create(SwipeMenu menu) {
+                        // create "open" item
+                        SwipeMenuItem openItem = new SwipeMenuItem(getApplicationContext());
+                        // set item background
+                        openItem.setBackground(new ColorDrawable(Color.rgb(0xC9, 0xC9, 0xCE)));
+                        // set item width
+                        openItem.setWidth(120);
+                        // set item title
+                        openItem.setTitle("Rename");
+                        // set item title fontsize
+                        openItem.setTitleSize(18);
+                        // set item title font color
+                        openItem.setTitleColor(Color.WHITE);
+                        // add to menu
+                        menu.addMenuItem(openItem);
+
+                        // create "delete" item
+                        SwipeMenuItem deleteItem = new SwipeMenuItem(getApplicationContext());
+                        // set item background
+                        deleteItem.setBackground(new ColorDrawable(Color.rgb(0xF9,0x3F, 0x25)));
+                        // set item width
+                        deleteItem.setWidth(90);
+                        // set a icon
+                        deleteItem.setIcon(R.drawable.ic_delete_icon);
+                        // add to menu
+                        menu.addMenuItem(deleteItem);
+                    }
+                };
+
+                // set creator
+                listView.setMenuCreator(creator);
+                listView.setOnMenuItemClickListener(new SwipeMenuListView.OnMenuItemClickListener() {
+                    @Override
+                    public boolean onMenuItemClick(int position, SwipeMenu menu, int index) {
+                        AlertDialog.Builder builder;
+                        switch (index) {
+                            case 0:
+                                // rename
+//                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+//                                    builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
+//                                } else {
+                                    builder = new AlertDialog.Builder(MainActivity.this);
+//                                }
+                                final EditText edittext = new EditText(MainActivity.this);
+                                edittext.setText(mFileDispNames.get(position));
+                                builder.setMessage("Rename Swim Session");
+                                builder.setView(edittext);
+
+                                builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                                    public void onClick(DialogInterface dialog, int whichButton) {
+                                        String newSessionName = edittext.getText().toString();
+                                        String fileNameRoot = mFileRootNames.get(position);
+                                        SwimSession swimSession = new SwimSession(fileNameRoot + ".csv");
+
+                                        swimSession.setSessionName(newSessionName);
+                                        mFileDispNames.set(position, newSessionName);
+                                        if ((mFileListAdapter != null) && getFileNames())
+                                            mFileListAdapter.notifyDataSetChanged();
+                                    }
+                                });
+
+                                builder.setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
+                                    public void onClick(DialogInterface dialog, int whichButton) {
+                                    }
+                                });
+
+                                builder.show();
+                                break;
+                            case 1:
+                                // delete
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                    builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
+                                } else {
+                                    builder = new AlertDialog.Builder(MainActivity.this);
+                                }
+                                builder.setTitle("Delete Swim Session?")
+                                        .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                                            public void onClick(DialogInterface dialog, int which) {
+                                                String fileNameRoot = (String) listView.getItemAtPosition(position);
+
+                                                File sensorDataFile = new File(Constants.DATA_DIR + "/" + fileNameRoot + ".csv");
+                                                if(sensorDataFile.exists()) {
+                                                    sensorDataFile.delete();
+                                                }
+                                                File videoFile = new File(Constants.DATA_DIR + "/" + fileNameRoot + ".mp4");
+                                                if(videoFile.exists()) {
+                                                    videoFile.delete();
+                                                }
+                                                SwimSession swimSession = new SwimSession(sensorDataFile.getPath());
+                                                swimSession.delete();
+                                                if ((mFileListAdapter != null) && getFileNames())
+                                                    mFileListAdapter.notifyDataSetChanged();
+                                            }
+                                        })
+                                        .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                                            public void onClick(DialogInterface dialog, int which) {
+                                            }
+                                        })
+                                        .setIcon(android.R.drawable.ic_dialog_alert)
+                                        .show();
+                                break;
+                        }
+                        // false : close the menu; true : not close the menu
+                        return false;
+                    }
+                });
 
                 // ListView Item Click Listener
                 listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -169,7 +288,7 @@ public class MainActivity extends AppCompatActivity
                                             int position, long id) {
 
                         // ListView Clicked item value
-                        String fileNameRoot = (String) listView.getItemAtPosition(position);
+                        String fileNameRoot = mFileRootNames.get(position);//(String) listView.getItemAtPosition(position);
 
                         File f = new File(Constants.DATA_DIR + "/" + fileNameRoot + ".csv");
                         if(f.exists() && !f.isDirectory()) {
@@ -424,24 +543,29 @@ public class MainActivity extends AppCompatActivity
     }
 
     private boolean getFileNames() {
-                    /* get the list of files in the data directory */
+        /* get the list of files in the data directory; use display name if it exists */
         File dir = new File(Constants.DATA_DIR);
         if (dir.exists()) {
             /* delete any files in the log directory */
             File[] fileList = dir.listFiles();
-            mFileNames.clear();
+            mFileDispNames.clear();
+            mFileRootNames.clear();
 
             for (File file : fileList) {
-                String fileName = file.getName();
-                String parts[] = fileName.split("\\.");
-                if (parts[1].equals("mp4")) {
-                    mFileNames.add(parts[0]);
-                }
+                if (FilenameUtils.getExtension(file.getName()).equals("mp4"))
+                    mFileRootNames.add(FilenameUtils.getBaseName(file.getName()));
+            }
+
+            for (String fileRootName : mFileRootNames) {
+                String sensorDataFile = String.format("%s.csv", fileRootName);
+                SwimSession swimSession = new SwimSession(sensorDataFile);
+                mFileDispNames.add(swimSession.getSessionName());
             }
 
             return true;
         } else {
-            mFileNames.clear();
+            mFileDispNames.clear();
+            mFileRootNames.clear();
             return false;
         }
     }

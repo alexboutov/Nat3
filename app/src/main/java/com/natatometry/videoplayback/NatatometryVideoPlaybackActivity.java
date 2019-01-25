@@ -24,13 +24,19 @@ public class NatatometryVideoPlaybackActivity extends VideoPlaybackActivity {
 
     @Override
     protected boolean isVelScaleEnabled() {
-        return true;
+        return false;
     }
 
     @Override
     protected boolean isNatSwimEnabled() {
         return true;
     }
+
+    @Override
+    protected boolean isVelMovAvgEnabled() { return true; }
+
+    @Override
+    protected boolean isLaMovAvgEnabled() { return true; }
 
     @Override
     protected void handleNatSwimEvent(float timestamp, boolean swimming) {
