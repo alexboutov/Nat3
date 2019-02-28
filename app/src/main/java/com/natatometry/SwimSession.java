@@ -44,9 +44,16 @@ public class SwimSession {
         editor.commit();
     }
 
+    public boolean isValidParams() {
+        SharedPreferences settings = BaseApp.getContext().getSharedPreferences(APP_PREFS, 0);
+        return settings.contains(getSessionPref(APP_PREF_IS_NORTH));
+    }
+
     public String getSensorDataFilePath() {
         return mSensorDataFilePath;
     }
+
+    public String getBaseName() { return mBaseName; }
 
     public float getStartDataNormTime() {
         SharedPreferences settings = BaseApp.getContext().getSharedPreferences(APP_PREFS, 0);

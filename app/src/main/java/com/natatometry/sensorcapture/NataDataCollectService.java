@@ -15,16 +15,11 @@ import android.os.IBinder;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
 
-import com.natatometry.Constants;
-
 import org.apache.log4j.Logger;
 
 import java.io.BufferedOutputStream;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
@@ -102,7 +97,7 @@ public class NataDataCollectService extends Service {
     private class AllSensorEventListener implements SensorEventListener {
 //        long elapsedMagneticFieldNanoSeconds, lastNanoTimestampMagneticField;
 //        long elapsedGravityNanoSeconds, lastNanoTimestampGravity;
-        long elapsedLinearAccelerationNanoSeconds, lastNanoTimestampLinearAcceleration;
+        long elapsedLinearAccelerationNanoSeconds, lastNanoTimestampLinearAcceleration = 0;
         long totalSensorNanoSeconds = 0l;
         long timestampNanoSeconds;
         float durationSeconds;
@@ -137,7 +132,7 @@ public class NataDataCollectService extends Service {
 
         public void init() {
             try {
-                File file = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.SENSOR_DATA_FILENAME);
+                File file = new File(mSensorDataFilePath);
                 logXYZcsvFile = new FileOutputStream(file);
                 buffOut = new BufferedOutputStream(logXYZcsvFile);
             } catch (Exception ex) {
@@ -175,8 +170,6 @@ public class NataDataCollectService extends Service {
                 buffOut.close();
                 logXYZcsvFile.flush();
                 logXYZcsvFile.close();
-//                Log.d("VELOCITY", "from stop() goes a call to generateVelocityData()\n");
-                generateVelocityData();
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
@@ -204,7 +197,10 @@ public class NataDataCollectService extends Service {
                 latestAccelerometer = se.values.clone();
                 mLastAccelerometerSet = true;
             } else if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
-                elapsedLinearAccelerationNanoSeconds = timestampNanoSeconds - lastNanoTimestampLinearAcceleration;
+                if (lastNanoTimestampLinearAcceleration == 0)
+                    elapsedLinearAccelerationNanoSeconds = 0;
+                else
+                    elapsedLinearAccelerationNanoSeconds = timestampNanoSeconds - lastNanoTimestampLinearAcceleration;
                 lastNanoTimestampLinearAcceleration = timestampNanoSeconds;
                 A_D = se.values.clone();
 
@@ -284,62 +280,6 @@ public class NataDataCollectService extends Service {
         }
 
         public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        }
-
-        private void generateVelocityData() {
-            try {
-                File dataFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.SENSOR_DATA_FILENAME);
-                BufferedReader br;
-
-                if (dataFile.canRead()) {
-                    br = new BufferedReader(new FileReader(dataFile));
-
-                    String line = null;
-                    float V_MA;
-                    StringBuilder sb = new StringBuilder();
-
-                    do {
-                        try {
-                            line = br.readLine();
-                        } catch (Exception e) {
-                            line = null;
-                        }
-
-                        if ((line != null) && (!line.equals(""))) {
-                            String[] sensorData = line.split(",");
-
-                            P_arr[mWriteLoc] = Float.parseFloat(sensorData[8]);
-                            durationSeconds_arr[mWriteLoc] = Float.parseFloat(sensorData[1]);
-                            V_arr[mWriteLoc] = V_arr[getBufReadLoc(1)] + P_arr[mWriteLoc] * durationSeconds_arr[mWriteLoc];
-//                            V_MA = 0;
-//
-//                            /* calculate velocity moving average */
-//                            for (int i = 1; i < 2 * MA_Window; i++) {
-//                                V_MA = V_MA + V_arr[getBufReadLoc(i)];
-//                            }
-//                            V_MA = V_MA / (2 * MA_Window + 1);
-
-                            sb.append(line);
-                            sb.append(",");
-//                            sb.append(Float.toString(V_MA));
-                            sb.append(Float.toString(V_arr[mWriteLoc]));
-                            sb.append("\n");
-                            mWriteLoc = (mWriteLoc + 1) % mBufSize;
-                        }
-                    }
-                    while (line != null);
-
-                    try {
-                        File outDataFile = new File(mSensorDataFilePath);
-                        FileOutputStream os = new FileOutputStream(outDataFile);
-                        os.write(sb.toString().getBytes());
-                        os.close();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-            } catch (Exception ex) {
-            }
         }
 
         private int getBufReadLoc(int loc) {

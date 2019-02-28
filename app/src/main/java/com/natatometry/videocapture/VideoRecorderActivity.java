@@ -29,6 +29,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.Toast;
 
+import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
+import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
@@ -57,7 +59,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     }
 
     private Button mStartRecordButton;
-    private Button mStopRecordButton;
+    private Swipe_Button_View mStopRecordButton;
     private Calendar mStartTime;
     private RecordingState mRecordingState = RecordingState.NOT_RECORDING;
 
@@ -87,8 +89,6 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         mCameraLayout = (TextureView) findViewById(R.id.video_recorder_texture);
         mCamera2Listener = this;
 
-        mStopRecordButton = (Button) findViewById(R.id.stop_video_rec_button);
-
         mStartRecordButton = (Button) findViewById(R.id.start_video_rec_button);
         mStartRecordButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -106,9 +106,11 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
             }
         });
 
-        mStopRecordButton.setOnClickListener(new View.OnClickListener() {
+        /* swipe button: https://github.com/gratusik/AGIKSwipeButton?utm_source=android-arsenal.com&utm_medium=referral&utm_campaign=7213 */
+        mStopRecordButton = (Swipe_Button_View) findViewById(R.id.stop_video_rec_button);
+        mStopRecordButton.setOnSwipeCompleteListener_forward_reverse(new OnSwipeCompleteListener() {
             @Override
-            public void onClick(View v) {
+            public void onSwipe_Forward(Swipe_Button_View swipeView) {
                 if (mRecordingState == RecordingState.RECORDING) {
                     /* STOP recording and release camera */
                     stopRecordingVideo();
@@ -116,6 +118,10 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
 
                     VideoRecorderActivity.this.finish();
                 }
+            }
+            @Override
+            public void onSwipe_Reverse(Swipe_Button_View swipeView) {
+                //inactive function
             }
         });
 
@@ -389,7 +395,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
 
     protected void setUpCaptureRequestBuilder(CaptureRequest.Builder builder) {
         builder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO);
-        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF);
+//        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF);
     }
 
     private void configureTransform(int viewWidth, int viewHeight) {

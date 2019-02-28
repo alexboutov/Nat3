@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity
     private ArrayList<String> mFileDispNames;
     private String mFileNameRoot;
     private String mActiveSensorFileRetrieve;
+    private static boolean mLaunchPlaybackAcvitity;
     private ArrayAdapter<String> mFileListAdapter;
     private final int FILE_XFER_LINES_PER_CHUNK = 50;
 
@@ -174,7 +175,7 @@ public class MainActivity extends AppCompatActivity
 
                     @Override
                     public void create(SwipeMenu menu) {
-                        // create "open" item
+                        // create "rename" item
                         SwipeMenuItem openItem = new SwipeMenuItem(getApplicationContext());
                         // set item background
                         openItem.setBackground(new ColorDrawable(Color.rgb(0xC9, 0xC9, 0xCE)));
@@ -188,6 +189,21 @@ public class MainActivity extends AppCompatActivity
                         openItem.setTitleColor(Color.WHITE);
                         // add to menu
                         menu.addMenuItem(openItem);
+
+                        // create "params" item
+                        SwipeMenuItem paramItem = new SwipeMenuItem(getApplicationContext());
+                        // set item background
+                        paramItem.setBackground(new ColorDrawable(Color.rgb(0x0, 0x0, 0xCE)));
+                        // set item width
+                        paramItem.setWidth(120);
+                        // set item title
+                        paramItem.setTitle("Options");
+                        // set item title fontsize
+                        paramItem.setTitleSize(18);
+                        // set item title font color
+                        paramItem.setTitleColor(Color.WHITE);
+                        // add to menu
+                        menu.addMenuItem(paramItem);
 
                         // create "delete" item
                         SwipeMenuItem deleteItem = new SwipeMenuItem(getApplicationContext());
@@ -241,7 +257,16 @@ public class MainActivity extends AppCompatActivity
 
                                 builder.show();
                                 break;
+
                             case 1:
+                                // parameter options
+                                mLaunchPlaybackAcvitity = false;
+                                PlaybackInputDialog pbInput = new PlaybackInputDialog();
+                                FragmentManager fm = MainActivity.this.getSupportFragmentManager();
+                                pbInput.show(fm, "tag");
+                                break;
+
+                            case 2:
                                 // delete
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                     builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
@@ -260,6 +285,10 @@ public class MainActivity extends AppCompatActivity
                                                 File videoFile = new File(Constants.DATA_DIR + "/" + fileNameRoot + ".mp4");
                                                 if(videoFile.exists()) {
                                                     videoFile.delete();
+                                                }
+                                                File sensorDataFileExport = new File(Constants.DATA_DIR + "/" + fileNameRoot + "_exp.csv");
+                                                if(sensorDataFileExport.exists()) {
+                                                    sensorDataFileExport.delete();
                                                 }
                                                 SwimSession swimSession = new SwimSession(sensorDataFile.getPath());
                                                 swimSession.delete();
@@ -537,9 +566,24 @@ public class MainActivity extends AppCompatActivity
 
     private void doPlayback(String fileNameRoot) {
         mFileNameRoot = fileNameRoot;
-        PlaybackInputDialog pbInput = new PlaybackInputDialog();
-        FragmentManager fm = MainActivity.this.getSupportFragmentManager();
-        pbInput.show(fm, "tag");
+        String sensorDataFile = String.format("%s.csv", mFileNameRoot);
+        SwimSession swimSession = new SwimSession(sensorDataFile);
+        if (!swimSession.isValidParams()) {
+            mLaunchPlaybackAcvitity = true;
+            PlaybackInputDialog pbInput = new PlaybackInputDialog();
+            FragmentManager fm = MainActivity.this.getSupportFragmentManager();
+            pbInput.show(fm, "tag");
+        } else {
+            doLaunchPlaybackActivity();
+        }
+    }
+
+    private static void doLaunchPlaybackActivity() {
+        // Playback
+        Intent myIntent = new Intent(mActivity, NatatometryVideoPlaybackActivity.class);
+        myIntent.putExtra(VideoPlaybackActivity.VIDEO_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".mp4");
+        myIntent.putExtra(VideoPlaybackActivity.DATA_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".csv");
+        mActivity.startActivity(myIntent);
     }
 
     private boolean getFileNames() {
@@ -624,11 +668,8 @@ public class MainActivity extends AppCompatActivity
                                 avgVel = Float.parseFloat(mVelAvgPerCycleEditText.getText().toString());
                             swimSession.setVelAvgPerCycle(avgVel);
 
-                            // Playback
-                            Intent myIntent = new Intent(mActivity, NatatometryVideoPlaybackActivity.class);
-                            myIntent.putExtra(VideoPlaybackActivity.VIDEO_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".mp4");
-                            myIntent.putExtra(VideoPlaybackActivity.DATA_PLAYBACK_PATH_EXTRA, Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".csv");
-                            mActivity.startActivity(myIntent);
+                            if (mLaunchPlaybackAcvitity)
+                                doLaunchPlaybackActivity();
                         }
                     });
 

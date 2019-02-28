@@ -39,6 +39,9 @@ public class NatatometryVideoPlaybackActivity extends VideoPlaybackActivity {
     protected boolean isLaMovAvgEnabled() { return true; }
 
     @Override
+    protected boolean isExportDataEnabled() { return true; }
+
+    @Override
     protected void handleNatSwimEvent(float timestamp, boolean swimming) {
         Log.i("SPD", "Start/stop: " + timestamp);
         if (swimming)
