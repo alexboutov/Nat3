@@ -16,7 +16,7 @@ public class SwimSession {
     public static final String APP_PREFS = "com.natatometry.app_prefs";
     public static final String APP_PREF_START_TIME = APP_PREFS + "." + "start_time";
     public static final String APP_PREF_STOP_TIME = APP_PREFS + "." + "stop_time";
-    public static final String APP_PREF_IS_NORTH = APP_PREFS + "." + "is_north";
+    public static final String APP_PREF_IS_FORWARD = APP_PREFS + "." + "is_north";
     public static final String APP_PREF_AVG_VEL = APP_PREFS + "." + "avg_vel";
     public static final String APP_PREF_VEL_MOVE_AVG_WINDOW = APP_PREFS + "." + "vel_move_avg_window";
     public static final String APP_PREF_LA_MOVE_AVG_WINDOW = APP_PREFS + "." + "la_move_avg_window";
@@ -36,7 +36,7 @@ public class SwimSession {
 
         editor.remove(getSessionPref(APP_PREF_START_TIME));
         editor.remove(getSessionPref(APP_PREF_STOP_TIME));
-        editor.remove(getSessionPref(APP_PREF_IS_NORTH));
+        editor.remove(getSessionPref(APP_PREF_IS_FORWARD));
         editor.remove(getSessionPref(APP_PREF_AVG_VEL));
         editor.remove(getSessionPref(APP_PREF_VEL_MOVE_AVG_WINDOW));
         editor.remove(getSessionPref(APP_PREF_SYNC_OFFSET));
@@ -46,7 +46,7 @@ public class SwimSession {
 
     public boolean isValidParams() {
         SharedPreferences settings = BaseApp.getContext().getSharedPreferences(APP_PREFS, 0);
-        return settings.contains(getSessionPref(APP_PREF_IS_NORTH));
+        return settings.contains(getSessionPref(APP_PREF_IS_FORWARD));
     }
 
     public String getSensorDataFilePath() {
@@ -85,19 +85,19 @@ public class SwimSession {
         editor.commit();
     }
 
-    public boolean isNorth()
+    public boolean isForward()
     {
         SharedPreferences settings = BaseApp.getContext().getSharedPreferences(APP_PREFS, 0);
-        boolean isNorth = settings.getBoolean(getSessionPref(APP_PREF_IS_NORTH), false);
+        boolean isForward = settings.getBoolean(getSessionPref(APP_PREF_IS_FORWARD), false);
 
-        return isNorth;
+        return isForward;
     }
 
-    public void setIsNorth(boolean isNorth) {
+    public void setIsForward(boolean isForward) {
         SharedPreferences settings = BaseApp.getContext().getSharedPreferences(APP_PREFS, 0);
         SharedPreferences.Editor editor = settings.edit();
 
-        editor.putBoolean(getSessionPref(APP_PREF_IS_NORTH), isNorth);
+        editor.putBoolean(getSessionPref(APP_PREF_IS_FORWARD), isForward);
         editor.commit();
     }
 

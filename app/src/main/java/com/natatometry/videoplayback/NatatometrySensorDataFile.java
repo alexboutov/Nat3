@@ -48,9 +48,8 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             rawData.heading = Float.parseFloat(sensorData[5]);
             rawData.pitch = Float.parseFloat(sensorData[6]);
             rawData.roll = Float.parseFloat(sensorData[7]);
-            rawData.P = Float.parseFloat(sensorData[8]);
+            rawData.linAccel = Float.parseFloat(sensorData[8]);
             rawData.velocity = Float.parseFloat(sensorData[9]);
-            rawData.linAccel = rawData.P;
         } else {
             /* new way as of 1.21 */
             rawData.duration = Float.parseFloat(sensorData[1]);
@@ -69,8 +68,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             rawData.heading = Float.parseFloat(sensorData[5]);
             rawData.pitch = Float.parseFloat(sensorData[6]);
             rawData.roll = Float.parseFloat(sensorData[7]);
-            rawData.P = Float.parseFloat(sensorData[8]);
-            rawData.linAccel = rawData.P;
+            rawData.linAccel = Float.parseFloat(sensorData[8]);
         }
 
         return rawData;
@@ -113,14 +111,14 @@ public class NatatometrySensorDataFile extends SensorDataFile {
         float startTime = mSwimSession.getStartDataNormTime();
         float stopTime = mSwimSession.getStopDataNormTime();
         float velAvgPerCycle = mSwimSession.getVelAvgPerCycle();
-        boolean north = mSwimSession.isNorth();
+        boolean forward = mSwimSession.isForward();
         int VEL_MA_Window = mSwimSession.getVelMoveAvgWindow();
         int LA_MA_Window = mSwimSession.getLaMoveAvgWindow();
 
         /* calculate the raw velocity value */
         float prevVelocity = 0;
         for (SensorDataModel rawData : mRawDataList) {
-            rawData.velocity = prevVelocity + rawData.P * rawData.duration;
+            rawData.velocity = prevVelocity + rawData.linAccel * rawData.duration;
             prevVelocity = rawData.velocity;
         }
 
@@ -129,7 +127,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
         for (SensorDataModel rawData : mRawDataList) {
             if ((rawData.timestamp > startTime) && (rawData.timestamp < stopTime)) {
                 //should timestamp here be based on duration times instead of data capture times?
-                simpleRegression.addData(rawData.timestamp, ((north) ? rawData.velocity : -rawData.velocity));
+                simpleRegression.addData(rawData.timestamp, ((forward) ? rawData.velocity : -rawData.velocity));
             }
         }
         float slope = (float) simpleRegression.getSlope();
@@ -141,12 +139,11 @@ public class NatatometrySensorDataFile extends SensorDataFile {
 
             sdm.timestamp = rawData.timestamp;
             sdm.duration = rawData.duration;
-            sdm.linAccel = rawData.linAccel;
             sdm.heading = rawData.heading;
             sdm.pitch = rawData.pitch;
             sdm.roll = normAngle180(rawData.roll);
-            sdm.P = rawData.P;
-            sdm.velocity = ((north) ? rawData.velocity : -rawData.velocity) - (rawData.timestamp * slope + intercept) + velAvgPerCycle;
+            sdm.linAccel = ((forward) ? rawData.linAccel : -rawData.linAccel);
+            sdm.velocity = ((forward) ? rawData.velocity : -rawData.velocity) - (rawData.timestamp * slope + intercept) + velAvgPerCycle;
 //            String logStr = String.format("%f :: %f", rawData.timestamp, rawData.velocity);
 //            Log.i("VELOCITY", logStr);
 
@@ -196,7 +193,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
 
             for (SensorDataModel sdm : sensorDispList) {
                 String outStr = String.format("%f,%f,%f,%f,%f,%f,%f",
-                        sdm.timestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.P, sdm.velocity);
+                        sdm.timestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.linAccel, sdm.velocity);
                 sb.append(outStr);
                 sb.append(System.getProperty("line.separator"));
             }

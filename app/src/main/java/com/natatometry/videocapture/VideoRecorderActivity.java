@@ -210,6 +210,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     private void stopRecordingVideo(boolean kill) {
         // UI
         mRecordingState = RecordingState.RECORDING_COMPLETE;
+        mStopRecordButton.setVisibility(View.GONE);
 
         // Stop Recording
         closeCamera();

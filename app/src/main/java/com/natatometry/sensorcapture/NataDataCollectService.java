@@ -124,6 +124,7 @@ public class NataDataCollectService extends Service {
 
         float V_MA = 0f;
         int MA_Window = 20; // (2 * MA_Window + 1)
+        float POC;  // direction pool.
         float V_arr[];
         float P_arr[];
         float durationSeconds_arr[];
@@ -144,6 +145,9 @@ public class NataDataCollectService extends Service {
             P_arr = new float[mBufSize];
             durationSeconds_arr = new float[mBufSize];
             mWriteLoc = 0;
+
+            SensorCaptureSettings scs = new SensorCaptureSettings();
+            POC = scs.getHeadingSetting();
 
             start = System.currentTimeMillis();
 //            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
@@ -214,19 +218,17 @@ public class NataDataCollectService extends Service {
                 A_W1[2] = RotationMatrix[6] * A_D[0] + RotationMatrix[7] * A_D[1] + RotationMatrix[8] * A_D[2];
                 A_W1[3] = (float) Math.sqrt(A_W1[0] * A_W1[0] + A_W1[1] * A_W1[1]); // Acceleration on flat surface
 
-                float E, N, C, NOC, POC, AZIMUTH;
-                AZIMUTH = 5f; // difference between due North and direction of the pool lane.
+                float E, N, C, NOC;
                 E = A_W1[0];  // East
                 N = A_W1[1];  // North
                 C = A_W1[3];  // Flat acceleration
 
 //                    P =
 //                    NOC = (float) Math.asin( E/C); // Azimuth of flat acceleration
-                POC = 10;  // 10 degrees is a direction of UIC pool.
 
                 // deviation of the direction of flat acceleration
                 // from pool azimuth
-//                    P = (float) (C * Math.cos(POC));  // proojection of flat acceleration onto pool direction
+                // projection of flat acceleration onto pool direction
                 P = (float) (E * Math.sin(Math.toRadians(POC)) + (float) (N * Math.cos(Math.toRadians(POC))));
                 /**
                  Second method
@@ -291,90 +293,3 @@ public class NataDataCollectService extends Service {
         public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz, float P);
     }
 }
-
-
-//    private void processData() {
-//        File nataDataDir = getDocumentsStorageDir(context, "nataDataDir");
-//        File nataDataFile = new File(nataDataDir, fileTime + ".csv");
-//        if (nataDataFile.exists()){ nataDataFile.delete();}
-//        // put together a header line
-//        V_arr[0] = 0; // V0 = 0 Initial velocity = 0
-//
-//        logXYZcsv[0] = "DartFishT,   Num,      date,        time,  time delta sec, gravX, gravY, gravZ,  magX,  magY,  magZ, linaX, linaY, linaZ, aEast,aNorth,  aZen,     P,  V_MA,";
-//
-//        for (int i = 1; i < num_LINEAR_ACCELERATION_Events; i++) {
-//            V_arr[i] = V_arr[i-1] + P_arr [i] * durationSeconds_arr[i];
-//        }
-//        // write data into file
-//        for (int i = 0; i < num_LINEAR_ACCELERATION_Events; i++) {
-//            // calculate moving average for P[i]
-//            V_MA = 0;
-//            for (int j = i - MA_Window; ((j>0) && (j <= (i+MA_Window)) && (j < num_LINEAR_ACCELERATION_Events)); j++){
-//                V_MA = V_MA + V_arr[j];
-//            }
-//            V_MA = V_MA / (2 * MA_Window + 1);
-//
-//            if (i>0) {
-//                oneLine = logXYZcsv[i] + String.format(Locale.US, "%6.2f,", V_MA) + "\n";
-//            }else{
-//                oneLine = logXYZcsv[i] + "\n";
-//            }
-//            try {
-//                BufferedOutputStream nataDataBufferedOutputStream =
-//                        new BufferedOutputStream(new FileOutputStream(nataDataFile, true));
-//                nataDataBufferedOutputStream.write(oneLine.getBytes(), 0,
-//                        (oneLine.getBytes().length));
-//                nataDataBufferedOutputStream.flush();
-//                nataDataBufferedOutputStream.close();
-//            } catch (FileNotFoundException e) {
-//                e.printStackTrace();
-//            } catch (IOException e) {
-//                Log.d("WRITABLE", "nataDataBufferedOutputStream.write(byteData) FAILED to write: " +
-//                        e.toString() + "\n");
-//                e.printStackTrace();
-//            }
-//            oneLine = "";
-//        }
-//        Log.d("WRITABLE", "Done Writing to File\n");
-//    }
-
-//            File nataDataDir = getDocumentsStorageDir(context, "nataDataDir");
-//            File nataDataFile = new File(nataDataDir, fileTime + ".csv");
-//            if (nataDataFile.exists()){ nataDataFile.delete();}
-//            // put together a header line
-//            V_arr[0] = 0; // V0 = 0 Initial velocity = 0
-//
-//            for (int i = 1; i < num_LINEAR_ACCELERATION_Events; i++) {
-//                V_arr[i] = V_arr[i-1] + P_arr [i] * durationSeconds_arr[i];
-//            }
-//            // write data into file
-//            for (int i = 0; i < num_LINEAR_ACCELERATION_Events; i++) {
-//                // calculate moving average for P[i]
-//                V_MA = 0;
-//                for (int j = i - MA_Window; ((j>0) && (j <= (i+MA_Window)) && (j < num_LINEAR_ACCELERATION_Events)); j++){
-//                    V_MA = V_MA + V_arr[j];
-//                }
-//                V_MA = V_MA / (2 * MA_Window + 1);
-//
-//                if (i>0) {
-//                    oneLine = logXYZcsv[i] + String.format(Locale.US, "%6.2f,", V_MA) + "\n";
-//                }else{
-//                    oneLine = logXYZcsv[i] + "\n";
-//                }
-//                try {
-//                    BufferedOutputStream nataDataBufferedOutputStream =
-//                            new BufferedOutputStream(new FileOutputStream(nataDataFile, true));
-//                    nataDataBufferedOutputStream.write(oneLine.getBytes(), 0,
-//                            (oneLine.getBytes().length));
-//                    nataDataBufferedOutputStream.flush();
-//                    nataDataBufferedOutputStream.close();
-//                } catch (FileNotFoundException e) {
-//                    e.printStackTrace();
-//                } catch (IOException e) {
-//                    Log.d("WRITABLE", "nataDataBufferedOutputStream.write(byteData) FAILED to write: " +
-//                            e.toString() + "\n");
-//                    e.printStackTrace();
-//                }
-//                oneLine = "";
-//            }
-//            Log.d("WRITABLE", "Done Writing to File\n");

@@ -28,22 +28,22 @@
     <RadioGroup
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/pb_north_south_rb"
-        android:checkedButton="@+id/pb_south_rb">
+        android:id="@+id/pb_forward_back_rb"
+        android:checkedButton="@+id/pb_back_rb">
 
         <RadioButton
-            android:id="@+id/pb_north_rb"
+            android:id="@+id/pb_forward_rb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="North" />
+            android:text="Forward" />
 
         <RadioButton
-            android:id="@+id/pb_south_rb"
+            android:id="@+id/pb_back_rb"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="South" />
+            android:text="Back" />
 
     </RadioGroup>
 

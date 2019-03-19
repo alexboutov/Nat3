@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
@@ -18,13 +19,13 @@ import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.DialogFragment;
 import android.support.v4.app.FragmentManager;
 import android.support.v7.app.AppCompatActivity;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -38,6 +39,7 @@ import com.baoyz.swipemenulistview.SwipeMenuItem;
 import com.baoyz.swipemenulistview.SwipeMenuListView;
 import com.kaopiz.kprogresshud.KProgressHUD;
 import com.natatometry.sensorcapture.SensorCaptureActivity;
+import com.natatometry.sensorcapture.SensorCaptureSettings;
 import com.natatometry.utils.DirectoryDelete;
 import com.natatometry.videocapture.VideoRecorderActivity;
 import com.natatometry.videoplayback.NatatometryVideoPlaybackActivity;
@@ -148,7 +150,9 @@ public class MainActivity extends AppCompatActivity
                                     .show();
 
                             return true;
-
+                        case R.id.action_check_sensor_dev:
+                            PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK);
+                            return true;
 
                     }
                     return false;
@@ -344,17 +348,66 @@ public class MainActivity extends AppCompatActivity
                 });
             }
 
-            Button checkSensorButton = findViewById(R.id.check_sensor_dev_button);
-            checkSensorButton.setOnClickListener(new View.OnClickListener() {
-                public void onClick(View v) {
-                    PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK);
-                }
-            });
             isVideoDevice = true;
-        } else {
+        } else {  //sensor device
             String version = BuildConfig.VERSION_NAME;
             String[] split = version.split("\\.");
             getSupportActionBar().setTitle("Nat-Sensor (" + split[0] + "." + split[1] + ")");
+
+            BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
+            navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {
+                @Override
+                public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+                    switch (item.getItemId()) {
+                        case R.id.action_set_heading:
+                            final SensorCaptureSettings scs = new SensorCaptureSettings();
+
+                            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+                            final EditText input = new EditText(MainActivity.this);
+                            input.setInputType(InputType.TYPE_CLASS_NUMBER);
+                            input.setRawInputType(Configuration.KEYBOARD_12KEY);
+                            input.setText(String.format("%d", scs.getHeadingSetting()));
+                            builder.setView(input);
+                            builder.setTitle("Set Pool Heading");
+                            builder.setMessage("0 to 359")
+                                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            scs.setHeadingSetting(Integer.parseInt(input.getText().toString()));
+                                        }
+                                    })
+                                    .setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
+                                        public void onClick(DialogInterface dialog, int which) {
+                                        }
+                                    })
+                                    .setIcon(android.R.drawable.ic_dialog_alert)
+                                    .show();
+                            return true;
+
+                        case R.id.action_delete_all:
+                            builder = new AlertDialog.Builder(MainActivity.this);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
+                            } else {
+                                builder = new AlertDialog.Builder(MainActivity.this);
+                            }
+                            builder.setTitle("Delete All Sensor Data Files?")
+                                    .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            DirectoryDelete.deleteDirectoryFiles(Constants.DATA_DIR);
+                                        }
+                                    })
+                                    .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                                        public void onClick(DialogInterface dialog, int which) {
+                                        }
+                                    })
+                                    .setIcon(android.R.drawable.ic_dialog_alert)
+                                    .show();
+
+                            return true;
+                    }
+                    return false;
+                }
+            });
 
             isVideoDevice = false;
         }
@@ -616,7 +669,7 @@ public class MainActivity extends AppCompatActivity
 
     public static class PlaybackInputDialog extends DialogFragment {
         private EditText mVelAvgPerCycleEditText;
-        private RadioGroup mNorthSouthRg;
+        private RadioGroup mForwardBackRg;
 
         public PlaybackInputDialog() {
 
@@ -635,13 +688,13 @@ public class MainActivity extends AppCompatActivity
             SwimSession swimSession = new SwimSession(Constants.DATA_DIR + "/" + mActivity.mFileNameRoot + ".csv");
 
             mVelAvgPerCycleEditText = dialogView.findViewById(R.id.pb_vel_avg_per_cycle);
-            mNorthSouthRg = dialogView.findViewById(R.id.pb_north_south_rb);
+            mForwardBackRg = dialogView.findViewById(R.id.pb_forward_back_rb);
 
-            if (swimSession.isNorth()) {
-                RadioButton b = dialogView.findViewById(R.id.pb_north_rb);
+            if (swimSession.isForward()) {
+                RadioButton b = dialogView.findViewById(R.id.pb_forward_rb);
                 b.setChecked(true);
             } else {
-                RadioButton b = dialogView.findViewById(R.id.pb_south_rb);
+                RadioButton b = dialogView.findViewById(R.id.pb_back_rb);
                 b.setChecked(true);
             }
 
@@ -655,11 +708,11 @@ public class MainActivity extends AppCompatActivity
                     new DialogInterface.OnClickListener()
                     {
                         public void onClick(DialogInterface dialog, int whichButton) {
-                            int checkedRadioButtonId = mNorthSouthRg.getCheckedRadioButtonId();
-                            if ((checkedRadioButtonId == -1) || (checkedRadioButtonId == R.id.pb_north_rb)) {
-                                swimSession.setIsNorth(true);
+                            int checkedRadioButtonId = mForwardBackRg.getCheckedRadioButtonId();
+                            if ((checkedRadioButtonId == -1) || (checkedRadioButtonId == R.id.pb_forward_rb)) {
+                                swimSession.setIsForward(true);
                             } else {
-                                swimSession.setIsNorth(false);
+                                swimSession.setIsForward(false);
                             }
                             float avgVel;
                             if (mVelAvgPerCycleEditText.getText().toString().equals(""))
