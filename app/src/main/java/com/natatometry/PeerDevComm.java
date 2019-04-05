@@ -1,9 +1,14 @@
 package com.natatometry;
 
+import android.os.Handler;
+import android.util.ArrayMap;
+
+import com.natatometry.sensorcapture.SensorCaptureActivity;
 import com.pubnub.api.PNConfiguration;
 import com.pubnub.api.PubNub;
 import com.pubnub.api.callbacks.PNCallback;
 import com.pubnub.api.callbacks.SubscribeCallback;
+import com.pubnub.api.enums.PNReconnectionPolicy;
 import com.pubnub.api.enums.PNStatusCategory;
 import com.pubnub.api.models.consumer.PNPublishResult;
 import com.pubnub.api.models.consumer.PNStatus;
@@ -25,13 +30,21 @@ public class PeerDevComm {
     private final Logger mLog = Logger.getLogger(PeerDevComm.class);
 
     public enum PdcCommStatus { COMM_CONNECTED, COMM_DISCONNECTED };
+    public enum PdcDevStatus { DEV_AVAIL_SENSOR_NOT_ACTIVE, DEV_AVAIL_SENSOR_ACTIVE, DEV_NOT_AVAIL };
 
     private static PeerDevComm mInstance;
     private PeerConnStateListener mConnStateListener;
     private PeerMsgListener mPeerMsgListener;
+    private PeerDevStateListener mPeerDevListener;
     private PubNub mPubnub;
     private Map<String, Object> mPubNubMeta;
     private PdcCommStatus mCommStatus;
+    private PdcDevStatus mPeerDevStatus;
+    private TaskScheduler mP2PHeartbeatTask;
+    private Runnable mP2PHeartbeatRunnable;
+    private int mHeartbeatCounter;
+    private final int HEARTBEAT_PERIOD = 2000;
+    private final int MAX_MISSED_HEARTBEATS = 5;
 
     private PeerDevComm() {
         mInstance = null;
@@ -61,10 +74,12 @@ public class PeerDevComm {
             pnConfiguration.setUuid("com.natatometry.sensor_device");
         String expression = "uuid != '" + pnConfiguration.getUuid() + "'";
         pnConfiguration.setFilterExpression("uuid != '" + pnConfiguration.getUuid() + "'");
+        pnConfiguration.setReconnectionPolicy(PNReconnectionPolicy.LINEAR);
 
-        mPubnub = new PubNub(pnConfiguration);
+                mPubnub = new PubNub(pnConfiguration);
         mPubNubMeta = new HashMap<>();
         mPubNubMeta.put("uuid", mPubnub.getConfiguration().getUuid());
+        mHeartbeatCounter = 0;
 
         mPubnub.addListener(new SubscribeCallback() {
             @Override
@@ -107,8 +122,27 @@ public class PeerDevComm {
                 if (message.getChannel() != null) {
                     // Message has been received on channel group stored in
                     // message.getChannel()
-                    if (mPeerMsgListener != null)
+                    if (message.getMessage().getAsString().equals(Constants.HEARTBEAT_RQST)) {
+                        mHeartbeatCounter = 0;
+                        if (mPeerDevListener != null) {
+                            mPeerDevStatus = PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
+                            mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                        }
+                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (SensorCaptureActivity.mDataCollectionActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
+                    }
+                    else if (message.getMessage().getAsString().contains(Constants.HEARTBEAT_RESP)) {
+                        mHeartbeatCounter = 0;
+
+                        /* check to see if sensor is active */
+                        final String[] parts = message.getMessage().getAsString().split(":");
+                        if (mPeerDevListener != null) {
+                            mPeerDevStatus = parts[1].equals(Constants.SENSOR_ACTIVE) ? PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE : PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
+                            mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                        }
+                    }
+                    else if (mPeerMsgListener != null) {
                         mPeerMsgListener.receivePeerMsg(message);
+                    }
                 }
                 else {
 //                    runOnUiThread(new Runnable() {
@@ -144,7 +178,7 @@ public class PeerDevComm {
 
     public void sendMsg(String msg) {
         mLog.info("Sending peer message: " + msg);
-        mPubnub.publish().channel(Constants.NAT_PUB_SUB_CHNL).meta(mPubNubMeta).message(msg).async(new PNCallback<PNPublishResult>() {
+        mPubnub.publish().channel(Constants.NAT_PUB_SUB_CHNL).shouldStore(false).meta(mPubNubMeta).message(msg).async(new PNCallback<PNPublishResult>() {
             @Override
             public void onResponse(PNPublishResult result, PNStatus status) {
                 // Check whether request successfully completed or not.
@@ -167,12 +201,95 @@ public class PeerDevComm {
         return mCommStatus;
     }
 
+    public PdcDevStatus getPeerDevStatus() {
+        return mPeerDevStatus;
+    }
+
+    public void startHeartbeat(PeerDevStateListener peerDevStateListener) {
+        mPeerDevListener = peerDevStateListener;
+        mP2PHeartbeatTask = new TaskScheduler();
+        mP2PHeartbeatRunnable = new Runnable() {
+            public void run() {
+                sendMsg(Constants.HEARTBEAT_RQST);
+                mHeartbeatCounter++;
+
+                if (mHeartbeatCounter > MAX_MISSED_HEARTBEATS) {
+                    if (mPeerDevListener != null) {
+                        mPeerDevStatus = PdcDevStatus.DEV_NOT_AVAIL;
+                        mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                    }
+                }
+            }
+        };
+        mP2PHeartbeatTask.scheduleAtFixedRate(mP2PHeartbeatRunnable, HEARTBEAT_PERIOD);
+    }
+
+    public void startHeartbeatListener(PeerDevStateListener peerDevStateListener) {
+        mPeerDevListener = peerDevStateListener;
+        mP2PHeartbeatTask = new TaskScheduler();
+        mP2PHeartbeatRunnable = new Runnable() {
+            public void run() {
+                mHeartbeatCounter++;
+
+                if (mHeartbeatCounter > MAX_MISSED_HEARTBEATS) {
+                    if (mPeerDevListener != null) {
+                        mPeerDevStatus = PdcDevStatus.DEV_NOT_AVAIL;
+                        mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                    }
+                }
+            }
+        };
+        mP2PHeartbeatTask.scheduleAtFixedRate(mP2PHeartbeatRunnable, HEARTBEAT_PERIOD);
+    }
+
+    public void stopHeartbeat() {
+        if (mP2PHeartbeatTask != null)
+            mP2PHeartbeatTask.stop(mP2PHeartbeatRunnable);
+        mPeerDevListener = null;
+        mPeerDevStatus = PdcDevStatus.DEV_NOT_AVAIL;
+    }
+
     public void reconnect() {
         mPubnub.reconnect();
     }
 
+    /* https://stackoverflow.com/questions/6700802/android-timer-updating-a-textview-ui */
+    public class TaskScheduler extends Handler {
+        private ArrayMap<Runnable,Runnable> tasks = new ArrayMap<>();
+        public void scheduleAtFixedRate(final Runnable task, long delay, final long period) {
+            Runnable runnable = new Runnable() {
+                @Override
+                public void run() {
+                    task.run();
+                    postDelayed(this, period);
+                }
+            };
+            tasks.put(task, runnable);
+            postDelayed(runnable, delay);
+        }
+        public void scheduleAtFixedRate(final Runnable task,final long period) {
+            Runnable runnable = new Runnable() {
+                @Override
+                public void run() {
+                    task.run();
+                    postDelayed(this, period);
+                }
+            };
+            tasks.put(task, runnable);
+            runnable.run();
+        }
+        public void stop(Runnable task) {
+            Runnable removed = tasks.remove(task);
+            if (removed!=null) removeCallbacks(removed);
+        }
+    }
+
     public interface PeerConnStateListener {
         public void notifyCommStateChange(PdcCommStatus newStatus);
+    }
+
+    public interface PeerDevStateListener {
+        public void notifyPeerDevStateChange(PdcDevStatus peerDevState);
     }
 
     public interface PeerMsgListener {

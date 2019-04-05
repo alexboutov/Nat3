@@ -39,6 +39,7 @@
             android:screenOrientation="landscape">
         </activity>
 
+        <!--<receiver android:name=".MainActivity$WifiBroadcastReceiver" />-->
     </application>
 
 

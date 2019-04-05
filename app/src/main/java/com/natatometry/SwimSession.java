@@ -88,7 +88,7 @@ public class SwimSession {
     public boolean isForward()
     {
         SharedPreferences settings = BaseApp.getContext().getSharedPreferences(APP_PREFS, 0);
-        boolean isForward = settings.getBoolean(getSessionPref(APP_PREF_IS_FORWARD), false);
+        boolean isForward = settings.getBoolean(getSessionPref(APP_PREF_IS_FORWARD), true);
 
         return isForward;
     }

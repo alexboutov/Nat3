@@ -13,9 +13,12 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
+import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
+import com.natatometry.videocapture.VideoRecorderActivity;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Logger;
@@ -38,12 +41,12 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	private TextView mTextViewLaYData;
 	private TextView mTextViewLaZData;
 	private TextView mTextViewLaPData;
-	private Button mSensorStopButton;
+	private Swipe_Button_View mSensorStopButton;
 	private String mSensorDataFileName;
 	private NataDataCollectService mDataCollSvc;
-	private boolean mDataCollectionActive;
 	private int mDuration;
 	private PowerManager.WakeLock mWakeLock;
+	public static boolean mDataCollectionActive;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) 
@@ -70,16 +73,18 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		// LaP - Linear Acceleration [P]rojected  onto forward direction, i.e. AZIMUTH of the pool.
 		mTextViewLaPData = (TextView) findViewById(R.id.P_accel_value);
 
-		mSensorStopButton = (Button) this.findViewById(R.id.processing_on_off);
+		mSensorStopButton = (Swipe_Button_View) findViewById(R.id.processing_on_off);
 		mSensorStopButton.setVisibility(View.INVISIBLE);
 
-		mSensorStopButton.setOnClickListener(new View.OnClickListener() {
-			public void onClick(View v) {
-				mDataCollectionActive = false;
-				mDataCollSvc.stopCollection();
-				mSensorStopButton.setVisibility(View.INVISIBLE);
-				mWakeLock.release();
-				SensorCaptureActivity.this.finish();
+		/* swipe button: https://github.com/gratusik/AGIKSwipeButton?utm_source=android-arsenal.com&utm_medium=referral&utm_campaign=7213 */
+		mSensorStopButton.setOnSwipeCompleteListener_forward_reverse(new OnSwipeCompleteListener() {
+			@Override
+			public void onSwipe_Forward(Swipe_Button_View swipeView) {
+				doStop();
+			}
+			@Override
+			public void onSwipe_Reverse(Swipe_Button_View swipeView) {
+				//inactive function
 			}
 		});
 
@@ -153,6 +158,11 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 			});
 		} else if (cmd.equals(Constants.SENSOR_DEV_CHECK)){
 			PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK_RESP);
+		} else if (cmd.equals(Constants.SENSOR_CAPTURE_STOP_CMD)){
+			doStop();
+			PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_RESP);
+		} else if  (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
+			PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_BUSY);
 		}
 	}
 
@@ -172,6 +182,15 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 			}
 		});
 	}
+
+	private void doStop() {
+		mDataCollectionActive = false;
+		mDataCollSvc.stopCollection();
+//		mSensorStopButton.setVisibility(View.INVISIBLE);
+		mWakeLock.release();
+		SensorCaptureActivity.this.finish();
+	}
+
 	/** Defines callbacks for service binding, passed to bindService() */
 	private ServiceConnection myNatCollConnection = new ServiceConnection()
 	{

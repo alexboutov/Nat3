@@ -23,6 +23,8 @@ public class Constants {
     public static String NAT_PUB_SUB_CHNL;
 
     public static final String RETRIEVE_SENSOR_FILE_CMD = "SEND_SENSOR_FILE";
+    public static final String READ_FILE_ERROR_NOT_EXIST = "READ_FILE_ERROR_NOT_EXIST";
+    public static final String READ_FILE_ERROR_BUSY = "READ_FILE_ERROR_BUSY";
     public static final String RECORD_SENSORS_CMD = "RECORD_SENSORS_CMD";
     public static final String SENSOR_FILE_XFER_START_CMD = "SENSOR_DATA_FILE_XFER_START";
     public static final String SENSOR_FILE_XFER_COMPLETE_EVENT = "SENSOR_DATA_FILE_XFER_DONE";
@@ -31,6 +33,12 @@ public class Constants {
     public static final String START_SENSORS_ACK = "START_SENSORS_ACK";
     public static final String SENSOR_DEV_CHECK = "SENSOR_DEV_CHECK";
     public static final String SENSOR_DEV_CHECK_RESP = "SENSOR_DEV_CHECK_RESP";
+    public static final String SENSOR_CAPTURE_STOP_CMD = "SENSOR_CAPTURE_STOP_CMD";
+    public static final String SENSOR_CAPTURE_STOP_RESP = "SENSOR_CAPTURE_STOP_RESP";
+    public static final String HEARTBEAT_RQST = "HB_RQST";
+    public static final String HEARTBEAT_RESP = "HB_RESP";
+    public static final String SENSOR_ACTIVE = "ACTIVE";
+    public static final String SENSOR_NOT_ACTIVE = "NOT_ACTIVE";
 
     public static void init(Context context) {
         File sdCard = Environment.getExternalStorageDirectory();

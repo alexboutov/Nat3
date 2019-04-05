@@ -50,7 +50,6 @@
         android:layout_marginBottom="20dp"
         android:background="#7a7a7a7a"
         android:layout_gravity="center"
-        android:layout_above="@+id/va_center_vert"
         android:visibility="visible"/>
 
     <View
@@ -61,5 +60,13 @@
         android:layout_gravity="center"
         android:layout_centerHorizontal="true"
         android:visibility="visible"/>
+
+    <Chronometer
+        android:id="@+id/stopwatch"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:layout_margin="15dp"
+        android:textColor="#777777"
+        android:textSize="25sp"/>
 
 </FrameLayout>

@@ -14,23 +14,24 @@ import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
 import android.support.v4.app.DialogFragment;
-import android.support.v4.app.FragmentManager;
 import android.support.v7.app.AppCompatActivity;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.baoyz.swipemenulistview.SwipeMenu;
@@ -60,16 +61,18 @@ import java.util.ArrayList;
 import java.util.Date;
 
 public class MainActivity extends AppCompatActivity
-        implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener {
+        implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener, PeerDevComm.PeerDevStateListener {
 
     private final Logger mLog = Logger.getLogger(MainActivity.class);
 
-    private static final int[] DURATION_LENGTH = {20000, 60000, 120000, 0};
+    private static final int[] DURATION_LENGTH = {20000, 60000, 360000, 0};
 
     private static MainActivity mActivity;
-    private LinearLayout mPeerConnStatusBar;
-    private TextView mPeerConnStatusText;
-    private boolean mPeerConnected;
+    private boolean mIsVideoDevice;
+    private View mP2PConnStatusIcon;
+    private View mPeerDevStatusIcon;
+    private LinearLayout mSensorCaptureActive;
+    private MenuItem mStopSensorButton;
     private String[] mSensorFileChunks;
     private KProgressHUD mHud;
     private int mFileXferNumLinesRcvd;
@@ -79,6 +82,7 @@ public class MainActivity extends AppCompatActivity
     private String mActiveSensorFileRetrieve;
     private static boolean mLaunchPlaybackAcvitity;
     private ArrayAdapter<String> mFileListAdapter;
+    private WifiBroadcastReceiver mWifiBroadcastRcvr;
     private final int FILE_XFER_LINES_PER_CHUNK = 50;
 
     @Override
@@ -86,15 +90,23 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
 
-        boolean isVideoDevice;
-        mPeerConnStatusText = (TextView)findViewById(R.id.peer_conn_status);
-        mPeerConnStatusBar = findViewById(R.id.peer_conn_status_bar);
+        mP2PConnStatusIcon = (View)findViewById(R.id.p2p_svc_status_icon);
+        mPeerDevStatusIcon = (View)findViewById(R.id.peer_dev_status_icon);
+        mSensorCaptureActive = (LinearLayout)findViewById(R.id.sensor_capture_active) ;
+        BottomNavigationView navigationView = (BottomNavigationView) findViewById(R.id.navigation);
+        Menu nav_Menu = navigationView.getMenu();
+        mStopSensorButton = nav_Menu.findItem(R.id.action_stop_sensor_capture);
+        if (mStopSensorButton != null)
+            mStopSensorButton.setVisible(false);
+
         mFileRootNames = new ArrayList<>();
         mFileDispNames = new ArrayList<>();
-        mPeerConnected = true;
         mActivity = MainActivity.this;
+        mIsVideoDevice = BuildConfig.FLAVOR.equals("video");
 
-        if (BuildConfig.FLAVOR.equals("video")) {
+        String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+
+        if (mIsVideoDevice) {
             String version = BuildConfig.VERSION_NAME;
             String[] split = version.split("\\.");
             getSupportActionBar().setTitle("Nat-Video (" + split[0] + "." + split[1] + ")");
@@ -106,7 +118,7 @@ public class MainActivity extends AppCompatActivity
                     switch (item.getItemId()) {
                         case R.id.action_record:
                             if (PeerDevComm.instance().getCommStatus() == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
-                                String[] durationOptions = {"20 SEC", "1 MIN", "2 MIN", "MANUAL"};
+                                String[] durationOptions = {"20 SEC", "1 MIN", "6 MIN", "MANUAL"};
 
                                 AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
                                 builder.setTitle("Select Record Duration");
@@ -150,8 +162,8 @@ public class MainActivity extends AppCompatActivity
                                     .show();
 
                             return true;
-                        case R.id.action_check_sensor_dev:
-                            PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK);
+                        case R.id.action_stop_sensor_capture:
+                            PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_CMD);
                             return true;
 
                     }
@@ -180,34 +192,34 @@ public class MainActivity extends AppCompatActivity
                     @Override
                     public void create(SwipeMenu menu) {
                         // create "rename" item
-                        SwipeMenuItem openItem = new SwipeMenuItem(getApplicationContext());
+                        SwipeMenuItem renameItem = new SwipeMenuItem(getApplicationContext());
                         // set item background
-                        openItem.setBackground(new ColorDrawable(Color.rgb(0xC9, 0xC9, 0xCE)));
+                        renameItem.setBackground(new ColorDrawable(Color.rgb(0x0, 0x0, 0xCE)));
                         // set item width
-                        openItem.setWidth(120);
+                        renameItem.setWidth(120);
                         // set item title
-                        openItem.setTitle("Rename");
+                        renameItem.setTitle("Rename");
                         // set item title fontsize
-                        openItem.setTitleSize(18);
+                        renameItem.setTitleSize(18);
                         // set item title font color
-                        openItem.setTitleColor(Color.WHITE);
+                        renameItem.setTitleColor(Color.WHITE);
                         // add to menu
-                        menu.addMenuItem(openItem);
+                        menu.addMenuItem(renameItem);
 
-                        // create "params" item
-                        SwipeMenuItem paramItem = new SwipeMenuItem(getApplicationContext());
-                        // set item background
-                        paramItem.setBackground(new ColorDrawable(Color.rgb(0x0, 0x0, 0xCE)));
-                        // set item width
-                        paramItem.setWidth(120);
-                        // set item title
-                        paramItem.setTitle("Options");
-                        // set item title fontsize
-                        paramItem.setTitleSize(18);
-                        // set item title font color
-                        paramItem.setTitleColor(Color.WHITE);
-                        // add to menu
-                        menu.addMenuItem(paramItem);
+//                        // create "params" item
+//                        SwipeMenuItem paramItem = new SwipeMenuItem(getApplicationContext());
+//                        // set item background
+//                        paramItem.setBackground(new ColorDrawable(Color.rgb(0x0, 0x0, 0xCE)));
+//                        // set item width
+//                        paramItem.setWidth(120);
+//                        // set item title
+//                        paramItem.setTitle("Options");
+//                        // set item title fontsize
+//                        paramItem.setTitleSize(18);
+//                        // set item title font color
+//                        paramItem.setTitleColor(Color.WHITE);
+//                        // add to menu
+//                        menu.addMenuItem(paramItem);
 
                         // create "delete" item
                         SwipeMenuItem deleteItem = new SwipeMenuItem(getApplicationContext());
@@ -262,15 +274,15 @@ public class MainActivity extends AppCompatActivity
                                 builder.show();
                                 break;
 
-                            case 1:
-                                // parameter options
-                                mLaunchPlaybackAcvitity = false;
-                                PlaybackInputDialog pbInput = new PlaybackInputDialog();
-                                FragmentManager fm = MainActivity.this.getSupportFragmentManager();
-                                pbInput.show(fm, "tag");
-                                break;
+//                            case 1:
+//                                // parameter options
+//                                mLaunchPlaybackAcvitity = false;
+//                                PlaybackInputDialog pbInput = new PlaybackInputDialog();
+//                                FragmentManager fm = MainActivity.this.getSupportFragmentManager();
+//                                pbInput.show(fm, "tag");
+//                                break;
 
-                            case 2:
+                            case 1:
                                 // delete
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                     builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
@@ -347,8 +359,6 @@ public class MainActivity extends AppCompatActivity
 
                 });
             }
-
-            isVideoDevice = true;
         } else {  //sensor device
             String version = BuildConfig.VERSION_NAME;
             String[] split = version.split("\\.");
@@ -408,12 +418,10 @@ public class MainActivity extends AppCompatActivity
                     return false;
                 }
             });
-
-            isVideoDevice = false;
         }
 
-        PeerDevComm.instance().init(MainActivity.this, isVideoDevice);
-        setCommState();
+        PeerDevComm.instance().init(MainActivity.this, mIsVideoDevice);
+        dispCommState();
         PeerDevComm.instance().setMsgListener(MainActivity.this);
     }
 
@@ -423,18 +431,32 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onResume() {
         super.onResume();
-        setCommState();
+        dispCommState();
+        if (mIsVideoDevice)
+            PeerDevComm.instance().startHeartbeat(MainActivity.this);
+        else
+            PeerDevComm.instance().startHeartbeatListener(MainActivity.this);
         PeerDevComm.instance().setMsgListener(MainActivity.this);
         if ((mFileListAdapter != null) && getFileNames())
             mFileListAdapter.notifyDataSetChanged();
+
+//        IntentFilter intentFilter = new IntentFilter();
+//        mWifiBroadcastRcvr = new WifiBroadcastReceiver();
+//        intentFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
+//        registerReceiver(mWifiBroadcastRcvr, intentFilter);
     }
 
     @Override
     public void onPause() {
         super.onPause();
+//        unregisterReceiver(mWifiBroadcastRcvr);
+        PeerDevComm.instance().stopHeartbeat();
+        mP2PConnStatusIcon.setBackgroundColor(Color.RED);
+        mPeerDevStatusIcon.setBackgroundColor(Color.RED);
+        mSensorCaptureActive.setVisibility(View.INVISIBLE);
     }
 
-    private void setCommState()
+    private void dispCommState()
     {
         new Thread() {
             public void run() {
@@ -443,16 +465,17 @@ public class MainActivity extends AppCompatActivity
                         PeerDevComm.PdcCommStatus commStatus = PeerDevComm.instance().getCommStatus();
 
                         if (commStatus == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
-                            if (mPeerConnected == true) {
-                                mPeerConnStatusText.setText(getString(R.string.connected));
-                                mPeerConnStatusBar.setBackgroundColor(Color.GREEN);
-                            } else {
-                                mPeerConnStatusText.setText(getString(R.string.no_peer_connection));
-                                mPeerConnStatusBar.setBackgroundColor(Color.YELLOW);
-                            }
+                            mP2PConnStatusIcon.setBackgroundColor(Color.GREEN);
                         } else {
-                            mPeerConnStatusText.setText("No Server Connection");
-                            mPeerConnStatusBar.setBackgroundColor(Color.RED);
+                            mP2PConnStatusIcon.setBackgroundColor(Color.RED);
+                        }
+
+                        PeerDevComm.PdcDevStatus devStatus = PeerDevComm.instance().getPeerDevStatus();
+
+                        if (devStatus == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
+                            mPeerDevStatusIcon.setBackgroundColor(Color.RED);
+                        } else {
+                            mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
                         }
                     }
                 });
@@ -477,12 +500,50 @@ public class MainActivity extends AppCompatActivity
         mLog.info("Peer msg cmd: " + cmd);
 
         if (cmd.equals(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
-            sendSensorFile(parts[1]);
+            File tmpFile = new File(Constants.DATA_DIR + "/" + parts[1]);
+            if (tmpFile.exists())
+                sendSensorFile(parts[1]);
+            else
+                PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_NOT_EXIST);
+        } else if (cmd.equals(Constants.READ_FILE_ERROR_NOT_EXIST)) {
+            if (mHud != null)
+                mHud.dismiss();
+
+            MainActivity.this.runOnUiThread(new Runnable() {
+                public void run() {
+                    ImageView imageView = new ImageView(MainActivity.this);
+                    imageView.setBackgroundResource(R.drawable.ic_error_icon);
+                    mHud = KProgressHUD.create(MainActivity.this)
+                            .setCustomView(imageView)
+                            .setLabel("Couldn't read sensor file")
+                            .setDetailsLabel("File doesn't exist")
+                            .setCancellable(true)
+                            .show();
+                }
+            });
+        }  else if (cmd.equals(Constants.READ_FILE_ERROR_BUSY)) {
+            if (mHud != null)
+                mHud.dismiss();
+
+            MainActivity.this.runOnUiThread(new Runnable() {
+                public void run() {
+                    ImageView imageView = new ImageView(MainActivity.this);
+                    imageView.setBackgroundResource(R.drawable.ic_error_icon);
+                    mHud = KProgressHUD.create(MainActivity.this)
+                            .setCustomView(imageView)
+                            .setLabel("Couldn't read sensor file")
+                            .setDetailsLabel("Sensor data capture active")
+                            .setCancellable(true)
+                            .show();
+                }
+            });
         } else if (cmd.equals(Constants.RECORD_SENSORS_CMD)) {
             int duration = 0;
             if (parts.length > 1) {
                 duration = Integer.parseInt(parts[2]);
             }
+            PeerDevComm.instance().stopHeartbeat();
+
             Intent myIntent = new Intent(MainActivity.this, SensorCaptureActivity.class);
             myIntent.putExtra(SensorCaptureActivity.RECORD_FILE_NAME_EXTRA, parts[1]);
             myIntent.putExtra(SensorCaptureActivity.DURATION_EXTRA, duration);
@@ -496,6 +557,16 @@ public class MainActivity extends AppCompatActivity
                     Toast myToast = Toast.makeText(MainActivity.this, "Sensor Device Available!", Toast.LENGTH_LONG);
                     myToast.setGravity(Gravity.CENTER, 0, 0);
                     myToast.show();
+                }
+            });
+        }  else if (cmd.equals(Constants.SENSOR_CAPTURE_STOP_RESP)){
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Toast myToast = Toast.makeText(MainActivity.this, "Sensor Capture Stopped", Toast.LENGTH_LONG);
+                    myToast.setGravity(Gravity.CENTER, 0, 0);
+                    myToast.show();
+                    mSensorCaptureActive.setVisibility(View.INVISIBLE);
                 }
             });
         } else if (cmd.equals(Constants.SENSOR_FILE_XFER_COMPLETE_EVENT)) {
@@ -614,21 +685,48 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void notifyCommStateChange(PeerDevComm.PdcCommStatus newStatus) {
-        setCommState();
+        dispCommState();
+    }
+
+    @Override
+    public void notifyPeerDevStateChange(PeerDevComm.PdcDevStatus peerDevState) {
+        MainActivity.this.runOnUiThread(new Runnable() {
+            public void run() {
+                if (peerDevState == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
+                    mPeerDevStatusIcon.setBackgroundColor(Color.RED);
+                    mSensorCaptureActive.setVisibility(View.INVISIBLE);
+                    if (mStopSensorButton != null)
+                        mStopSensorButton.setVisible(false);
+                } else {
+                    mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
+
+                    if (mIsVideoDevice && (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE)) {
+                        mSensorCaptureActive.setVisibility(View.VISIBLE);
+                        if (mStopSensorButton != null)
+                            mStopSensorButton.setVisible(true);
+                    }
+                    else {
+                        mSensorCaptureActive.setVisibility(View.INVISIBLE);
+                        if (mStopSensorButton != null)
+                            mStopSensorButton.setVisible(false);
+                    }
+                }
+            }
+        });
     }
 
     private void doPlayback(String fileNameRoot) {
         mFileNameRoot = fileNameRoot;
-        String sensorDataFile = String.format("%s.csv", mFileNameRoot);
-        SwimSession swimSession = new SwimSession(sensorDataFile);
-        if (!swimSession.isValidParams()) {
-            mLaunchPlaybackAcvitity = true;
-            PlaybackInputDialog pbInput = new PlaybackInputDialog();
-            FragmentManager fm = MainActivity.this.getSupportFragmentManager();
-            pbInput.show(fm, "tag");
-        } else {
+//        String sensorDataFile = String.format("%s.csv", mFileNameRoot);
+//        SwimSession swimSession = new SwimSession(sensorDataFile);
+//        if (!swimSession.isValidParams()) {
+//            mLaunchPlaybackAcvitity = true;
+//            PlaybackInputDialog pbInput = new PlaybackInputDialog();
+//            FragmentManager fm = MainActivity.this.getSupportFragmentManager();
+//            pbInput.show(fm, "tag");
+//        } else {
             doLaunchPlaybackActivity();
-        }
+//        }
     }
 
     private static void doLaunchPlaybackActivity() {
@@ -742,7 +840,7 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    public static class wifiBroadcastReceiver extends BroadcastReceiver {
+    public static class WifiBroadcastReceiver extends BroadcastReceiver {
 
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -751,7 +849,7 @@ public class MainActivity extends AppCompatActivity
 
             if ((networkInfo != null) && (networkInfo.getType() == ConnectivityManager.TYPE_WIFI) &&
                 (networkInfo.getState() == NetworkInfo.State.CONNECTED)) {
-                    PeerDevComm.instance().reconnect();
+//                    PeerDevComm.instance().reconnect();
             }
         }
     }

@@ -39,6 +39,9 @@ public class NatatometryVideoPlaybackActivity extends VideoPlaybackActivity {
     protected boolean isLaMovAvgEnabled() { return true; }
 
     @Override
+    protected boolean isForwardBackEnabled() { return true; }
+
+    @Override
     protected boolean isExportDataEnabled() { return true; }
 
     @Override

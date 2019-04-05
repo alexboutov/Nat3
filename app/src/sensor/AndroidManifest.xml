@@ -12,12 +12,12 @@
             android:screenOrientation="portrait">
         </activity>
 
-        <receiver android:name="com.natatometry.MainActivity$wifiBroadcastReceiver" >
-            <intent-filter>
-                <action android:name="android.net.wifi.supplicant.CONNECTION_CHANGE" />
-                <action android:name="android.net.wifi.STATE_CHANGE" />
-            </intent-filter>
-        </receiver>
+        <!--<receiver android:name="com.natatometry.MainActivity$WifiBroadcastReceiver" >-->
+            <!--<intent-filter>-->
+                <!--<action android:name="android.net.wifi.supplicant.CONNECTION_CHANGE" />-->
+                <!--<action android:name="android.net.wifi.STATE_CHANGE" />-->
+            <!--</intent-filter>-->
+        <!--</receiver>-->
 
         <!-- Used for transferring files  after a successful connection -->
         <!--    <service android:enabled="true" android:name=".FileTransferService" /> -->

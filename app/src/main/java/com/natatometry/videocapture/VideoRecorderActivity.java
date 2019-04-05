@@ -18,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.SystemClock;
 import android.support.annotation.NonNull;
 import android.support.annotation.StringRes;
 import android.util.Range;
@@ -27,6 +28,7 @@ import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Chronometer;
 import android.widget.Toast;
 
 import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
@@ -79,6 +81,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     private Camera2Listener mCamera2Listener;
     private String mRationaleMessage;
     private String mVideoFileName;
+    private Chronometer mStopWatch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -103,6 +106,9 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
                 /* send start message to peer app to start recording sensor data */
                 final PeerDevComm pdc = PeerDevComm.instance();
                 pdc.sendMsg(Constants.START_SENSORS_CMD);
+
+                mStopWatch.setBase(SystemClock.elapsedRealtime());
+                mStopWatch.start();
             }
         });
 
@@ -122,6 +128,20 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
             @Override
             public void onSwipe_Reverse(Swipe_Button_View swipeView) {
                 //inactive function
+            }
+        });
+
+        mStopWatch = (Chronometer) findViewById(R.id.stopwatch);
+        mStopWatch.setFormat("HH:MM:SS");
+        mStopWatch.setText("00:00:00");
+        mStopWatch.setOnChronometerTickListener(new Chronometer.OnChronometerTickListener(){
+            @Override
+            public void onChronometerTick(Chronometer cArg) {
+                long time = SystemClock.elapsedRealtime() - cArg.getBase();
+                int h   = (int)(time /3600000);
+                int m = (int)(time - h*3600000)/60000;
+                int s= (int)(time - h*3600000- m*60000)/1000 ;
+                cArg.setText(String.format("%02d:%02d:%02d", h, m, s ));
             }
         });
 

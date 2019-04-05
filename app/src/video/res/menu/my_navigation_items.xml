@@ -5,7 +5,7 @@
     <item android:id="@+id/action_record"
         android:title="Record"
         android:icon="@drawable/ic_video_cam_icon" />
-    <item android:id="@+id/action_check_sensor_dev"
-        android:title="Check Sensor"
-        android:icon="@drawable/ic_check_box" />
+    <item android:id="@+id/action_stop_sensor_capture"
+        android:title="Stop Sensor"
+        android:icon="@drawable/ic_swimmer_icon" />
 </menu>

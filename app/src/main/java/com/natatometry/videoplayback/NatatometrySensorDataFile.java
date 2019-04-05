@@ -76,22 +76,28 @@ public class NatatometrySensorDataFile extends SensorDataFile {
 
     @Override
     protected float getStartDataNormTime() {
-        float startTime = mSwimSession.getStartDataNormTime();
-
-        if (startTime == 0.0f)
-            return mRawDataList.get(0).timestamp;
-        else
-            return startTime;
+        if (mValidData) {
+            float startTime = mSwimSession.getStartDataNormTime();
+            if (startTime == 0.0f)
+                return mRawDataList.get(0).timestamp;
+            else
+                return startTime;
+        } else {
+            return 0.0f;
+        }
     }
 
     @Override
     protected float getStopDataNormTime() {
-        float stopTime = mSwimSession.getStopDataNormTime();
-
-        if (stopTime == 0.0f)
-            return mRawDataList.get(mRawDataList.size() - 1).timestamp;
-        else
-            return stopTime;
+        if (mValidData) {
+            float stopTime = mSwimSession.getStopDataNormTime();
+            if (stopTime == 0.0f)
+                return mRawDataList.get(mRawDataList.size() - 1).timestamp;
+            else
+                return stopTime;
+        } else {
+            return 0.0f;
+        }
     }
 
     @Override
@@ -102,6 +108,16 @@ public class NatatometrySensorDataFile extends SensorDataFile {
     @Override
     protected void setLaMoveAvgWindow(int moveAvgWindow) {
         mSwimSession.setLaMoveAvgWindow(moveAvgWindow);
+    }
+
+    @Override
+    protected void setIsForward(boolean isForward) {
+        mSwimSession.setIsForward(isForward);
+    }
+
+    @Override
+    protected boolean getIsForward() {
+        return mSwimSession.isForward();
     }
 
     @Override
