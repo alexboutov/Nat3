@@ -17,16 +17,19 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
+import android.support.design.widget.CoordinatorLayout;
 import android.support.v4.app.DialogFragment;
 import android.support.v7.app.AppCompatActivity;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -85,6 +88,17 @@ public class MainActivity extends AppCompatActivity
     private WifiBroadcastReceiver mWifiBroadcastRcvr;
     private final int FILE_XFER_LINES_PER_CHUNK = 50;
 
+    private boolean mAuthorized;
+    private String[] mValidAndroidIds = {
+            "2a9f98389f742136",     // Matt Samsung Phone - Sensor Device
+            "8f925fd88702ea1a",     // Matt Samsung Tablet - Video Device
+            "9b683c820625d6b1",     // AB - Galaxy S6 Edge+  My Fourth App Android 7.0
+            "cb93b71c7b680fdb",     // AB - S6 My Fourth App Android 7.0
+            "61303daa0b6495c4",     // AB-  S7  Nat-Sensor and Nat-Video Android 8.0.0
+            "00a342e92340b830",     // AB - Tab A Nat-Video Android 8.1.0
+            "b70e460c0f7d9dd7",     // AB - S8 Nat-Video and Nat-Sensor Android 9
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -105,6 +119,18 @@ public class MainActivity extends AppCompatActivity
         mIsVideoDevice = BuildConfig.FLAVOR.equals("video");
 
         String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+        mAuthorized = false;
+        for (String validId : mValidAndroidIds) {
+            if (androidId.equals(validId)) {
+                mAuthorized = true;
+                break;
+            }
+        }
+
+        if (!mAuthorized) {
+            CoordinatorLayout activity = findViewById(R.id.main_activity);
+            activity.setVisibility(View.GONE);
+        }
 
         if (mIsVideoDevice) {
             String version = BuildConfig.VERSION_NAME;
@@ -431,6 +457,61 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onResume() {
         super.onResume();
+
+        if (!mAuthorized) {
+            String msgStr = String.format("Contact MySalesRep@natatometry.com to authorize use of the app (%s)",
+                    Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID));
+
+            final AlertDialog dialog = new AlertDialog.Builder(MainActivity.this)
+                    // .setView(v)
+                    .setTitle("NOT AUTHORIZED")
+                    .setMessage(msgStr)
+                    .setPositiveButton(android.R.string.ok, null) //Set to null. We override the onclick
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setCancelable(false)
+                    .create();
+
+            dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+
+                @Override
+                public void onShow(DialogInterface dialog) {
+
+                    Button posButton = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE);
+                    posButton.setOnClickListener(new View.OnClickListener() {
+
+                        @Override
+                        public void onClick(View view) {
+                            // TODO Do something
+
+                        }
+                    });
+
+                    Button negButton = ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_NEGATIVE);
+                    negButton.setOnClickListener(new View.OnClickListener() {
+
+                        @Override
+                        public void onClick(View view) {
+                            // TODO Do something
+
+                        }
+                    });
+                }
+            });
+
+            dialog.setOnKeyListener(new Dialog.OnKeyListener() {
+
+                @Override
+                public boolean onKey(DialogInterface arg0, int keyCode,
+                                     KeyEvent event) {
+                    if (keyCode == KeyEvent.KEYCODE_BACK) {
+                    }
+                    return true;
+                }
+            });
+
+            dialog.show();
+        }
+
         dispCommState();
         if (mIsVideoDevice)
             PeerDevComm.instance().startHeartbeat(MainActivity.this);
@@ -472,7 +553,7 @@ public class MainActivity extends AppCompatActivity
 
                         PeerDevComm.PdcDevStatus devStatus = PeerDevComm.instance().getPeerDevStatus();
 
-                        if (devStatus == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
+                        if ((devStatus == null) || (devStatus == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL)) {
                             mPeerDevStatusIcon.setBackgroundColor(Color.RED);
                         } else {
                             mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
