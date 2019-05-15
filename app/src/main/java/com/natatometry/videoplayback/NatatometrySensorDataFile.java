@@ -203,18 +203,22 @@ public class NatatometrySensorDataFile extends SensorDataFile {
     protected void exportData(ArrayList<SensorDataModel> sensorDispList) {
         try {
             StringBuffer sb = new StringBuffer();
+            float startTime = mSwimSession.getStartDataNormTime();
+            float stopTime = mSwimSession.getStopDataNormTime();
 
             sb.append("timestamp,duration,heading,pitch,roll,P,velocity");
             sb.append(System.getProperty("line.separator"));
 
             for (SensorDataModel sdm : sensorDispList) {
-                String outStr = String.format("%f,%f,%f,%f,%f,%f,%f",
-                        sdm.timestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.linAccel, sdm.velocity);
-                sb.append(outStr);
-                sb.append(System.getProperty("line.separator"));
+                if (((sdm.timestamp >= startTime) && (sdm.timestamp <= stopTime)) || (stopTime == 0)) {
+                    String outStr = String.format("%f,%f,%f,%f,%f,%f,%f",
+                            sdm.timestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.linAccel, sdm.velocity);
+                    sb.append(outStr);
+                    sb.append(System.getProperty("line.separator"));
+                }
             }
 
-            File outFile = new File(Constants.DATA_DIR + "/" + mSwimSession.getBaseName() + "_exp.csv");
+            File outFile = new File(Constants.DATA_DIR + "/" + mSwimSession.getBaseName() + "_" + formatTime(startTime) + "_exp.csv");
             BufferedWriter bwr = new BufferedWriter(new FileWriter(outFile));
 
             bwr.write(sb.toString());
@@ -242,10 +246,33 @@ public class NatatometrySensorDataFile extends SensorDataFile {
 //
 //        return norm_angle;
     }
-}
 
-//            dispData.velocity = alpha * (prevFilteredVelocity + rawData.velocity - prevVelocity);
-//
-//            prevFilteredVelocity = dispData.velocity;
-//            prevVelocity = rawData.velocity;
+    private String formatTime(float time)
+    {
+        if (time < 60)
+            return String.format("%.1f", time);
+        else
+        {
+            int tenths = (int)Math.round((time - Math.floor(time))*10);
+            int minutes = (int)Math.floor(time / 60.0f);
+            int seconds = (int)(time - minutes*60);
+
+            if (tenths == 10)
+            {
+                tenths = 9;
+            }
+
+            if (minutes < 10)
+                return String.format("%1$01d:%2$02d.%3$01d",
+                        minutes,
+                        seconds % 60,
+                        tenths % 10);
+            else
+                return String.format("%1$02d:%2$02d.%3$01d",
+                        minutes,
+                        seconds % 60,
+                        tenths % 10);
+        }
+    }
+}
 
