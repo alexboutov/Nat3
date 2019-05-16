@@ -218,7 +218,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
                 }
             }
 
-            File outFile = new File(Constants.DATA_DIR + "/" + mSwimSession.getBaseName() + "_" + formatTime(startTime) + "_exp.csv");
+            File outFile = new File(Constants.DATA_DIR + "/" + mSwimSession.getBaseName() + "_" + Float.toString(startTime) + "_exp.csv");
             BufferedWriter bwr = new BufferedWriter(new FileWriter(outFile));
 
             bwr.write(sb.toString());
@@ -245,34 +245,6 @@ public class NatatometrySensorDataFile extends SensorDataFile {
 //            norm_angle = angle;
 //
 //        return norm_angle;
-    }
-
-    private String formatTime(float time)
-    {
-        if (time < 60)
-            return String.format("%.1f", time);
-        else
-        {
-            int tenths = (int)Math.round((time - Math.floor(time))*10);
-            int minutes = (int)Math.floor(time / 60.0f);
-            int seconds = (int)(time - minutes*60);
-
-            if (tenths == 10)
-            {
-                tenths = 9;
-            }
-
-            if (minutes < 10)
-                return String.format("%1$01d:%2$02d.%3$01d",
-                        minutes,
-                        seconds % 60,
-                        tenths % 10);
-            else
-                return String.format("%1$02d:%2$02d.%3$01d",
-                        minutes,
-                        seconds % 60,
-                        tenths % 10);
-        }
     }
 }
 
