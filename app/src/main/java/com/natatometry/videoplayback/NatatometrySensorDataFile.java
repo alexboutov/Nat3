@@ -1,6 +1,8 @@
 package com.natatometry.videoplayback;
 
+import android.graphics.Color;
 import android.support.v7.app.AppCompatActivity;
+import android.widget.TextView;
 
 import com.natatometry.Constants;
 import com.natatometry.SwimSession;
@@ -22,6 +24,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
 
     private SwimSession mSwimSession;
     private float mSensorTimestamp;
+    private int mPercPosAccel;
 
     public NatatometrySensorDataFile(SwimSession swimSession) {
         super(swimSession.getSensorDataFilePath());
@@ -205,6 +208,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             StringBuffer sb = new StringBuffer();
             float startTime = mSwimSession.getStartDataNormTime();
             float stopTime = mSwimSession.getStopDataNormTime();
+            int numPosAccels = 0, totalNumAccels = 0;
 
             sb.append("timestamp,duration,heading,pitch,roll,P,velocity");
             sb.append(System.getProperty("line.separator"));
@@ -215,10 +219,17 @@ public class NatatometrySensorDataFile extends SensorDataFile {
                             sdm.timestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.linAccel, sdm.velocity);
                     sb.append(outStr);
                     sb.append(System.getProperty("line.separator"));
+
+                    if (sdm.linAccel > 0)
+                        numPosAccels++;
+
+                    totalNumAccels++;
                 }
             }
 
-            File outFile = new File(Constants.DATA_DIR + "/" + mSwimSession.getBaseName() + "_" + Float.toString(startTime) + "_exp.csv");
+            mPercPosAccel = (int)((float)numPosAccels/(float)totalNumAccels * 100.0f);
+
+            File outFile = new File(Constants.DATA_DIR + "/" + mSwimSession.getBaseName() + "_" + Integer.toString((int)startTime) + "_exp.csv");
             BufferedWriter bwr = new BufferedWriter(new FileWriter(outFile));
 
             bwr.write(sb.toString());
@@ -228,6 +239,15 @@ public class NatatometrySensorDataFile extends SensorDataFile {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
+    }
+
+    @Override
+    protected void dispSwimData(TextView textView) {
+        textView.setText(String.format("A = %d%%", mPercPosAccel));
+        if (mPercPosAccel >= 50)
+            textView.setTextColor(Color.BLUE);
+        else
+            textView.setTextColor(Color.RED);
     }
 
     private float normAngle180(float angle) {

@@ -3,9 +3,11 @@ package com.natatometry;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -14,6 +16,8 @@ import android.net.NetworkInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.design.widget.BottomNavigationView;
@@ -85,6 +89,7 @@ public class MainActivity extends AppCompatActivity
     private String mActiveSensorFileRetrieve;
     private static boolean mLaunchPlaybackAcvitity;
     private ArrayAdapter<String> mFileListAdapter;
+    private PowerManager.WakeLock mWakeLock;
     private WifiBroadcastReceiver mWifiBroadcastRcvr;
     private final int FILE_XFER_LINES_PER_CHUNK = 50;
 
@@ -94,9 +99,11 @@ public class MainActivity extends AppCompatActivity
             "8f925fd88702ea1a",     // Matt Samsung Tablet - Video Device
             "9b683c820625d6b1",     // AB - Galaxy S6 Edge+  My Fourth App Android 7.0
             "cb93b71c7b680fdb",     // AB - S6 My Fourth App Android 7.0
-            "61303daa0b6495c4",     // AB-  S7  Nat-Sensor and Nat-Video Android 8.0.0
+            "61303daa0b6495c4",     // AB-  S7  Nat-Sensor and Nat-Video Android 8.0.0 (old)
             "00a342e92340b830",     // AB - Tab A Nat-Video Android 8.1.0
             "b70e460c0f7d9dd7",     // AB - S8 Nat-Video and Nat-Sensor Android 9
+            "ff20e860a9e60b64",     // AB - S7  Nat-Sensor and Nat-Video Android 8.0.0
+            "ec6dcb7aee2bc36"       // AB - ??
     };
 
     @Override
@@ -365,7 +372,7 @@ public class MainActivity extends AppCompatActivity
                         if(f.exists() && !f.isDirectory()) {
                             doPlayback(fileNameRoot);
                         } else {
-                            if (PeerDevComm.instance().getCommStatus() == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
+                            if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE) {
                                 mHud = KProgressHUD.create(MainActivity.this)
                                         .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
                                         .setLabel("Reading Sensor Data File...")
@@ -377,8 +384,10 @@ public class MainActivity extends AppCompatActivity
                                 mActiveSensorFileRetrieve = fileNameRoot;
                                 PeerDevComm.instance().setMsgListener(MainActivity.this);
                                 PeerDevComm.instance().sendMsg(Constants.RETRIEVE_SENSOR_FILE_CMD + ":" + fileNameRoot + ".csv");
-                            } else {
-                                Toast.makeText(MainActivity.this, "Not connected to Sensor Device.", Toast.LENGTH_SHORT).show();
+                            }  else if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE) {
+                                Toast.makeText(MainActivity.this, "Sensor Device Active.", Toast.LENGTH_LONG).show();
+                            } else if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
+                                Toast.makeText(MainActivity.this, "Sensor Device Not Connected.", Toast.LENGTH_LONG).show();
                             }
                         }
                     }
@@ -444,6 +453,9 @@ public class MainActivity extends AppCompatActivity
                     return false;
                 }
             });
+
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sensors");
         }
 
         PeerDevComm.instance().init(MainActivity.this, mIsVideoDevice);
@@ -459,7 +471,7 @@ public class MainActivity extends AppCompatActivity
         super.onResume();
 
         if (!mAuthorized) {
-            String msgStr = String.format("Contact MySalesRep@natatometry.com to authorize use of the app (%s)",
+            String msgStr = String.format("Contact\nSales@natatometry.com\nto authorize use of the app (%s)",
                     Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID));
 
             final AlertDialog dialog = new AlertDialog.Builder(MainActivity.this)
@@ -513,10 +525,12 @@ public class MainActivity extends AppCompatActivity
         }
 
         dispCommState();
-        if (mIsVideoDevice)
+        if (mIsVideoDevice) {
             PeerDevComm.instance().startHeartbeat(MainActivity.this);
-        else
+        } else {
             PeerDevComm.instance().startHeartbeatListener(MainActivity.this);
+            mWakeLock.acquire();
+        }
         PeerDevComm.instance().setMsgListener(MainActivity.this);
         if ((mFileListAdapter != null) && getFileNames())
             mFileListAdapter.notifyDataSetChanged();
@@ -535,6 +549,16 @@ public class MainActivity extends AppCompatActivity
         mP2PConnStatusIcon.setBackgroundColor(Color.RED);
         mPeerDevStatusIcon.setBackgroundColor(Color.RED);
         mSensorCaptureActive.setVisibility(View.INVISIBLE);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (!mIsVideoDevice) {
+            try {
+                mWakeLock.release();
+            } catch (Exception ex) { }
+        }
+        super.onDestroy();
     }
 
     private void dispCommState()

@@ -1,6 +1,7 @@
 package com.natatometry.videoplayback;
 
 import android.util.Log;
+import android.view.View;
 
 import com.natatometry.SwimSession;
 import com.sporttech.videosensorplayback.SensorDataFile;
@@ -45,7 +46,10 @@ public class NatatometryVideoPlaybackActivity extends VideoPlaybackActivity {
     protected boolean isExportDataEnabled() { return true; }
 
     @Override
-    protected void handleNatSwimEvent(float timestamp, boolean swimming) {
+    protected boolean isSwimDataDispEnabled() { return true; }
+
+    @Override
+    protected void handleSwimStartStopEvent(float timestamp, boolean swimming) {
         Log.i("SPD", "Start/stop: " + timestamp);
         if (swimming)
             mSwimSession.setStartDataNormTime(timestamp);

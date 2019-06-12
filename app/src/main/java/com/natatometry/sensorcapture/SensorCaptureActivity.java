@@ -10,7 +10,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 
 import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
@@ -18,7 +17,6 @@ import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
-import com.natatometry.videocapture.VideoRecorderActivity;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Logger;
@@ -100,6 +98,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		super.onResume();
 		Intent serviceIntent = new Intent(SensorCaptureActivity.this, NataDataCollectService.class);
 		bindService(serviceIntent, myNatCollConnection, Context.BIND_AUTO_CREATE);
+
 		mWakeLock.acquire();
 		PeerDevComm pdc = PeerDevComm.instance();
 		pdc.setMsgListener(SensorCaptureActivity.this);
