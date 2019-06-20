@@ -103,7 +103,8 @@ public class MainActivity extends AppCompatActivity
             "00a342e92340b830",     // AB - Tab A Nat-Video Android 8.1.0
             "b70e460c0f7d9dd7",     // AB - S8 Nat-Video and Nat-Sensor Android 9
             "ff20e860a9e60b64",     // AB - S7  Nat-Sensor and Nat-Video Android 8.0.0
-            "ec6dcb7aee2bc36"       // AB - ??
+            "ec6dcb7aee2bc36",      // AB - ??
+            "2819618876e311ff",     // AB - S10 Nat-Video
     };
 
     @Override
