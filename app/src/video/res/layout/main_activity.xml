@@ -11,123 +11,88 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <LinearLayout
+        <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
             android:paddingTop="10dp"
             android:paddingLeft="10dp"
             android:paddingBottom="10dp"
-            android:background="#3e739d">
+            android:background="#3e739d"
+            android:columnCount="3">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-                android:orientation="horizontal"
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/ic_cloud_icon"/>
 
-                <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/ic_cloud_icon"
-                    />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:textSize="15sp"
-                    android:text="Server Connection"
-                    android:textColor="#ffffff"/>
-
-                <View
-                    android:id="@+id/p2p_svc_status_icon"
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_marginLeft="10dp"
-                    android:layout_gravity="center"
-                    android:background="#ff0000" />
-            </LinearLayout>
-
-            <LinearLayout
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginLeft="10dp"
+                android:textSize="15sp"
+                android:text="SERVER"
+                android:textColor="#ffffff"/>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="10dp"
-                    android:orientation="horizontal">
+            <View
+                android:id="@+id/p2p_svc_status_icon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="left"
+                android:layout_marginLeft="15dp"
+                android:background="#ff0000" />
 
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/ic_phone_icon"
-                        />
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/ic_phone_icon"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
-                        android:textSize="15sp"
-                        android:text="Peer Device"
-                        android:textColor="#ffffff"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:textSize="15sp"
+                android:text="PEER"
+                android:textColor="#ffffff"/>
 
-                    <View
-                        android:id="@+id/peer_dev_status_icon"
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
-                        android:layout_marginLeft="10dp"
-                        android:layout_gravity="center"
-                        android:background="#ff0000" />
-                </LinearLayout>
+            <View
+                android:id="@+id/peer_dev_status_icon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="left"
+                android:layout_marginLeft="15dp"
+                android:background="#ff0000" />
 
-                <LinearLayout
-                    android:id="@+id/sensor_capture_active"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="10dp"
-                    android:layout_marginLeft="50dp"
-                    android:orientation="horizontal"
-                    android:visibility="invisible">
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="20dp"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/ic_swimmer_icon"
+                />
 
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/ic_swimmer_icon"
-                        />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="10dp"
+                android:textSize="15sp"
+                android:text="SENSOR CAPTURE"
+                android:textColor="#ffffff"/>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="10dp"
-                        android:textSize="15sp"
-                        android:text="Sensor Data Active"
-                        android:textColor="#ffffff"/>
+            <View
+                android:id="@+id/sensor_capture_status_icon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_marginLeft="15dp"
+                android:layout_gravity="left"
+                android:background="#ffff00" />
 
-                    <View
-                        android:layout_width="15dp"
-                        android:layout_height="15dp"
-                        android:layout_marginLeft="10dp"
-                        android:layout_gravity="center"
-                        android:background="#00ff00" />
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </LinearLayout>
+        </GridLayout>
 
         <com.baoyz.swipemenulistview.SwipeMenuListView
             android:id="@+id/listView"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-
-        <!--<ListView-->
-            <!--android:id="@+id/list"-->
-            <!--android:layout_height="wrap_content"-->
-            <!--android:layout_width="match_parent"-->
-            <!--android:layout_marginTop="10dp">-->
-        <!--</ListView>-->
 
     </LinearLayout>
 

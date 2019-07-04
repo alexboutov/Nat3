@@ -7,16 +7,22 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
@@ -36,16 +42,18 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
+import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
+import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.baoyz.swipemenulistview.SwipeMenu;
 import com.baoyz.swipemenulistview.SwipeMenuCreator;
 import com.baoyz.swipemenulistview.SwipeMenuItem;
 import com.baoyz.swipemenulistview.SwipeMenuListView;
 import com.kaopiz.kprogresshud.KProgressHUD;
+import com.natatometry.sensorcapture.NataDataCollectService;
 import com.natatometry.sensorcapture.SensorCaptureActivity;
 import com.natatometry.sensorcapture.SensorCaptureSettings;
 import com.natatometry.utils.DirectoryDelete;
@@ -68,7 +76,8 @@ import java.util.ArrayList;
 import java.util.Date;
 
 public class MainActivity extends AppCompatActivity
-        implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener, PeerDevComm.PeerDevStateListener {
+        implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener, PeerDevComm.PeerDevStateListener,
+        NataDataCollectService.NataDataCollectListener {
 
     private final Logger mLog = Logger.getLogger(MainActivity.class);
 
@@ -78,7 +87,7 @@ public class MainActivity extends AppCompatActivity
     private boolean mIsVideoDevice;
     private View mP2PConnStatusIcon;
     private View mPeerDevStatusIcon;
-    private LinearLayout mSensorCaptureActive;
+    private View mSensorCaptureStatusIcon;
     private MenuItem mStopSensorButton;
     private String[] mSensorFileChunks;
     private KProgressHUD mHud;
@@ -89,7 +98,12 @@ public class MainActivity extends AppCompatActivity
     private String mActiveSensorFileRetrieve;
     private static boolean mLaunchPlaybackAcvitity;
     private ArrayAdapter<String> mFileListAdapter;
+    private Swipe_Button_View mSensorStopButton;
+    private String mSensorDataFileName;
+    private NataDataCollectService mDataCollSvc;
+    private int mDuration;
     private PowerManager.WakeLock mWakeLock;
+    public static boolean mDataCollectionActive;
     private WifiBroadcastReceiver mWifiBroadcastRcvr;
     private final int FILE_XFER_LINES_PER_CHUNK = 50;
 
@@ -114,7 +128,7 @@ public class MainActivity extends AppCompatActivity
 
         mP2PConnStatusIcon = (View)findViewById(R.id.p2p_svc_status_icon);
         mPeerDevStatusIcon = (View)findViewById(R.id.peer_dev_status_icon);
-        mSensorCaptureActive = (LinearLayout)findViewById(R.id.sensor_capture_active) ;
+        mSensorCaptureStatusIcon = (View)findViewById(R.id.sensor_capture_status_icon) ;
         BottomNavigationView navigationView = (BottomNavigationView) findViewById(R.id.navigation);
         Menu nav_Menu = navigationView.getMenu();
         mStopSensorButton = nav_Menu.findItem(R.id.action_stop_sensor_capture);
@@ -125,6 +139,7 @@ public class MainActivity extends AppCompatActivity
         mFileDispNames = new ArrayList<>();
         mActivity = MainActivity.this;
         mIsVideoDevice = BuildConfig.FLAVOR.equals("video");
+        mDataCollectionActive = false;
 
         String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
         mAuthorized = false;
@@ -151,7 +166,7 @@ public class MainActivity extends AppCompatActivity
                 public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                     switch (item.getItemId()) {
                         case R.id.action_record:
-                            if (PeerDevComm.instance().getCommStatus() == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
+                            if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE) {
                                 String[] durationOptions = {"20 SEC", "1 MIN", "6 MIN", "MANUAL"};
 
                                 AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
@@ -169,8 +184,10 @@ public class MainActivity extends AppCompatActivity
                                 });
                                 builder.show();
 
-                            } else {
-                                Toast.makeText(MainActivity.this, "Not connected to Sensor Device.", Toast.LENGTH_SHORT).show();
+                            } else if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
+                                Toast.makeText(MainActivity.this, "Not Connected to Sensor Device", Toast.LENGTH_LONG).show();
+                            } else if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE) {
+                                Toast.makeText(MainActivity.this, "Sensor Device Capture Active", Toast.LENGTH_LONG).show();
                             }
                             return true;
                         case R.id.action_delete_all:
@@ -455,8 +472,23 @@ public class MainActivity extends AppCompatActivity
                 }
             });
 
+            mSensorStopButton = (Swipe_Button_View) findViewById(R.id.processing_on_off);
+            mSensorStopButton.setVisibility(View.INVISIBLE);
+
+            /* swipe button: https://github.com/gratusik/AGIKSwipeButton?utm_source=android-arsenal.com&utm_medium=referral&utm_campaign=7213 */
+            mSensorStopButton.setOnSwipeCompleteListener_forward_reverse(new OnSwipeCompleteListener() {
+                @Override
+                public void onSwipe_Forward(Swipe_Button_View swipeView) {
+                    doStopSensorCollection();
+                }
+                @Override
+                public void onSwipe_Reverse(Swipe_Button_View swipeView) {
+                    //inactive function
+                }
+            });
+
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sensors");
+            mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "natapp:sensors");
         }
 
         PeerDevComm.instance().init(MainActivity.this, mIsVideoDevice);
@@ -529,6 +561,10 @@ public class MainActivity extends AppCompatActivity
         if (mIsVideoDevice) {
             PeerDevComm.instance().startHeartbeat(MainActivity.this);
         } else {
+            Intent serviceIntent = new Intent(MainActivity.this, NataDataCollectService.class);
+            startService(new Intent(MainActivity.this, NataDataCollectService.class));
+            bindService(serviceIntent, myNatCollConnection, Context.BIND_AUTO_CREATE);
+
             PeerDevComm.instance().startHeartbeatListener(MainActivity.this);
             mWakeLock.acquire();
         }
@@ -536,10 +572,10 @@ public class MainActivity extends AppCompatActivity
         if ((mFileListAdapter != null) && getFileNames())
             mFileListAdapter.notifyDataSetChanged();
 
-//        IntentFilter intentFilter = new IntentFilter();
-//        mWifiBroadcastRcvr = new WifiBroadcastReceiver();
-//        intentFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
-//        registerReceiver(mWifiBroadcastRcvr, intentFilter);
+        IntentFilter intentFilter = new IntentFilter();
+        mWifiBroadcastRcvr = new WifiBroadcastReceiver();
+        intentFilter.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
+        registerReceiver(mWifiBroadcastRcvr, intentFilter);
     }
 
     @Override
@@ -549,7 +585,10 @@ public class MainActivity extends AppCompatActivity
         PeerDevComm.instance().stopHeartbeat();
         mP2PConnStatusIcon.setBackgroundColor(Color.RED);
         mPeerDevStatusIcon.setBackgroundColor(Color.RED);
-        mSensorCaptureActive.setVisibility(View.INVISIBLE);
+        if (mIsVideoDevice)
+            mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
+        else
+            mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
     }
 
     @Override
@@ -558,14 +597,25 @@ public class MainActivity extends AppCompatActivity
             try {
                 mWakeLock.release();
             } catch (Exception ex) { }
+
+            if (myNatCollConnection != null) {
+                unbindService(myNatCollConnection);
+                stopService(new Intent(MainActivity.this, NataDataCollectService.class));
+            }
         }
         super.onDestroy();
     }
 
+    @Override
+    public void onBackPressed() {
+        if (!mDataCollectionActive)
+            super.onBackPressed();
+    }
+
     private void dispCommState()
     {
-        new Thread() {
-            public void run() {
+//        new Thread() {
+//            public void run() {
                 MainActivity.this.runOnUiThread(new Runnable() {
                     public void run() {
                         PeerDevComm.PdcCommStatus commStatus = PeerDevComm.instance().getCommStatus();
@@ -576,12 +626,29 @@ public class MainActivity extends AppCompatActivity
                             mP2PConnStatusIcon.setBackgroundColor(Color.RED);
                         }
 
-                        PeerDevComm.PdcDevStatus devStatus = PeerDevComm.instance().getPeerDevStatus();
+                        PeerDevComm.PdcDevStatus peerDevState = PeerDevComm.instance().getPeerDevStatus();
 
-                        if ((devStatus == null) || (devStatus == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL)) {
+                        if ((peerDevState == null) || (peerDevState == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL)) {
                             mPeerDevStatusIcon.setBackgroundColor(Color.RED);
                         } else {
                             mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
+                        }
+
+                        if (mIsVideoDevice) {
+                            if (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE) {
+                                mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);
+                                if (mStopSensorButton != null)
+                                    mStopSensorButton.setVisible(true);
+                            }
+                            else {
+                                if (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE)
+                                    mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
+                                else
+                                    mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
+
+                                if (mStopSensorButton != null)
+                                    mStopSensorButton.setVisible(false);
+                            }
                         }
                     }
                 });
@@ -591,8 +658,8 @@ public class MainActivity extends AppCompatActivity
                     mLog.error("Exception: ", e);
                     e.printStackTrace();
                 }
-            }
-        }.start();
+//            }
+//        }.start();
     }
 
     @Override
@@ -650,10 +717,8 @@ public class MainActivity extends AppCompatActivity
             }
             PeerDevComm.instance().stopHeartbeat();
 
-            Intent myIntent = new Intent(MainActivity.this, SensorCaptureActivity.class);
-            myIntent.putExtra(SensorCaptureActivity.RECORD_FILE_NAME_EXTRA, parts[1]);
-            myIntent.putExtra(SensorCaptureActivity.DURATION_EXTRA, duration);
-            MainActivity.this.startActivity(myIntent);
+            mSensorDataFileName = parts[1];
+            mDuration = duration;
         } else if (cmd.equals(Constants.SENSOR_DEV_CHECK)){
             PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK_RESP);
         } else if (cmd.equals(Constants.SENSOR_DEV_CHECK_RESP)){
@@ -672,7 +737,7 @@ public class MainActivity extends AppCompatActivity
                     Toast myToast = Toast.makeText(MainActivity.this, "Sensor Capture Stopped", Toast.LENGTH_LONG);
                     myToast.setGravity(Gravity.CENTER, 0, 0);
                     myToast.show();
-                    mSensorCaptureActive.setVisibility(View.INVISIBLE);
+                    mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
                 }
             });
         } else if (cmd.equals(Constants.SENSOR_FILE_XFER_COMPLETE_EVENT)) {
@@ -723,8 +788,70 @@ public class MainActivity extends AppCompatActivity
             int chunkNum = Integer.parseInt(parts[1]);
             if (chunkNum < mSensorFileChunks.length)
                 mSensorFileChunks[chunkNum] = parts[2];
+        } else if (cmd.equals(Constants.START_SENSORS_CMD)) {
+            mDataCollectionActive = true;
+            PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    if (mDuration != 0) {
+                        mSensorStopButton.setVisibility(View.INVISIBLE);
+                        Handler handler = new Handler();
+                        Runnable runnable = new Runnable(){
+                            public void run() {
+                                doStopSensorCollection();
+                            }
+                        };
+                        handler.postDelayed(runnable, mDuration);
+                    } else {
+                        mSensorStopButton.setVisibility(View.VISIBLE);
+                    }
+                    mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName);
+                    mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);
+                }
+            });
+        } else if (cmd.equals(Constants.SENSOR_DEV_CHECK)){
+            PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK_RESP);
+        } else if (cmd.equals(Constants.SENSOR_CAPTURE_STOP_CMD)){
+            doStopSensorCollection();
+            PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_RESP);
+        } else if  (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
+            PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_BUSY);
         }
+
     }
+
+    public void notifyData(final float gx, final float gy, final float gz, final float mx, final float my, final float mz, final float lax, final float lay, final float laz, final float P) {
+    }
+
+    private void doStopSensorCollection() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                mDataCollectionActive = false;
+                mDataCollSvc.stopCollection();
+                mSensorStopButton.setVisibility(View.INVISIBLE);
+                mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
+                PeerDevComm.instance().startHeartbeatListener(MainActivity.this);
+           }
+        });
+    }
+
+    /** Defines callbacks for service binding, passed to bindService() */
+    private ServiceConnection myNatCollConnection = new ServiceConnection()
+    {
+        public void onServiceConnected(ComponentName className, IBinder binder)
+        {
+            mDataCollSvc = ((NataDataCollectService.LocalBinder) binder).getService();
+            mDataCollSvc.setListener(MainActivity.this);
+            mLog.debug("Connected to Natatometery Data Collection Service");
+        }
+
+        public void onServiceDisconnected(ComponentName className)
+        {
+            mLog.debug("Disconnected from Natatometery Data Collection Service");
+            mDataCollSvc = null;
+        }
+    };
 
     private void sendSensorFile(String fileName) {
         MainActivity.this.runOnUiThread(new Runnable() {
@@ -800,21 +927,23 @@ public class MainActivity extends AppCompatActivity
             public void run() {
                 if (peerDevState == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
                     mPeerDevStatusIcon.setBackgroundColor(Color.RED);
-                    mSensorCaptureActive.setVisibility(View.INVISIBLE);
-                    if (mStopSensorButton != null)
-                        mStopSensorButton.setVisible(false);
-                } else {
-                    mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
-
-                    if (mIsVideoDevice && (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE)) {
-                        mSensorCaptureActive.setVisibility(View.VISIBLE);
-                        if (mStopSensorButton != null)
-                            mStopSensorButton.setVisible(true);
-                    }
-                    else {
-                        mSensorCaptureActive.setVisibility(View.INVISIBLE);
+                    if (mIsVideoDevice) {
+                        mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
                         if (mStopSensorButton != null)
                             mStopSensorButton.setVisible(false);
+                    }
+                } else {
+                    mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
+                    if (mIsVideoDevice) {
+                        if (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE) {
+                            mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);
+                            if (mStopSensorButton != null)
+                                mStopSensorButton.setVisible(true);
+                        } else {
+                            mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
+                            if (mStopSensorButton != null)
+                                    mStopSensorButton.setVisible(false);
+                        }
                     }
                 }
             }
@@ -948,15 +1077,62 @@ public class MainActivity extends AppCompatActivity
 
     public static class WifiBroadcastReceiver extends BroadcastReceiver {
 
+        private static Handler mHandler = null;
+
         @Override
         public void onReceive(Context context, Intent intent) {
-//            WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
             NetworkInfo networkInfo = intent.getParcelableExtra(WifiManager.EXTRA_NETWORK_INFO);
 
             if ((networkInfo != null) && (networkInfo.getType() == ConnectivityManager.TYPE_WIFI) &&
-                (networkInfo.getState() == NetworkInfo.State.CONNECTED)) {
-//                    PeerDevComm.instance().reconnect();
+                (networkInfo.getState() == NetworkInfo.State.DISCONNECTED) && (mHandler == null)) {
+                mHandler=new Handler();
+                mHandler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+
+                        if (!checkWifiOnAndConnected()) {
+                            BeepHelper.beep(250);
+                            wifiManager.reconnect();
+                            mHandler.postDelayed(this, 2000);
+                        } else {
+                            mHandler = null;
+                            new Handler().postDelayed (() -> {
+                                PeerDevComm.instance().reconnect();
+                            }, 1000);
+                        }
+                    }
+                },2000);
             }
+        }
+
+        private boolean checkWifiOnAndConnected() {
+            WifiManager wifiMgr = (WifiManager) mActivity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+
+            if (wifiMgr.isWifiEnabled()) { // Wi-Fi adapter is ON
+
+                WifiInfo wifiInfo = wifiMgr.getConnectionInfo();
+
+                if( wifiInfo.getNetworkId() == -1 ){
+                    return false; // Not connected to an access point
+                }
+                return true; // Connected to an access point
+            }
+            else {
+                return false; // Wi-Fi adapter is OFF
+            }
+        }
+    }
+
+    public static class BeepHelper
+    {
+        public static void beep(int duration)
+        {
+            final ToneGenerator toneGen1 = new ToneGenerator(AudioManager.STREAM_ALARM, 100);
+            toneGen1.startTone(ToneGenerator.TONE_CDMA_PIP, duration);
+            new Handler().postDelayed (() -> {
+                toneGen1.release();
+            }, duration + 50);
         }
     }
 }

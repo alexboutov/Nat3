@@ -61,7 +61,6 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             else
                 mSensorTimestamp += rawData.duration;
             rawData.timestamp = mSensorTimestamp;
-            rawData.timestamp = Float.parseFloat(sensorData[0]);
 
             float lax = Float.parseFloat(sensorData[2]);
             float lay = Float.parseFloat(sensorData[3]);
@@ -208,15 +207,17 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             StringBuffer sb = new StringBuffer();
             float startTime = mSwimSession.getStartDataNormTime();
             float stopTime = mSwimSession.getStopDataNormTime();
+            float syncOffset = mSwimSession.getSyncOffset() + 0.115f;  //emperical offset
             int numPosAccels = 0, totalNumAccels = 0;
 
             sb.append("timestamp,duration,heading,pitch,roll,P,velocity");
             sb.append(System.getProperty("line.separator"));
 
             for (SensorDataModel sdm : sensorDispList) {
-                if (((sdm.timestamp >= startTime) && (sdm.timestamp <= stopTime)) || (stopTime == 0)) {
+                float offsetTimestamp = sdm.timestamp + syncOffset;
+                if (((offsetTimestamp >= startTime) && (offsetTimestamp <= stopTime)) || (stopTime == 0)) {
                     String outStr = String.format("%f,%f,%f,%f,%f,%f,%f",
-                            sdm.timestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.linAccel, sdm.velocity);
+                            offsetTimestamp, sdm.duration, sdm.heading, sdm.pitch, sdm.roll, sdm.linAccel, sdm.velocity);
                     sb.append(outStr);
                     sb.append(System.getProperty("line.separator"));
 

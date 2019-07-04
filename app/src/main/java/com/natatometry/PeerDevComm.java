@@ -89,6 +89,10 @@ public class PeerDevComm {
                     // This event happens when radio / connectivity is lost
                     mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
                     mConnStateListener.notifyCommStateChange(mCommStatus);
+
+                    mPeerDevStatus = PdcDevStatus.DEV_NOT_AVAIL;
+                    if (mPeerDevListener != null)
+                        mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
                 }
 
                 else if (status.getCategory() == PNStatusCategory.PNConnectedCategory) {
@@ -128,7 +132,7 @@ public class PeerDevComm {
                             mPeerDevStatus = PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
                             mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
                         }
-                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (SensorCaptureActivity.mDataCollectionActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
+                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (MainActivity.mDataCollectionActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
                     }
                     else if (message.getMessage().getAsString().contains(Constants.HEARTBEAT_RESP)) {
                         mHeartbeatCounter = 0;

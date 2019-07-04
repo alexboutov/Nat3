@@ -18,8 +18,11 @@ import android.util.Log;
 import org.apache.log4j.Logger;
 
 import java.io.BufferedOutputStream;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
@@ -36,6 +39,7 @@ public class NataDataCollectService extends Service {
     private HandlerThread mSensorThread;
     private Handler mHandler;
     private String mSensorDataFilePath;
+    private StringBuilder mSensorDataSb;
 
     @Override
     public synchronized IBinder onBind(Intent intent)
@@ -95,7 +99,7 @@ public class NataDataCollectService extends Service {
     }
 
     private class AllSensorEventListener implements SensorEventListener {
-//        long elapsedMagneticFieldNanoSeconds, lastNanoTimestampMagneticField;
+        //        long elapsedMagneticFieldNanoSeconds, lastNanoTimestampMagneticField;
 //        long elapsedGravityNanoSeconds, lastNanoTimestampGravity;
         long elapsedLinearAccelerationNanoSeconds, lastNanoTimestampLinearAcceleration = 0;
         long totalSensorNanoSeconds = 0l;
@@ -119,8 +123,6 @@ public class NataDataCollectService extends Service {
 
         long start;
         long currentTimeMillis = 0;
-        FileOutputStream logXYZcsvFile;
-        BufferedOutputStream buffOut;
 
         float V_MA = 0f;
         int MA_Window = 20; // (2 * MA_Window + 1)
@@ -132,13 +134,9 @@ public class NataDataCollectService extends Service {
         int mBufSize;
 
         public void init() {
-            try {
-                File file = new File(mSensorDataFilePath);
-                logXYZcsvFile = new FileOutputStream(file);
-                buffOut = new BufferedOutputStream(logXYZcsvFile);
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
+            mSensorDataSb = new StringBuilder();
+            mLastAccelerometerSet = false;
+            mLastMagnetometerSet = false;
 
             mBufSize = MA_Window * 2 + 1;
             V_arr = new float[mBufSize];
@@ -153,7 +151,8 @@ public class NataDataCollectService extends Service {
 //            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
             elapsedLinearAccelerationNanoSeconds = 0;
 
-            mSensorThread = new HandlerThread("sensor_thread"); //$NON-NLS-1$
+            /* https://stackoverflow.com/questions/3286815/sensoreventlistener-in-separate-thread */
+            mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
             mSensorThread.start();
             mHandler = new Handler(mSensorThread.getLooper());
 
@@ -169,13 +168,21 @@ public class NataDataCollectService extends Service {
             SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
             sensorManager.unregisterListener(this);
 
+            File file = new File(mSensorDataFilePath);
+            BufferedWriter writer = null;
             try {
-                buffOut.flush();
-                buffOut.close();
-                logXYZcsvFile.flush();
-                logXYZcsvFile.close();
-            } catch (Exception ex) {
-                ex.printStackTrace();
+                writer = new BufferedWriter(new FileWriter(file));
+                writer.write(mSensorDataSb.toString());
+            } catch (IOException e) {
+                e.printStackTrace();
+            } finally {
+                if (writer != null) {
+                    try {
+                        writer.close();
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
             }
         }
 
@@ -255,29 +262,21 @@ public class NataDataCollectService extends Service {
 
                 SensorManager.getRotationMatrix(rotMatrix, null, latestAccelerometer, latestMagneticField);
                 SensorManager.getOrientation(rotMatrix, latestOrientation);
-                Log.i("OrientationTestActivity", String.format("Orientation: %f, %f, %f",
-                        latestOrientation[0], latestOrientation[1], latestOrientation[2]));
 
                 mLastAccelerometerSet = mLastMagnetometerSet = false;
             }
 
             if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
 
-                String logStr = Float.toString((float) currentTimeMillis / 1000) + "," + Float.toString(durationSeconds) + "," +
-                        String.format("%3.1f", latestLinearAcceleration[0]) + "," + String.format("%3.1f", latestLinearAcceleration[1]) + "," +
-                        String.format("%3.1f", latestLinearAcceleration[2]) + "," +  String.format("%3.1f", (float)(Math.toDegrees(latestOrientation[0])+360)%360) + "," +
-                        String.format("%3.1f", latestOrientation[1]*57.2958f) + "," + String.format("%3.1f", latestOrientation[2]*57.2958f) + "," +
-                        String.format("%.5f", P) + "\n";
+                String logStr = String.format("%f,%f,%3.1f,%3.1f,%3.1f,%3.1f,%3.1f,%3.1f,%.5f\n", (float) currentTimeMillis / 1000, durationSeconds,
+                        latestLinearAcceleration[0], latestLinearAcceleration[1], latestLinearAcceleration[2],
+                        (float)(Math.toDegrees(latestOrientation[0])+360)%360, latestOrientation[1]*57.2958f, latestOrientation[2]*57.2958f, P);
 
-                try {
-                    buffOut.write(logStr.getBytes());
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
+                mSensorDataSb.append(logStr);
 
-                mDataCollectListener.notifyData(latestGravity[0], latestGravity[1], latestGravity[2],
-                        latestMagneticField[0], latestMagneticField[1], latestMagneticField[2],
-                        latestLinearAcceleration[0], latestLinearAcceleration[1], latestLinearAcceleration[2], P);
+//                mDataCollectListener.notifyData(latestGravity[0], latestGravity[1], latestGravity[2],
+//                        latestMagneticField[0], latestMagneticField[1], latestMagneticField[2],
+//                        latestLinearAcceleration[0], latestLinearAcceleration[1], latestLinearAcceleration[2], P);
             }
         }
 

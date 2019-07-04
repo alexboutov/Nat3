@@ -97,6 +97,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	public void onResume() {
 		super.onResume();
 		Intent serviceIntent = new Intent(SensorCaptureActivity.this, NataDataCollectService.class);
+		startService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class));
 		bindService(serviceIntent, myNatCollConnection, Context.BIND_AUTO_CREATE);
 
 		mWakeLock.acquire();
@@ -113,6 +114,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	public void onDestroy() {
 		if (myNatCollConnection != null) {
 			unbindService(myNatCollConnection);
+			stopService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class));
 		}
 		super.onDestroy();
 	}
