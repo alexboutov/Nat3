@@ -38,6 +38,13 @@ public class NatatometrySensorDataFile extends SensorDataFile {
         String[] sensorData = line.split(",");
         SensorDataModel rawData = new SensorDataModel();
 
+        try {
+            // test for a non-numerical value (e.g. header row)
+            float testFloat = Float.parseFloat(sensorData[0]);
+        } catch (Exception ex) {
+            return null;
+        }
+
         if (sensorData.length == 10) {
             /* old way - 1.20 and before */
             rawData.timestamp = Float.parseFloat(sensorData[0]);
