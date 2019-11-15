@@ -38,6 +38,8 @@
             android:name=".videocapture.VideoRecorderActivity"
             android:screenOrientation="landscape"></activity>
 
+        <service android:name="com.natatometry.BTSvc" android:exported="false" />
+
         <!-- <receiver android:name=".MainActivity$WifiBroadcastReceiver" /> -->
     </application>
 

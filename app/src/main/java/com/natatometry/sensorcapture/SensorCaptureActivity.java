@@ -126,8 +126,8 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	}
 
 	@Override
-	public void receivePeerMsg(PNMessageResult msg) {
-    	String cmd = msg.getMessage().getAsString();
+	public void receivePeerMsg(String msg) {
+    	String cmd = msg;
 
 		if (cmd.equals(Constants.START_SENSORS_CMD)) {
 			mDataCollectionActive = true;

@@ -1,7 +1,10 @@
 package com.natatometry;
 
+import android.Manifest;
+import android.annotation.TargetApi;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.bluetooth.BluetoothAdapter;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -9,6 +12,8 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -64,6 +69,7 @@ import com.sporttech.videosensorplayback.VideoPlaybackActivity;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
+import org.apache.log4j.chainsaw.Main;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -85,12 +91,13 @@ public class MainActivity extends AppCompatActivity
 
     private static MainActivity mActivity;
     private boolean mIsVideoDevice;
-    private View mP2PConnStatusIcon;
     private View mPeerDevStatusIcon;
     private View mSensorCaptureStatusIcon;
     private MenuItem mStopSensorButton;
+    private MenuItem mBtActionButton;
     private String[] mSensorFileChunks;
     private KProgressHUD mHud;
+    private KProgressHUD mBtCommHud;
     private int mFileXferNumLinesRcvd;
     private ArrayList<String> mFileRootNames;
     private ArrayList<String> mFileDispNames;
@@ -105,7 +112,10 @@ public class MainActivity extends AppCompatActivity
     private PowerManager.WakeLock mWakeLock;
     public static boolean mDataCollectionActive;
     private WifiBroadcastReceiver mWifiBroadcastRcvr;
-    private final int FILE_XFER_LINES_PER_CHUNK = 50;
+    private final int FILE_XFER_LINES_PER_CHUNK = 10;
+    private final int REQUEST_ENABLE_BT = 1;
+    private static final int PERMISSION_REQUEST_COARSE_LOCATION = 1;
+    public static final String APP_PREF_BT_DEV_ADDR = Constants.APP_PREFS + "." + "bt_dev_addr";
 
     private boolean mAuthorized;
     private String[] mValidAndroidIds = {
@@ -126,7 +136,6 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.main_activity);
 
-        mP2PConnStatusIcon = (View)findViewById(R.id.p2p_svc_status_icon);
         mPeerDevStatusIcon = (View)findViewById(R.id.peer_dev_status_icon);
         mSensorCaptureStatusIcon = (View)findViewById(R.id.sensor_capture_status_icon) ;
         BottomNavigationView navigationView = (BottomNavigationView) findViewById(R.id.navigation);
@@ -134,6 +143,9 @@ public class MainActivity extends AppCompatActivity
         mStopSensorButton = nav_Menu.findItem(R.id.action_stop_sensor_capture);
         if (mStopSensorButton != null)
             mStopSensorButton.setVisible(false);
+        mBtActionButton = nav_Menu.findItem(R.id.bt_action);
+        if (mBtActionButton != null)
+            mBtActionButton.setVisible(false);
 
         mFileRootNames = new ArrayList<>();
         mFileDispNames = new ArrayList<>();
@@ -153,6 +165,37 @@ public class MainActivity extends AppCompatActivity
         if (!mAuthorized) {
             CoordinatorLayout activity = findViewById(R.id.main_activity);
             activity.setVisibility(View.GONE);
+        }
+
+        /* have the user turn on the Bluetooth adapter if it isn't already on */
+        BluetoothAdapter btAdapter = BluetoothAdapter.getDefaultAdapter();
+
+        if (btAdapter == null)
+        {
+            new AlertDialog.Builder(this)
+                    .setTitle("No Bluetooth!")
+                    .setMessage("Phone does not have Bluetooth. You will not be able to communicate with the device.")
+                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which)
+                        {
+
+                        }
+                    })
+                    .show();
+        }
+        else if (!btAdapter.isEnabled())
+        {
+            Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
+            startActivityForResult(enableBtIntent, REQUEST_ENABLE_BT);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            // Android M Permission check
+            doCheckBtPermission();
+        } else {
+            /* start the BT service */
+            mLog.info("No permissions check, starting Bluetooth service");
+            startService(new Intent(MainActivity.this, BTSvc.class));
         }
 
         if (mIsVideoDevice) {
@@ -215,6 +258,47 @@ public class MainActivity extends AppCompatActivity
                             return true;
                         case R.id.action_stop_sensor_capture:
                             PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_CMD);
+                            return true;
+                        case R.id.bt_action:
+                            SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
+                            String btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
+
+                            builder = new AlertDialog.Builder(MainActivity.this);
+                            final EditText edittext = new EditText(MainActivity.this);
+                            edittext.setText(btDevAddr);
+                            builder.setMessage("Sensor Device Bluetooth Address");
+                            builder.setView(edittext);
+
+                            builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                                public void onClick(DialogInterface dialog, int whichButton) {
+                                    String btDevAddr = edittext.getText().toString();
+                                    SharedPreferences.Editor editor = settings.edit();
+
+                                    editor.putString(APP_PREF_BT_DEV_ADDR, btDevAddr);
+                                    editor.commit();
+
+                                   // is set necessary?  maybe first time before paired?  can pair through bt settings?
+
+                                    PeerDevComm.instance().setPeerDevAddr(btDevAddr);
+                                    if (PeerDevComm.instance().reconnect()) {
+                                        mBtCommHud = KProgressHUD.create(MainActivity.this)
+                                                .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                                                .setLabel("Connecting Bluetooth...")
+                                                .setCancellable(false)
+                                                .setAnimationSpeed(2)
+                                                .setDimAmount(0.5f)
+                                                .show();
+                                    }
+                                }
+                            });
+
+                            builder.setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
+                                public void onClick(DialogInterface dialog, int whichButton) {
+                                }
+                            });
+
+                            builder.show();
+
                             return true;
 
                     }
@@ -491,7 +575,13 @@ public class MainActivity extends AppCompatActivity
             mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "natapp:sensors");
         }
 
-        PeerDevComm.instance().init(MainActivity.this, mIsVideoDevice);
+        String btDevAddr = null;
+        if (mIsVideoDevice) {
+            SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
+            btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
+        }
+
+        PeerDevComm.instance().init(MainActivity.this, MainActivity.this, btDevAddr);
         dispCommState();
         PeerDevComm.instance().setMsgListener(MainActivity.this);
     }
@@ -583,7 +673,7 @@ public class MainActivity extends AppCompatActivity
         super.onPause();
 //        unregisterReceiver(mWifiBroadcastRcvr);
         PeerDevComm.instance().stopHeartbeat();
-        mP2PConnStatusIcon.setBackgroundColor(Color.RED);
+//        mP2PConnStatusIcon.setBackgroundColor(Color.RED);
         mPeerDevStatusIcon.setBackgroundColor(Color.RED);
         if (mIsVideoDevice)
             mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
@@ -612,6 +702,55 @@ public class MainActivity extends AppCompatActivity
             super.onBackPressed();
     }
 
+    @TargetApi(25)
+    private void doCheckBtPermission() {
+        if (this.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            final AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle("This app needs location access");
+            builder.setMessage("Please grant location access so this app can detect beacons.");
+            builder.setPositiveButton(android.R.string.ok, null);
+            builder.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                @Override
+                public void onDismiss(DialogInterface dialog) {
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, PERMISSION_REQUEST_COARSE_LOCATION);
+                }
+            });
+            builder.show();
+            mLog.info("Bluetooth permissions not granted, requesting from user");
+        } else {
+            mLog.info("Bluetooth permissions already granted, starting Bluetooth service");
+            startService(new Intent(MainActivity.this, BTSvc.class));
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           String permissions[],
+                                           int[] grantResults) {
+        switch (requestCode) {
+            case PERMISSION_REQUEST_COARSE_LOCATION: {
+                if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    mLog.debug("coarse location permission granted");
+                    /* start the BT service */
+                    mLog.info("Bluetooth permissions granted by user, starting Bluetooth service");
+                    startService(new Intent(MainActivity.this, BTSvc.class));
+                } else {
+                    final AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                    builder.setTitle("Functionality limited");
+                    builder.setMessage("Since location access has not been granted, this app will not be able to discover beacons when in the background.");
+                    builder.setPositiveButton(android.R.string.ok, null);
+                    builder.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                        @Override
+                        public void onDismiss(DialogInterface dialog) {
+                        }
+                    });
+                    builder.show();
+                }
+                return;
+            }
+        }
+    }
+
     private void dispCommState()
     {
 //        new Thread() {
@@ -620,11 +759,11 @@ public class MainActivity extends AppCompatActivity
                     public void run() {
                         PeerDevComm.PdcCommStatus commStatus = PeerDevComm.instance().getCommStatus();
 
-                        if (commStatus == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
-                            mP2PConnStatusIcon.setBackgroundColor(Color.GREEN);
-                        } else {
-                            mP2PConnStatusIcon.setBackgroundColor(Color.RED);
-                        }
+//                        if (commStatus == PeerDevComm.PdcCommStatus.COMM_CONNECTED) {
+//                            mP2PConnStatusIcon.setBackgroundColor(Color.GREEN);
+//                        } else {
+//                            mP2PConnStatusIcon.setBackgroundColor(Color.RED);
+//                        }
 
                         PeerDevComm.PdcDevStatus peerDevState = PeerDevComm.instance().getPeerDevStatus();
 
@@ -663,13 +802,14 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    public void receivePeerMsg(PNMessageResult message) {
+    public void receivePeerMsg(String message) {
         if (message == null)
             return;
 
-        final String[] parts = message.getMessage().getAsString().split(":");
+        final String[] parts = message.split(":");
         String cmd = parts[0];
 
+//        mLog.info("Peer msg: " + message);
         mLog.info("Peer msg cmd: " + cmd);
 
         if (cmd.equals(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
@@ -905,6 +1045,7 @@ public class MainActivity extends AppCompatActivity
                 if (sb.length() != 0)
                     PeerDevComm.instance().sendMsg(Constants.SENSOR_FILE_XFER_DATA_CHUNK + ":" + curSendLine + ":" + sb.toString());
                 curSendLine++;
+                Thread.sleep(50);
             }
 
             br.close();
@@ -918,6 +1059,8 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void notifyCommStateChange(PeerDevComm.PdcCommStatus newStatus) {
+        if (mBtCommHud != null)
+            mBtCommHud.dismiss();
         dispCommState();
     }
 
@@ -931,6 +1074,8 @@ public class MainActivity extends AppCompatActivity
                         mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
                         if (mStopSensorButton != null)
                             mStopSensorButton.setVisible(false);
+                        if (mBtActionButton != null)
+                            mBtActionButton.setVisible(true);
                     }
                 } else {
                     mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
@@ -943,6 +1088,8 @@ public class MainActivity extends AppCompatActivity
                             mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
                             if (mStopSensorButton != null)
                                     mStopSensorButton.setVisible(false);
+                            if (mBtActionButton != null)
+                                mBtActionButton.setVisible(false);
                         }
                     }
                 }
@@ -1083,27 +1230,27 @@ public class MainActivity extends AppCompatActivity
         public void onReceive(Context context, Intent intent) {
             NetworkInfo networkInfo = intent.getParcelableExtra(WifiManager.EXTRA_NETWORK_INFO);
 
-            if ((networkInfo != null) && (networkInfo.getType() == ConnectivityManager.TYPE_WIFI) &&
-                (networkInfo.getState() == NetworkInfo.State.DISCONNECTED) && (mHandler == null)) {
-                mHandler=new Handler();
-                mHandler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
-
-                        if (!checkWifiOnAndConnected()) {
-                            BeepHelper.beep(250);
-                            wifiManager.reconnect();
-                            mHandler.postDelayed(this, 2000);
-                        } else {
-                            mHandler = null;
-                            new Handler().postDelayed (() -> {
-                                PeerDevComm.instance().reconnect();
-                            }, 1000);
-                        }
-                    }
-                },2000);
-            }
+//            if ((networkInfo != null) && (networkInfo.getType() == ConnectivityManager.TYPE_WIFI) &&
+//                (networkInfo.getState() == NetworkInfo.State.DISCONNECTED) && (mHandler == null)) {
+//                mHandler=new Handler();
+//                mHandler.postDelayed(new Runnable() {
+//                    @Override
+//                    public void run() {
+//                        WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+//
+//                        if (!checkWifiOnAndConnected()) {
+//                            BeepHelper.beep(250);
+//                            wifiManager.reconnect();
+//                            mHandler.postDelayed(this, 2000);
+//                        } else {
+//                            mHandler = null;
+//                            new Handler().postDelayed (() -> {
+//                                PeerDevComm.instance().reconnect();
+//                            }, 1000);
+//                        }
+//                    }
+//                },2000);
+//            }
         }
 
         private boolean checkWifiOnAndConnected() {

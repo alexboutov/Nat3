@@ -185,8 +185,8 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     }
 
     @Override
-    public void receivePeerMsg(PNMessageResult msg) {
-        if (msg.getMessage().getAsString().equals(Constants.START_SENSORS_ACK)) {
+    public void receivePeerMsg(String msg) {
+        if (msg.equals(Constants.START_SENSORS_ACK)) {
             runOnUiThread(new Runnable() {
                 public void run() {
                     Toast myToast = Toast.makeText(VideoRecorderActivity.this, "Sensor Collection Started", Toast.LENGTH_LONG);

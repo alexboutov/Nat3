@@ -21,6 +21,7 @@ public class Constants {
     public static final String SENSOR_DATA_FILENAME = "sensorData.csv";
     public static final String APP_LOG_FILE = "natatometry.log";
     public static String NAT_PUB_SUB_CHNL;
+    public static final String APP_PREFS = "com.natatometry.sensorapp_prefs";
 
     public static final String RETRIEVE_SENSOR_FILE_CMD = "SEND_SENSOR_FILE";
     public static final String READ_FILE_ERROR_NOT_EXIST = "READ_FILE_ERROR_NOT_EXIST";
@@ -39,6 +40,7 @@ public class Constants {
     public static final String HEARTBEAT_RESP = "HB_RESP";
     public static final String SENSOR_ACTIVE = "ACTIVE";
     public static final String SENSOR_NOT_ACTIVE = "NOT_ACTIVE";
+    public static final String BT_DEV_NAME = "NAT_SENSOR_DEV";
 
     public static void init(Context context) {
         File sdCard = Environment.getExternalStorageDirectory();
