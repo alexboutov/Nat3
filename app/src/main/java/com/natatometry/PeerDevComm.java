@@ -61,8 +61,7 @@ public class PeerDevComm {
         mConnStateListener = connStateListener;
         mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
         mIsClientDevice = (serverBtDevAddr != null);
-        if (serverBtDevAddr != null)
-            mServerBtDevAddr = BTSvc.reverseMacAddr(serverBtDevAddr);
+        mServerBtDevAddr = serverBtDevAddr;
         mReconnecting = false;
 
         /* register to listen for events from the BT service */
@@ -102,7 +101,7 @@ public class PeerDevComm {
     }
 
     public void setPeerDevAddr(String serverBtDevAddr) {
-        mServerBtDevAddr = BTSvc.reverseMacAddr(serverBtDevAddr);
+        mServerBtDevAddr = serverBtDevAddr;
     }
 
     public void startHeartbeat(PeerDevStateListener peerDevStateListener) {
@@ -110,10 +109,11 @@ public class PeerDevComm {
         mP2PHeartbeatTask = new TaskScheduler();
         mP2PHeartbeatRunnable = new Runnable() {
             public void run() {
-                sendMsg(Constants.HEARTBEAT_RQST);
-                mHeartbeatCounter++;
-
-                if (mHeartbeatCounter > MAX_MISSED_HEARTBEATS) {
+                if (mBTSvc != null && mBTSvc.isConnected()) {
+                    sendMsg(Constants.HEARTBEAT_RQST);
+                    mHeartbeatCounter++;
+                }
+                if ((mHeartbeatCounter > MAX_MISSED_HEARTBEATS) || (mBTSvc != null && !mBTSvc.isConnected())) {
                     if (mPeerDevListener != null) {
                         mPeerDevStatus = PdcDevStatus.DEV_NOT_AVAIL;
                         mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
@@ -150,14 +150,16 @@ public class PeerDevComm {
     }
 
     public boolean reconnect() {
+        mLog.info("Request BT reconnect...");
+
         if ((mBTSvc != null) && !mReconnecting) {
             mReconnecting = true;
-            if (mIsClientDevice)
+            if (mIsClientDevice) {
                 if (mServerBtDevAddr != null && !mServerBtDevAddr.equals(""))
                     mBTSvc.connectBT(mServerBtDevAddr);
-            else
+            } else {
                 mBTSvc.receiveBTConnection();
-            //        mPubnub.reconnect();
+            }
         }
 
         return mReconnecting;

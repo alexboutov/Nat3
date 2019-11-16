@@ -277,8 +277,6 @@ public class MainActivity extends AppCompatActivity
                                     editor.putString(APP_PREF_BT_DEV_ADDR, btDevAddr);
                                     editor.commit();
 
-                                   // is set necessary?  maybe first time before paired?  can pair through bt settings?
-
                                     PeerDevComm.instance().setPeerDevAddr(btDevAddr);
                                     if (PeerDevComm.instance().reconnect()) {
                                         mBtCommHud = KProgressHUD.create(MainActivity.this)
@@ -579,6 +577,14 @@ public class MainActivity extends AppCompatActivity
         if (mIsVideoDevice) {
             SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
             btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
+
+            mBtCommHud = KProgressHUD.create(MainActivity.this)
+                    .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                    .setLabel("Connecting Bluetooth...")
+                    .setCancellable(false)
+                    .setAnimationSpeed(2)
+                    .setDimAmount(0.5f)
+                    .show();
         }
 
         PeerDevComm.instance().init(MainActivity.this, MainActivity.this, btDevAddr);

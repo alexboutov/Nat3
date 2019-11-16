@@ -431,6 +431,7 @@ public class BTSvc extends Service {
 
         @Override
         public void receiveConnection() {
+            mLog.info("Starting receive connection");
             if(mAcceptThread != null) {
                 mAcceptThread.disconnect();
                 mAcceptThread = null;
@@ -516,7 +517,7 @@ public class BTSvc extends Service {
 
         private void doConnect()
         {
-            BluetoothDevice device = mBluetoothAdapter.getRemoteDevice(reverseMacAddr(mBTDevAddr));
+            BluetoothDevice device = mBluetoothAdapter.getRemoteDevice(mBTDevAddr);
 
 //            if (mBTState == BTState.BT_STATE_CONNECTING)
             {
@@ -574,7 +575,7 @@ public class BTSvc extends Service {
                 this.mmDevice = device;
                 BluetoothSocket tmp = null;
 
-                mLog.info("Attempting to connect to Bluetooth device: " + reverseMacAddr(device.getAddress()));
+                mLog.info("Attempting to connect to Bluetooth device: " + device.getAddress());
 
                 try
                 {
@@ -822,6 +823,7 @@ public class BTSvc extends Service {
                 // Keep listening until exception occurs or a socket is returned
                 while(!connected) {
                     try {
+                        mLog.info("Accepting on socket");
                         mBluetoothSocket = mmServerSocket.accept();
                         connected = true;
                     } catch (IOException e) {
@@ -843,6 +845,8 @@ public class BTSvc extends Service {
                     mConnectedThread.start();
 
                     notifyBTConnected();
+                } else {
+                    mLog.info( "Error on Accept BT Socket");
                 }
             }
 
@@ -996,7 +1000,7 @@ public class BTSvc extends Service {
         public void disableLiveSwimData() {}
     }
 
-    public static String reverseMacAddr(String forwardAddr)
+    private static String reverseMacAddr(String forwardAddr)
     {
         String reverseAddr = new String();
         String []addrParts = forwardAddr.split(":");
