@@ -225,6 +225,9 @@ public class PeerDevComm {
                 mBTSvc.startScanMode();
 
             mBTSvc.notifyBind();
+
+            if (!mIsClientDevice)
+                reconnect();
         }
 
         public void onServiceDisconnected(ComponentName className)
