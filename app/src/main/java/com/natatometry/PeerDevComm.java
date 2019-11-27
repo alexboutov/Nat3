@@ -153,11 +153,16 @@ public class PeerDevComm {
         mLog.info("Request BT reconnect...");
 
         if ((mBTSvc != null) && !mReconnecting) {
-            mReconnecting = true;
             if (mIsClientDevice) {
-                if (mServerBtDevAddr != null && !mServerBtDevAddr.equals(""))
+                if (mServerBtDevAddr != null && !mServerBtDevAddr.equals("")) {
+                    mReconnecting = true;
                     mBTSvc.connectBT(mServerBtDevAddr);
+                }
+                else {
+                    mLog.error("Cannot connect to BT server device, bad dev addr");
+                }
             } else {
+                mReconnecting = true;
                 mBTSvc.receiveBTConnection();
             }
         }
@@ -220,7 +225,6 @@ public class PeerDevComm {
                 mBTSvc.startScanMode();
 
             mBTSvc.notifyBind();
-            reconnect();
         }
 
         public void onServiceDisconnected(ComponentName className)

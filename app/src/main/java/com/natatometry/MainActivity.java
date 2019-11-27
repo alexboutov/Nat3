@@ -128,7 +128,10 @@ public class MainActivity extends AppCompatActivity
             "b70e460c0f7d9dd7",     // AB - S8 Nat-Video and Nat-Sensor Android 9
             "ff20e860a9e60b64",     // AB - S7  Nat-Sensor and Nat-Video Android 8.0.0
             "ec6dcb7aee2bc36",      // AB - ??
+            "371b9f885b422d91",     // AB - Sensor Galaxy 7
             "2819618876e311ff",     // AB - S10 Nat-Video
+            "13bc117000a113b7",     // OB - S8 Nat-Video - from LAPTOP-2UD8PS7S
+            "958db1aeedd3c889",     // AB - S10 Nat-Video - from LAPTOP-2UD8PS7S
     };
 
     @Override
@@ -286,6 +289,8 @@ public class MainActivity extends AppCompatActivity
                                                 .setAnimationSpeed(2)
                                                 .setDimAmount(0.5f)
                                                 .show();
+                                    } else {
+                                        Toast.makeText(MainActivity.this, "Couldn't connect to BT device: " + btDevAddr, Toast.LENGTH_SHORT).show();
                                     }
                                 }
                             });
@@ -577,14 +582,6 @@ public class MainActivity extends AppCompatActivity
         if (mIsVideoDevice) {
             SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
             btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
-
-            mBtCommHud = KProgressHUD.create(MainActivity.this)
-                    .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
-                    .setLabel("Connecting Bluetooth...")
-                    .setCancellable(false)
-                    .setAnimationSpeed(2)
-                    .setDimAmount(0.5f)
-                    .show();
         }
 
         PeerDevComm.instance().init(MainActivity.this, MainActivity.this, btDevAddr);
