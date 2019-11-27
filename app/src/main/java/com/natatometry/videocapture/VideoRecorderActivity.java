@@ -197,6 +197,9 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         }
     }
 
+    @Override
+    public void receivePeerData(byte[] data, int len) {}
+
     public int getCameraFacing() {
         return mCameraFacing;
     }

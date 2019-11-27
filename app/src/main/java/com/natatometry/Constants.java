@@ -26,10 +26,8 @@ public class Constants {
     public static final String RETRIEVE_SENSOR_FILE_CMD = "SEND_SENSOR_FILE";
     public static final String READ_FILE_ERROR_NOT_EXIST = "READ_FILE_ERROR_NOT_EXIST";
     public static final String READ_FILE_ERROR_BUSY = "READ_FILE_ERROR_BUSY";
+    public static final String READ_FILE_ACK = "READ_FILE_ACK";
     public static final String RECORD_SENSORS_CMD = "RECORD_SENSORS_CMD";
-    public static final String SENSOR_FILE_XFER_START_CMD = "SENSOR_DATA_FILE_XFER_START";
-    public static final String SENSOR_FILE_XFER_COMPLETE_EVENT = "SENSOR_DATA_FILE_XFER_DONE";
-    public static final String SENSOR_FILE_XFER_DATA_CHUNK = "SENSOR_DATA";
     public static final String START_SENSORS_CMD = "START_SENSORS_CMD";
     public static final String START_SENSORS_ACK = "START_SENSORS_ACK";
     public static final String SENSOR_DEV_CHECK = "SENSOR_DEV_CHECK";

@@ -167,6 +167,9 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		}
 	}
 
+	@Override
+	public void receivePeerData(byte[] data, int len) {}
+
 	public void notifyData(final float gx, final float gy, final float gz, final float mx, final float my, final float mz, final float lax, final float lay, final float laz, final float P) {
 		runOnUiThread(new Runnable() {
 			public void run() {

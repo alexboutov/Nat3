@@ -13,6 +13,10 @@ import android.util.ArrayMap;
 
 import org.apache.log4j.Logger;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+
 /**
  * Created by Keller Office on 3/21/2017.
  */
@@ -23,11 +27,13 @@ public class PeerDevComm {
 
     public enum PdcCommStatus { COMM_CONNECTED, COMM_DISCONNECTED, COMM_ERROR };
     public enum PdcDevStatus { DEV_AVAIL_SENSOR_NOT_ACTIVE, DEV_AVAIL_SENSOR_ACTIVE, DEV_NOT_AVAIL };
+    public enum PdcMode { MSG_MODE, DATA_MODE };
 
     private static PeerDevComm mInstance;
     private PeerConnStateListener mConnStateListener;
     private PeerMsgListener mPeerMsgListener;
     private PeerDevStateListener mPeerDevListener;
+    private PdcMode mPdcMode;
 
     private BTSvc mBTSvc = null;
     private BTConnStatusReceiver mBTConnStatusRcvr = null;
@@ -63,6 +69,7 @@ public class PeerDevComm {
         mIsClientDevice = (serverBtDevAddr != null);
         mServerBtDevAddr = serverBtDevAddr;
         mReconnecting = false;
+        mPdcMode = PdcMode.MSG_MODE;
 
         /* register to listen for events from the BT service */
         IntentFilter btConnStatusFilter = new IntentFilter(BTBroadcastEvents.BT_CONN_STATUS_BROADCAST);
@@ -85,10 +92,20 @@ public class PeerDevComm {
         mPeerMsgListener = listener;
     }
 
+    public void setPeerCommMode(PdcMode mode) {
+        mPdcMode = mode;
+    }
+
     public void sendMsg(String msg) {
         if (mBTSvc != null) {
             mLog.info("Sending peer message: " + msg);
             mBTSvc.sendMsg(msg.getBytes());
+        }
+    }
+
+    public void sendData(byte[] data) {
+        if (mBTSvc != null) {
+            mBTSvc.sendMsg(data);
         }
     }
 
@@ -211,6 +228,7 @@ public class PeerDevComm {
 
     public interface PeerMsgListener {
         public void receivePeerMsg(String msg);
+        public void receivePeerData(byte[] data, int len);
     }
 
     /** Defines callbacks for service binding, passed to bindService() */
@@ -334,29 +352,32 @@ public class PeerDevComm {
             {
                 byte[] msg = extras.getByteArray(BTBroadcastEvents.BT_RCV_MSG);
                 int len = extras.getInt(BTBroadcastEvents.BT_RCV_MSG_LEN);
-                String message = new String(msg);
-                message = message.substring(0, len);
 
-                if (message.equals(Constants.HEARTBEAT_RQST)) {
-                    mHeartbeatCounter = 0;
-                    if (mPeerDevListener != null) {
-                        mPeerDevStatus = PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
-                        mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
-                    }
-                    sendMsg(Constants.HEARTBEAT_RESP + ":" + (MainActivity.mDataCollectionActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
-                }
-                else if (message.contains(Constants.HEARTBEAT_RESP)) {
-                    mHeartbeatCounter = 0;
+                if (mPdcMode == PdcMode.MSG_MODE) {
+                    String message = new String(msg);
+                    message = message.substring(0, len);
 
-                    /* check to see if sensor is active */
-                    final String[] parts = message.split(":");
-                    if (mPeerDevListener != null) {
-                        mPeerDevStatus = parts[1].equals(Constants.SENSOR_ACTIVE) ? PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE : PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
-                        mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                    if (message.equals(Constants.HEARTBEAT_RQST)) {
+                        mHeartbeatCounter = 0;
+                        if (mPeerDevListener != null) {
+                            mPeerDevStatus = PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
+                            mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                        }
+                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (MainActivity.mDataCollectionActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
+                    } else if (message.contains(Constants.HEARTBEAT_RESP)) {
+                        mHeartbeatCounter = 0;
+
+                        /* check to see if sensor is active */
+                        final String[] parts = message.split(":");
+                        if (mPeerDevListener != null) {
+                            mPeerDevStatus = parts[1].equals(Constants.SENSOR_ACTIVE) ? PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE : PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
+                            mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
+                        }
+                    } else if (mPeerMsgListener != null) {
+                        mPeerMsgListener.receivePeerMsg(message);
                     }
-                }
-                else if (mPeerMsgListener != null) {
-                    mPeerMsgListener.receivePeerMsg(message);
+                } else {
+                    mPeerMsgListener.receivePeerData(msg, len);
                 }
             }
         }

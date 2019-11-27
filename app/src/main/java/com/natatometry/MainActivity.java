@@ -71,6 +71,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
 import org.apache.log4j.chainsaw.Main;
 
+import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -95,14 +96,15 @@ public class MainActivity extends AppCompatActivity
     private View mSensorCaptureStatusIcon;
     private MenuItem mStopSensorButton;
     private MenuItem mBtActionButton;
-    private String[] mSensorFileChunks;
     private KProgressHUD mHud;
     private KProgressHUD mBtCommHud;
-    private int mFileXferNumLinesRcvd;
     private ArrayList<String> mFileRootNames;
     private ArrayList<String> mFileDispNames;
     private String mFileNameRoot;
     private String mActiveSensorFileRetrieve;
+    private int mSensorFileRetrieveLen;
+    private int mSensorFileRetrieveBytes;
+    private FileOutputStream mRcvSensorFileStream;
     private static boolean mLaunchPlaybackAcvitity;
     private ArrayAdapter<String> mFileListAdapter;
     private Swipe_Button_View mSensorStopButton;
@@ -477,6 +479,7 @@ public class MainActivity extends AppCompatActivity
                         if(f.exists() && !f.isDirectory()) {
                             doPlayback(fileNameRoot);
                         } else {
+                            //video device requests sensor file from sensor device
                             if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE) {
                                 mHud = KProgressHUD.create(MainActivity.this)
                                         .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
@@ -487,6 +490,7 @@ public class MainActivity extends AppCompatActivity
                                         .show();
 
                                 mActiveSensorFileRetrieve = fileNameRoot;
+
                                 PeerDevComm.instance().setMsgListener(MainActivity.this);
                                 PeerDevComm.instance().sendMsg(Constants.RETRIEVE_SENSOR_FILE_CMD + ":" + fileNameRoot + ".csv");
                             }  else if (PeerDevComm.instance().getPeerDevStatus() == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE) {
@@ -816,11 +820,54 @@ public class MainActivity extends AppCompatActivity
         mLog.info("Peer msg cmd: " + cmd);
 
         if (cmd.equals(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
-            File tmpFile = new File(Constants.DATA_DIR + "/" + parts[1]);
-            if (tmpFile.exists())
-                sendSensorFile(parts[1]);
-            else
+            //msg received by sensor device to send a sensor file to video device
+            File srcFile = new File(Constants.DATA_DIR + "/" + parts[1]);
+            if (srcFile.exists()) {
+                MainActivity.this.runOnUiThread(new Runnable() {
+                    public void run() {
+                        mHud = KProgressHUD.create(MainActivity.this)
+                                .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
+                                .setLabel("Sending Sensor Data File...")
+                                .setCancellable(true)
+                                .setAnimationSpeed(2)
+                                .setDimAmount(0.5f)
+                                .show();
+
+                        long fileLen = srcFile.length();
+                        PeerDevComm.instance().sendMsg(Constants.READ_FILE_ACK + ":" + fileLen);
+
+                        try {
+                            //pause to give the other side time to process the ack
+                            Thread.sleep(100);
+
+                            byte fileContent[] = new byte[(int)fileLen];
+                            int numBytesSent = 0;
+                            int sendBytesSize = 4096;
+
+                            FileInputStream inputFileStream = new FileInputStream(srcFile);
+                            inputFileStream.read(fileContent);
+                            inputFileStream.close();
+
+                            while (numBytesSent < fileLen) {
+                                int numBytesToSend = (int)(((fileLen-numBytesSent) > sendBytesSize) ? sendBytesSize : (fileLen-numBytesSent));
+                                byte[] msgCopy = new byte[numBytesToSend];
+                                System.arraycopy(fileContent, numBytesSent, msgCopy, 0, numBytesToSend);
+                                numBytesSent += numBytesToSend;
+
+                                PeerDevComm.instance().sendData(msgCopy);
+                            }
+
+                            mHud.dismiss();
+                        } catch (Exception ex) {
+                            ex.printStackTrace();
+                            mLog.error("Exception: ", ex);
+                        }
+                    }
+                });
+
+            } else {
                 PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_NOT_EXIST);
+            }
         } else if (cmd.equals(Constants.READ_FILE_ERROR_NOT_EXIST)) {
             if (mHud != null)
                 mHud.dismiss();
@@ -853,6 +900,35 @@ public class MainActivity extends AppCompatActivity
                             .show();
                 }
             });
+        }  else if (cmd.equals(Constants.READ_FILE_ACK)) {
+            mSensorFileRetrieveLen = Integer.parseInt(parts[1]);
+            mSensorFileRetrieveBytes = 0;
+
+            //sensor device will send file, need to prepare to receive it
+            PeerDevComm.instance().stopHeartbeat();
+            PeerDevComm.instance().setPeerCommMode(PeerDevComm.PdcMode.DATA_MODE);
+
+            if (mHud != null)
+                mHud.dismiss();
+            MainActivity.this.runOnUiThread(new Runnable() {
+                public void run() {
+                    mHud = KProgressHUD.create(MainActivity.this)
+                            .setStyle(KProgressHUD.Style.ANNULAR_DETERMINATE)
+                            .setLabel("Reading Sensor Data File...")
+                            .setCancellable(true)
+                            .setMaxProgress(mSensorFileRetrieveLen)
+                            .setDimAmount(0.5f)
+                            .show();
+                }
+            });
+
+            try {
+                mRcvSensorFileStream = new FileOutputStream(new File(Constants.DATA_DIR + "/" + mActiveSensorFileRetrieve + ".csv"));
+            } catch (IOException e) {
+                mLog.error("Exception opening sensor data file", e);
+                e.printStackTrace();
+            }
+
         } else if (cmd.equals(Constants.RECORD_SENSORS_CMD)) {
             int duration = 0;
             if (parts.length > 1) {
@@ -883,54 +959,6 @@ public class MainActivity extends AppCompatActivity
                     mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
                 }
             });
-        } else if (cmd.equals(Constants.SENSOR_FILE_XFER_COMPLETE_EVENT)) {
-            if (mHud != null)
-                mHud.dismiss();
-            try {
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < mSensorFileChunks.length; i++) {
-                    if (mSensorFileChunks[i] != null)
-                        sb.append(mSensorFileChunks[i]);
-                }
-                FileOutputStream os = new FileOutputStream(new File(Constants.DATA_DIR + "/" + mActiveSensorFileRetrieve + ".csv"));
-                os.write(sb.toString().getBytes());
-                os.close();
-                doPlayback(mActiveSensorFileRetrieve);
-            } catch (IOException e) {
-                mLog.error("Exception writing sensor data file", e);
-                e.printStackTrace();
-            }
-        } else if (cmd.equals(Constants.SENSOR_FILE_XFER_START_CMD)) {
-            int size = Integer.parseInt(parts[1]);
-            mSensorFileChunks = new String[size];
-
-            if (mHud != null)
-                mHud.dismiss();
-            MainActivity.this.runOnUiThread(new Runnable() {
-                public void run() {
-                    mHud = KProgressHUD.create(MainActivity.this)
-                            .setStyle(KProgressHUD.Style.ANNULAR_DETERMINATE)
-                            .setLabel("Reading Sensor Data File...")
-                            .setCancellable(true)
-                            .setMaxProgress(Integer.parseInt(parts[1]))
-                            .setDimAmount(0.5f)
-                            .show();
-                }
-            });
-
-            mFileXferNumLinesRcvd = 0;
-        } else if (cmd.equals(Constants.SENSOR_FILE_XFER_DATA_CHUNK)) {
-            mFileXferNumLinesRcvd++;
-            MainActivity.this.runOnUiThread(new Runnable() {
-                public void run() {
-                    if (mHud != null)
-                        mHud.setProgress(mFileXferNumLinesRcvd);
-                }
-            });
-
-            int chunkNum = Integer.parseInt(parts[1]);
-            if (chunkNum < mSensorFileChunks.length)
-                mSensorFileChunks[chunkNum] = parts[2];
         } else if (cmd.equals(Constants.START_SENSORS_CMD)) {
             mDataCollectionActive = true;
             PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
@@ -959,6 +987,36 @@ public class MainActivity extends AppCompatActivity
             PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_RESP);
         } else if  (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
             PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_BUSY);
+        }
+    }
+
+    @Override
+    public void receivePeerData(byte[] data, int len) {
+        try {
+            mRcvSensorFileStream.write(data, 0, len);
+
+            mSensorFileRetrieveBytes += len;
+
+            MainActivity.this.runOnUiThread(new Runnable() {
+                public void run() {
+                    if (mHud != null) {
+                        mHud.setProgress(mSensorFileRetrieveBytes);
+                    }
+                }
+            });
+
+            if (mSensorFileRetrieveBytes == mSensorFileRetrieveLen) {
+                if (mHud != null)
+                    mHud.dismiss();
+
+                PeerDevComm.instance().setPeerCommMode(PeerDevComm.PdcMode.MSG_MODE);
+                PeerDevComm.instance().startHeartbeatListener(MainActivity.this);
+
+                mRcvSensorFileStream.close();
+                doPlayback(mActiveSensorFileRetrieve);
+            }
+        } catch (Exception ex) {
+            mLog.error(ex);
         }
 
     }
@@ -995,70 +1053,6 @@ public class MainActivity extends AppCompatActivity
             mDataCollSvc = null;
         }
     };
-
-    private void sendSensorFile(String fileName) {
-        MainActivity.this.runOnUiThread(new Runnable() {
-            public void run() {
-                mHud = KProgressHUD.create(MainActivity.this)
-                        .setStyle(KProgressHUD.Style.SPIN_INDETERMINATE)
-                        .setLabel("Sending Sensor Data File...")
-                        .setCancellable(true)
-                        .setAnimationSpeed(2)
-                        .setDimAmount(0.5f)
-                        .show();
-            }
-        });
-
-        try {
-            // Open the file
-            FileInputStream fstream =
-                    new FileInputStream(Constants.DATA_DIR + "/" + fileName);
-            BufferedReader br = new BufferedReader(new InputStreamReader(fstream));
-
-            String strLine;
-            int lineCount = 0;
-
-            //Count the number of lines in the file
-            while ((strLine = br.readLine()) != null) {
-                lineCount++;
-            }
-
-            lineCount = lineCount/FILE_XFER_LINES_PER_CHUNK + 1;
-            PeerDevComm.instance().sendMsg(Constants.SENSOR_FILE_XFER_START_CMD + ":" + lineCount);
-            fstream.getChannel().position(0);
-
-            //Read File Line By Line and send it
-            boolean eofReached = false;
-            int curSendLine = 0;
-
-            while (!eofReached) {
-                StringBuilder sb = new StringBuilder();
-                int linesInChunk = 0;
-
-                do {
-                    strLine = br.readLine();
-                    if (strLine != null) {
-                        sb.append(strLine);
-                        sb.append("\n");
-                        linesInChunk++;
-                    } else {
-                        eofReached = true;
-                    }
-                } while (!eofReached && (linesInChunk != FILE_XFER_LINES_PER_CHUNK));
-                if (sb.length() != 0)
-                    PeerDevComm.instance().sendMsg(Constants.SENSOR_FILE_XFER_DATA_CHUNK + ":" + curSendLine + ":" + sb.toString());
-                curSendLine++;
-                Thread.sleep(50);
-            }
-
-            br.close();
-            PeerDevComm.instance().sendMsg(Constants.SENSOR_FILE_XFER_COMPLETE_EVENT);
-            mHud.dismiss();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            mLog.error("Exception: ", ex);
-        }
-    }
 
     @Override
     public void notifyCommStateChange(PeerDevComm.PdcCommStatus newStatus) {
