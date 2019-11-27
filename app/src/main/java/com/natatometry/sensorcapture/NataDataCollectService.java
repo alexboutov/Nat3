@@ -271,8 +271,7 @@ public class NataDataCollectService extends Service {
 
             if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
 
-                String logStr = String.format("%f,%f,%3.1f,%3.1f,%3.1f,%3.1f,%3.1f,%3.1f,%.5f\n", (float) currentTimeMillis / 1000, durationSeconds,
-                        latestLinearAcceleration[0], latestLinearAcceleration[1], latestLinearAcceleration[2],
+                String logStr = String.format("%f,%f,%3.1f,%3.1f,%3.1f,%.5f\n", (float) currentTimeMillis / 1000, durationSeconds,
                         (float)(Math.toDegrees(latestOrientation[0])+360)%360, latestOrientation[1]*57.2958f, latestOrientation[2]*57.2958f, P);
 
                 mSensorDataSb.append(logStr);

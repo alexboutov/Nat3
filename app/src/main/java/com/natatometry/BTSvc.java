@@ -277,6 +277,13 @@ public class BTSvc extends Service {
         broadcastBTConnStatus(BTBroadcastEvents.BT_STATUS_DISCONNECTED);
     }
 
+    protected void notifyBTConnectError()
+    {
+        mLog.info("BT connection error");
+        setState(BTState.BT_STATE_DISCONNECTED);
+        broadcastBTConnStatus(BTBroadcastEvents.BT_STATUS_CONNECTION_ERROR);
+    }
+
 //	public void toast(String msg)
 //	{
 //	    Toast.makeText(getApplicationContext(), msg, Toast.LENGTH_SHORT).show();
@@ -517,29 +524,32 @@ public class BTSvc extends Service {
 
         private void doConnect()
         {
-            BluetoothDevice device = mBluetoothAdapter.getRemoteDevice(mBTDevAddr);
+            try {
+                BluetoothDevice device = mBluetoothAdapter.getRemoteDevice(mBTDevAddr);
 
-//            if (mBTState == BTState.BT_STATE_CONNECTING)
-            {
-                if (mConnectThread != null)
+                //            if (mBTState == BTState.BT_STATE_CONNECTING)
                 {
-                    mConnectThread.cancel();
-                    mConnectThread = null;
+                    if (mConnectThread != null) {
+                        mConnectThread.cancel();
+                        mConnectThread = null;
+                    }
                 }
+
+                // Cancel any thread currently running a connection
+                if (mConnectedThread != null) {
+                    mConnectedThread.cancel();
+                    mConnectedThread = null;
+                }
+
+                notifyBTConnecting();
+
+                mCancel = false;
+                mConnectThread = new ConnectThread(device);
+                mConnectThread.start();
+            } catch (Exception ex) {
+                mLog.error(ex);
+                notifyBTConnectError();
             }
-
-            // Cancel any thread currently running a connection
-            if (mConnectedThread != null)
-            {
-                mConnectedThread.cancel();
-                mConnectedThread = null;
-            }
-
-            notifyBTConnecting();
-
-            mCancel = false;
-            mConnectThread = new ConnectThread(device);
-            mConnectThread.start();
         }
 
         private synchronized void connected(BluetoothSocket mmSocket, BluetoothDevice mmDevice)

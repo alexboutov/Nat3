@@ -60,7 +60,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             rawData.roll = Float.parseFloat(sensorData[7]);
             rawData.linAccel = Float.parseFloat(sensorData[8]);
             rawData.velocity = Float.parseFloat(sensorData[9]);
-        } else {
+        } else if (sensorData.length == 9) {
             /* new way as of 1.21 */
             rawData.duration = Float.parseFloat(sensorData[1]);
             if (mSensorTimestamp == 0)
@@ -78,6 +78,19 @@ public class NatatometrySensorDataFile extends SensorDataFile {
             rawData.pitch = Float.parseFloat(sensorData[6]);
             rawData.roll = Float.parseFloat(sensorData[7]);
             rawData.linAccel = Float.parseFloat(sensorData[8]);
+        } else {
+            /* new way as of 1.61 */
+            rawData.duration = Float.parseFloat(sensorData[1]);
+            if (mSensorTimestamp == 0)
+                mSensorTimestamp = Float.parseFloat(sensorData[0]);
+            else
+                mSensorTimestamp += rawData.duration;
+            rawData.timestamp = mSensorTimestamp;
+
+            rawData.heading = Float.parseFloat(sensorData[2]);
+            rawData.pitch = Float.parseFloat(sensorData[3]);
+            rawData.roll = Float.parseFloat(sensorData[4]);
+            rawData.linAccel = Float.parseFloat(sensorData[5]);
         }
 
         return rawData;
