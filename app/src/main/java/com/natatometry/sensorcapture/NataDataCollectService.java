@@ -138,7 +138,7 @@ public class NataDataCollectService extends Service {
             mLastAccelerometerSet = false;
             mLastMagnetometerSet = false;
 
-            mSensorDataSb.append("timestamp,duration,lax,lay,laz,heading,pitch,roll,P");
+            mSensorDataSb.append("timestamp,duration,heading,pitch,roll,P");
             mSensorDataSb.append(System.getProperty("line.separator"));
 
             mBufSize = MA_Window * 2 + 1;
