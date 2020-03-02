@@ -93,24 +93,7 @@ public class WearableMainActivity extends WearableActivity implements PeerDevCom
         public void onServiceConnected(ComponentName className, IBinder binder)
         {
             NataDataCollectService mDataCollSvc = ((NataDataCollectService.LocalBinder) binder).getService();
-            File sdCard = Environment.getExternalStorageDirectory();
-            String APP_DIR_ABSOLUTE_PATH;
-            String DATA_DIR;
-            if (sdCard != null)
-                APP_DIR_ABSOLUTE_PATH = sdCard.getAbsolutePath() + File.separator + "Android/data/com.example.testwearable";
-            else
-                APP_DIR_ABSOLUTE_PATH = "Android/data/com.example.testwearable";
-            File dir = new File (APP_DIR_ABSOLUTE_PATH);
-            if (!dir.exists()) /* create directory if it doesn't already exist */
-                dir.mkdirs();
-
-            DATA_DIR = APP_DIR_ABSOLUTE_PATH + File.separator + "data";
-            dir = new File (DATA_DIR);
-            boolean test = true;
-            if (!dir.exists())
-                test = dir.mkdirs();
-
-            mDataCollSvc.startCollection(DATA_DIR + "/temp.txt");
+            mDataCollSvc.startCollection(Constants.DATA_DIR + "/temp.txt");
 //            mDataCollSvc.setListener(SensorCaptureActivity.this);
 //            mLog.debug("Connected to Natatometery Data Collection Service");
         }

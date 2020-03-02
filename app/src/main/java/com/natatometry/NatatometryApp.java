@@ -2,9 +2,11 @@ package com.natatometry;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.app.UiModeManager;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.support.v4.app.ActivityCompat;
@@ -118,7 +120,14 @@ public class NatatometryApp extends AppCompatActivity {
             mLog.error("Exception retrieving app/device info", e);
         }
 
-        Intent intent = new Intent(NatatometryApp.this, MainActivity.class);
+        Intent intent;
+
+        UiModeManager uiModeManager = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+        if (uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_WATCH) {
+            intent = new Intent(NatatometryApp.this, WearableMainActivity.class);
+        } else {
+            intent = new Intent(NatatometryApp.this, MainActivity.class);
+        }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
         NatatometryApp.this.finish();
