@@ -19,8 +19,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
-import android.support.annotation.NonNull;
-import android.support.annotation.StringRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import android.util.Range;
 import android.util.Size;
 import android.view.Gravity;
@@ -36,7 +36,6 @@ import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
-import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Logger;
 

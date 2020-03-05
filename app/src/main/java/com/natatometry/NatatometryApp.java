@@ -9,8 +9,8 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.v4.app.ActivityCompat;
-import android.support.v7.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.appcompat.app.AppCompatActivity;
 
 import org.apache.log4j.Level;
 import org.apache.log4j.Logger;
@@ -44,7 +44,14 @@ public class NatatometryApp extends AppCompatActivity {
                 doInitApp(false);
             }
         } else {
-            Intent intent = new Intent(NatatometryApp.this, MainActivity.class);
+            Intent intent;
+
+            UiModeManager uiModeManager = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+            if (uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_WATCH) {
+                intent = new Intent(NatatometryApp.this, WearableMainActivity.class);
+            } else {
+                intent = new Intent(NatatometryApp.this, MainActivity.class);
+            }
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
             NatatometryApp.this.finish();

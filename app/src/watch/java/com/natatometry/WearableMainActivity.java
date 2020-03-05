@@ -1,27 +1,31 @@
 package com.natatometry;
 
 import android.Manifest;
+import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.IBinder;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.support.wearable.activity.WearableActivity;
 import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 
 import com.natatometry.sensorcapture.NataDataCollectService;
 
-import java.io.File;
-
 public class WearableMainActivity extends WearableActivity implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener, PeerDevComm.PeerDevStateListener {
 
     private TextView mTextView;
+    private NataDataCollectService mDataCollSvc;
+    private CheckBox mSensorStartedCheckbox;
     private final int MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 1;
 
     @Override
@@ -56,6 +60,41 @@ public class WearableMainActivity extends WearableActivity implements PeerDevCom
                 // result of the request.
             }
         }
+
+        mSensorStartedCheckbox = findViewById(R.id.sensor_started_checkbox);
+        mSensorStartedCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView,boolean isChecked) {
+
+                }
+            }
+        );
+        Button startSensorButton = findViewById(R.id.start_sensor);
+        startSensorButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+                mDataCollSvc.startCollection(Constants.DATA_DIR + "/temp.txt");
+                mSensorStartedCheckbox.setChecked(true);
+//            mDataCollSvc.setListener(SensorCaptureActivity.this);
+            }
+        });
+
+        Button stopSensorButton = findViewById(R.id.stop_sensor);
+        stopSensorButton.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+                mDataCollSvc.stopCollection();
+                mSensorStartedCheckbox.setChecked(false);
+            }
+        });
+
+        String version = BuildConfig.VERSION_NAME;
+        String[] split = version.split("\\.");
+        TextView swVersion = findViewById(R.id.watch_sw_version);
+        swVersion.setText(split[0] + "." + split[1]);
+
         PeerDevComm.instance().init(WearableMainActivity.this, WearableMainActivity.this, null);
     }
 
@@ -92,9 +131,7 @@ public class WearableMainActivity extends WearableActivity implements PeerDevCom
     {
         public void onServiceConnected(ComponentName className, IBinder binder)
         {
-            NataDataCollectService mDataCollSvc = ((NataDataCollectService.LocalBinder) binder).getService();
-            mDataCollSvc.startCollection(Constants.DATA_DIR + "/temp.txt");
-//            mDataCollSvc.setListener(SensorCaptureActivity.this);
+            mDataCollSvc = ((NataDataCollectService.LocalBinder) binder).getService();
 //            mLog.debug("Connected to Natatometery Data Collection Service");
         }
 
