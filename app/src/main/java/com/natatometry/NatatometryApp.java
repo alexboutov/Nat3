@@ -47,7 +47,8 @@ public class NatatometryApp extends AppCompatActivity {
             Intent intent;
 
             UiModeManager uiModeManager = (UiModeManager) getSystemService(UI_MODE_SERVICE);
-            if (uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_WATCH) {
+            if(BuildConfig.FLAVOR.equals("watch"))
+            {
                 intent = new Intent(NatatometryApp.this, WearableMainActivity.class);
             } else {
                 intent = new Intent(NatatometryApp.this, MainActivity.class);
