@@ -56,7 +56,7 @@ public class WearableMainActivity extends WearableActivity implements PeerDevCom
         super.onCreate(savedInstanceState);
         setContentView(R.layout.wearable_sensor_main);
 
-        mDataCollectionActive = false;
+        setDataCollectState(false);
         mCommCheckbox = findViewById(R.id.watch_connected_checkbox);
         mSensorStartedCheckbox = findViewById(R.id.sensor_started_checkbox);
 
@@ -296,7 +296,7 @@ public class WearableMainActivity extends WearableActivity implements PeerDevCom
         } else if (cmd.equals(Constants.SENSOR_DEV_CHECK)){
             PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK_RESP);
         } else if (cmd.equals(Constants.START_SENSORS_CMD)) {
-            mDataCollectionActive = true;
+            setDataCollectState(true);
             PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
             runOnUiThread(new Runnable() {
                 public void run() {
@@ -332,11 +332,16 @@ public class WearableMainActivity extends WearableActivity implements PeerDevCom
 
     }
 
+    private void setDataCollectState(boolean state) {
+        mDataCollectionActive = state;
+        PeerDevComm.instance().notifySensorStateChange(mDataCollectionActive);
+    }
+
     private void doStopSensorCollection() {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                mDataCollectionActive = false;
+                setDataCollectState(false);
                 mDataCollSvc.stopCollection();
                 mSensorStartButton.setEnabled(true);
                 mSensorStopButton.setEnabled(false);

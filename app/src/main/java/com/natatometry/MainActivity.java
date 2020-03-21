@@ -104,7 +104,7 @@ public class MainActivity extends AppCompatActivity
     private NataDataCollectService mDataCollSvc;
     private int mDuration;
     private PowerManager.WakeLock mWakeLock;
-    public static boolean mDataCollectionActive;
+    private boolean mDataCollectionActive;
     private WifiBroadcastReceiver mWifiBroadcastRcvr;
     private final int FILE_XFER_LINES_PER_CHUNK = 10;
     private final int REQUEST_ENABLE_BT = 1;
@@ -148,7 +148,7 @@ public class MainActivity extends AppCompatActivity
         mFileDispNames = new ArrayList<>();
         mActivity = MainActivity.this;
         mIsVideoDevice = BuildConfig.FLAVOR.equals("video");
-        mDataCollectionActive = false;
+        setDataCollectState(false);
 
         String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
         mAuthorized = false;
@@ -952,7 +952,7 @@ public class MainActivity extends AppCompatActivity
                 }
             });
         } else if (cmd.equals(Constants.START_SENSORS_CMD)) {
-            mDataCollectionActive = true;
+            setDataCollectState(true);
             PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
             runOnUiThread(new Runnable() {
                 public void run() {
@@ -1020,7 +1020,7 @@ public class MainActivity extends AppCompatActivity
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                mDataCollectionActive = false;
+                setDataCollectState(false);
                 mDataCollSvc.stopCollection();
                 mSensorStopButton.setVisibility(View.INVISIBLE);
                 mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
@@ -1134,6 +1134,11 @@ public class MainActivity extends AppCompatActivity
             mFileRootNames.clear();
             return false;
         }
+    }
+
+    private void setDataCollectState(boolean state) {
+        mDataCollectionActive = state;
+        PeerDevComm.instance().notifySensorStateChange(mDataCollectionActive);
     }
 
     public static class PlaybackInputDialog extends DialogFragment {
