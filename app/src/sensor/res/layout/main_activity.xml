@@ -8,8 +8,10 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:layout_marginBottom="50dp"
+        android:orientation="vertical"
+        android:background="#f2f6e8">
 
         <GridLayout
             android:layout_width="match_parent"
@@ -67,28 +69,25 @@
         </GridLayout>
 
         <ImageView
-            android:id="@+id/swimmerImg"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:srcCompat="@drawable/swimmer"
-            android:visibility="visible" />
+                android:id="@+id/swimmerImg"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:layout_marginTop="0dp"
+                app:srcCompat="@drawable/alex_aquatic_log"
+                android:visibility="visible" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="50dp"/>
-
-        <com.agik.AGIKSwipeButton.View.Swipe_Button_View
-            android:id="@+id/processing_on_off"
-            android:layout_width="250dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center|bottom"
-            android:layout_marginBottom="20dp"
-            app:sb_swipe_text="STOP"
-            app:sb_swipe_animate_text="true"
-            app:sb_swipe_bg_color="#7A7A7A"
-            app:sb_thumb_bg_color="#cb4154"
-            android:visibility="invisible"
-            />
+            <com.agik.AGIKSwipeButton.View.Swipe_Button_View
+                android:id="@+id/processing_on_off"
+                android:layout_width="250dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center|bottom"
+                android:layout_marginTop="50dp"
+                android:layout_marginBottom="20dp"
+                app:sb_swipe_text="STOP"
+                app:sb_swipe_animate_text="true"
+                app:sb_swipe_bg_color="#7A7A7A"
+                app:sb_thumb_bg_color="#cb4154"
+                android:visibility="invisible"/>
 
     </LinearLayout>
 
