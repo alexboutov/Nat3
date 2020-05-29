@@ -134,6 +134,8 @@ public class MainActivity extends AppCompatActivity
             "2819618876e311ff",     // AB - S10 Nat-Video
             "13bc117000a113b7",     // OB - S8 Nat-Video - from LAPTOP-2UD8PS7S
             "958db1aeedd3c889",     // AB - S10 Nat-Video - from LAPTOP-2UD8PS7S
+            "bf13bc14c7600407",     // AB - S7 Nat-Sensor - from DESKTOP-IATAS7L
+            "bf13bc14c7600407",     // AB - S6+ Nat-Video - from DESKTOP-IATAS7L
     };
 
     @Override
