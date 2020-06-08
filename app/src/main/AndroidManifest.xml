@@ -1,62 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.natatometry"
-    android:versionCode="1"
-    android:versionName="1.0.0"
     android:installLocation="auto">
 
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera"/>
+
+    <uses-feature android:name="android.hardware.camera" />
+
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-
-    <!--android:icon="@mipmap/ic_launcher"-->
-
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" /> <!-- android:icon="@mipmap/ic_launcher" -->
     <application
+        android:name=".BaseApp"
         android:allowBackup="true"
         android:icon="@mipmap/alex_aquatics_launcher"
-        android:name="com.natatometry.BaseApp"
-        android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <activity android:name="com.natatometry.MainActivity"
-            android:screenOrientation="landscape">
+        <activity
+            android:name=".NatatometryApp"
+            android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".videocapture.VideoRecorderActivity"
+            android:screenOrientation="landscape"></activity>
 
-        <activity android:name="com.natatometry.videocapture.VideoRecorderActivity"
-            android:screenOrientation="portrait">
-        </activity>
+        <service android:name="com.natatometry.BTSvc" android:exported="false" />
 
-        <activity android:name="com.natatometry.sensorcapture.SensorCaptureActivity"
-            android:screenOrientation="portrait">
-        </activity>
-
-        <activity android:name="com.natatometry.videoplayback.VideoPlaybackActivity"
-            android:screenOrientation="landscape">
-        </activity>
-
-        <!-- Used for transferring files  after a successful connection -->
-        <!--    <service android:enabled="true" android:name=".FileTransferService" /> -->
-        <service android:enabled="true" android:name="com.natatometry.sensorcapture.NataDataCollectService"  android:exported="false" />
-        <service android:enabled="true" android:name="com.natatometry.videoplayback.ScreenCaptureService"  android:exported="false" />
-        <!--    <service android:enabled="true" android:name="com.natatometry.cloudcomm.CloudCommSvcImpl"  android:exported="false" /> -->
-        <!--    <service android:enabled="true" android:name="com.natatometry.cloudcomm.awsutils.NetworkService"  android:exported="false" /> -->
-
+        <!-- <receiver android:name=".MainActivity$WifiBroadcastReceiver" /> -->
     </application>
-
 
 </manifest>

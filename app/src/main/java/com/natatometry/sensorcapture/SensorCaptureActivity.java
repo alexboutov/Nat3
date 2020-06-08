@@ -6,12 +6,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 
+import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
+import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
+import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
@@ -23,6 +26,9 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 {
     private final Logger mLog = Logger.getLogger(SensorCaptureActivity.class);
 
+    public static final String RECORD_FILE_NAME_EXTRA = "record_file_name_extra";
+	public static final String DURATION_EXTRA = "duration_extra";
+
 	private TextView mTextViewGravityXData;
 	private TextView mTextViewGravityYData;
 	private TextView mTextViewGravityZData;
@@ -33,9 +39,12 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	private TextView mTextViewLaYData;
 	private TextView mTextViewLaZData;
 	private TextView mTextViewLaPData;
-	private Button mSensorStopButton;
+	private Swipe_Button_View mSensorStopButton;
+	private String mSensorDataFileName;
 	private NataDataCollectService mDataCollSvc;
+	private int mDuration;
 	private PowerManager.WakeLock mWakeLock;
+	public static boolean mDataCollectionActive;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) 
@@ -43,7 +52,9 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
         super.onCreate(savedInstanceState);
         
         setContentView(R.layout.sensor_capture_activity);
-        
+
+		mDataCollectionActive = false;
+
 		mTextViewGravityXData = (TextView) findViewById(R.id.x_gravity_value);
 		mTextViewGravityYData = (TextView) findViewById(R.id.y_gravity_value);
 		mTextViewGravityZData = (TextView) findViewById(R.id.z_gravity_value);
@@ -60,18 +71,23 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		// LaP - Linear Acceleration [P]rojected  onto forward direction, i.e. AZIMUTH of the pool.
 		mTextViewLaPData = (TextView) findViewById(R.id.P_accel_value);
 
-		mSensorStopButton = (Button) this.findViewById(R.id.processing_on_off);
+		mSensorStopButton = (Swipe_Button_View) findViewById(R.id.processing_on_off);
 		mSensorStopButton.setVisibility(View.INVISIBLE);
 
-		mSensorStopButton.setOnClickListener(new View.OnClickListener() {
-			public void onClick(View v) {
-				mDataCollSvc.stopCollection();
-
-				// generateVelocityData();
-				mSensorStopButton.setVisibility(View.INVISIBLE);
-				mWakeLock.release();
+		/* swipe button: https://github.com/gratusik/AGIKSwipeButton?utm_source=android-arsenal.com&utm_medium=referral&utm_campaign=7213 */
+		mSensorStopButton.setOnSwipeCompleteListener_forward_reverse(new OnSwipeCompleteListener() {
+			@Override
+			public void onSwipe_Forward(Swipe_Button_View swipeView) {
+				doStop();
+			}
+			@Override
+			public void onSwipe_Reverse(Swipe_Button_View swipeView) {
+				//inactive function
 			}
 		});
+
+		mSensorDataFileName = getIntent().getStringExtra(RECORD_FILE_NAME_EXTRA);
+		mDuration = getIntent().getIntExtra(DURATION_EXTRA, 0);
 
 		PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
 		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sensors");
@@ -80,7 +96,10 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	@Override
 	public void onResume() {
 		super.onResume();
-		bindService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class), myNatCollConnection, Context.BIND_AUTO_CREATE);
+		Intent serviceIntent = new Intent(SensorCaptureActivity.this, NataDataCollectService.class);
+		startService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class));
+		bindService(serviceIntent, myNatCollConnection, Context.BIND_AUTO_CREATE);
+
 		mWakeLock.acquire();
 		PeerDevComm pdc = PeerDevComm.instance();
 		pdc.setMsgListener(SensorCaptureActivity.this);
@@ -95,21 +114,61 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 	public void onDestroy() {
 		if (myNatCollConnection != null) {
 			unbindService(myNatCollConnection);
+			stopService(new Intent(SensorCaptureActivity.this, NataDataCollectService.class));
 		}
 		super.onDestroy();
 	}
 
 	@Override
-	public void receivePeerMsg(PNMessageResult msg) {
-		if (msg.getMessage().getAsString().equals("START")) {
+	public void onBackPressed() {
+		if (!mDataCollectionActive)
+			super.onBackPressed();
+	}
+
+	@Override
+	public void receivePeerMsg(String msg) {
+    	String cmd = msg;
+
+		if (cmd.equals(Constants.START_SENSORS_CMD)) {
+			mDataCollectionActive = true;
+			PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
 			runOnUiThread(new Runnable() {
 				public void run() {
-					mDataCollSvc.startCollection();
-					mSensorStopButton.setVisibility(View.VISIBLE);
+					if (mDuration != 0) {
+						mSensorStopButton.setVisibility(View.INVISIBLE);
+						Handler handler = new Handler();
+						Runnable runnable = new Runnable(){
+							public void run() {
+								mDataCollectionActive = false;
+								mDataCollSvc.stopCollection();
+								try {
+									mWakeLock.release();
+								} catch (Exception ex) {
+
+								}
+								SensorCaptureActivity.this.finish();
+							}
+						};
+						handler.postDelayed(runnable, mDuration);
+					} else {
+						mSensorStopButton.setVisibility(View.VISIBLE);
+					}
+
+					mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName);
 				}
 			});
+		} else if (cmd.equals(Constants.SENSOR_DEV_CHECK)){
+			PeerDevComm.instance().sendMsg(Constants.SENSOR_DEV_CHECK_RESP);
+		} else if (cmd.equals(Constants.SENSOR_CAPTURE_STOP_CMD)){
+			doStop();
+			PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_RESP);
+		} else if  (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
+			PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_BUSY);
 		}
 	}
+
+	@Override
+	public void receivePeerData(byte[] data, int len) {}
 
 	public void notifyData(final float gx, final float gy, final float gz, final float mx, final float my, final float mz, final float lax, final float lay, final float laz, final float P) {
 		runOnUiThread(new Runnable() {
@@ -127,6 +186,15 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 			}
 		});
 	}
+
+	private void doStop() {
+		mDataCollectionActive = false;
+		mDataCollSvc.stopCollection();
+//		mSensorStopButton.setVisibility(View.INVISIBLE);
+		mWakeLock.release();
+		SensorCaptureActivity.this.finish();
+	}
+
 	/** Defines callbacks for service binding, passed to bindService() */
 	private ServiceConnection myNatCollConnection = new ServiceConnection()
 	{

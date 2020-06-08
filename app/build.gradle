@@ -1,15 +1,62 @@
 apply plugin: 'com.android.application'
 
 android {
-    compileSdkVersion 25
-    buildToolsVersion '27.0.3'
+    def _versionCode=0
+    def versionPropsFile = file('version.properties')
+    def Properties versionProps = new Properties()
+    if(versionPropsFile.exists())
+        versionProps.load(new FileInputStream(versionPropsFile))
+    def _patch = (versionProps['PATCH'] ?: "0").toInteger() + 1
+    def _major = (versionProps['MAJOR'] ?: "0").toInteger()
+    def _minor = (versionProps['MINOR'] ?: "0").toInteger()
+    List<String> runTasks = gradle.startParameter.getTaskNames();
+    def value = 0
+    for (String item : runTasks)
+        if ( item.contains("assembleRelease")) {
+            value = 1;
+        }
+    _versionCode = (versionProps['VERSION_CODE'] ?: "0").toInteger() + value
+    if(_patch==1000)
+    {
+        _patch=0
+        _minor=_minor+1
+    }
+    if(_major==99){
+        _major=0
+        _major=_major+1
+    }
+
+    versionProps['MAJOR']=_major.toString()
+    versionProps['MINOR']=_minor.toString()
+    versionProps['PATCH']=_patch.toString()
+    versionProps['VERSION_CODE']=_versionCode.toString()
+    versionProps.store(versionPropsFile.newWriter(), null)
+    def _versionName = "${_major}.${_minor}.${_patch}"
+
+    buildToolsVersion '28.0.3'
     defaultConfig {
         applicationId "com.natatometry.natatometryapp"
-        minSdkVersion 23
-        targetSdkVersion 25
-        versionCode 1
-        versionName "1.0"
+        minSdkVersion 21
+        targetSdkVersion 26
+        compileSdkVersion 28
+        versionCode _versionCode
+        versionName _versionName
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        vectorDrawables.useSupportLibrary = true
+    }
+    productFlavors {
+        sensor {
+            // Assigns this product flavor to the "version" flavor dimension.
+            // This property is optional if you are using only one dimension.
+            flavorDimensions "default"
+            applicationIdSuffix ".sensor"
+            versionNameSuffix "-sensor"
+        }
+        video {
+            flavorDimensions "default"
+            applicationIdSuffix ".video"
+            versionNameSuffix "-video"
+        }
     }
     buildTypes {
         release {
@@ -17,20 +64,43 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    repositories {
+        flatDir {
+            dirs 'libs'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
 }
 
 dependencies {
-    compile fileTree(dir: 'libs', include: ['*.jar'])
-    androidTestCompile('com.android.support.test.espresso:espresso-core:2.2.2', {
-        exclude group: 'com.android.support', module: 'support-annotations'
-    })
-    compile 'com.android.support:appcompat-v7:25.3.1'
-    testCompile 'junit:junit:4.12'
-    compile group: 'de.mindpipe.android', name: 'android-logging-log4j', version: '1.0.3'
-    compile group: 'log4j', name: 'log4j', version: '1.2.17'
-    compile group: 'com.pubnub', name: 'pubnub-gson', version: '4.6.5'
-    compile 'com.writingminds:FFmpegAndroid:0.3.2'
-    compile 'com.synnapps:carouselview:0.1.4'
-    compile "de.mrmaffen:vlc-android-sdk:2.0.6"
-    compile group: 'com.androidplot', name: 'androidplot-core', version: '1.5.1'
+    implementation 'com.android.support:support-compat:28.0.0'
+    implementation 'com.android.support:appcompat-v7:28.0.0'
+    implementation 'com.android.support:support-media-compat:28.0.0'
+    implementation 'com.android.support:design:28.0.0'
+
+    implementation 'com.amazonaws:aws-android-sdk-core:2.7.7'
+    implementation 'com.amazonaws:aws-android-sdk-s3:2.7.7'
+    implementation 'com.amazonaws:aws-android-sdk-mobileanalytics:2.7.7'
+    implementation 'com.amazonaws:aws-android-sdk-cognitoidentityprovider:2.7.7'
+
+    implementation 'de.mindpipe.android:android-logging-log4j:1.0.3'
+    implementation 'log4j:log4j:1.2.17'
+    implementation group: 'com.pubnub', name: 'pubnub-gson', version: '4.25.0'
+    implementation 'com.writingminds:FFmpegAndroid:0.3.2'
+    implementation group: 'org.apache.commons', name: 'commons-math3', version: '3.6.1'
+    implementation group: 'commons-io', name: 'commons-io', version: '2.6'
+    implementation 'com.github.gratusik:AGIKSwipeButton:1.0.1'
+
+    implementation 'com.androidplot:androidplot-core:1.5.6'
+    implementation 'com.google.android.exoplayer:exoplayer-core:2.9.2'
+    implementation 'com.google.android.exoplayer:exoplayer-ui:2.9.2'
+
+    implementation (name: 'videosensorplayback-release', ext:'aar')
 }
+
+//    implementation fileTree(include: ['*.jar'], dir: 'libs')
+//    implementation 'com.synnapps:carouselview:0.1.4'
+//    implementation "de.mrmaffen:vlc-android-sdk:2.0.6"

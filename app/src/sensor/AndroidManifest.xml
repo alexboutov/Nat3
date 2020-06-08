@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:label="Nat-Sensor">
+
+        <activity android:name="com.natatometry.MainActivity"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <activity android:name="com.natatometry.sensorcapture.SensorCaptureActivity"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!--<receiver android:name="com.natatometry.MainActivity$WifiBroadcastReceiver" >-->
+            <!--<intent-filter>-->
+                <!--<action android:name="android.net.wifi.supplicant.CONNECTION_CHANGE" />-->
+                <!--<action android:name="android.net.wifi.STATE_CHANGE" />-->
+            <!--</intent-filter>-->
+        <!--</receiver>-->
+
+        <!-- Used for transferring files  after a successful connection -->
+        <!--    <service android:enabled="true" android:name=".FileTransferService" /> -->
+        <service android:enabled="true" android:name="com.natatometry.sensorcapture.NataDataCollectService"  android:exported="false" />
+        <!--    <service android:enabled="true" android:name="com.natatometry.cloudcomm.CloudCommSvcImpl"  android:exported="false" /> -->
+        <!--    <service android:enabled="true" android:name="com.natatometry.cloudcomm.awsutils.NetworkService"  android:exported="false" /> -->
+
+    </application>
+
+</manifest>

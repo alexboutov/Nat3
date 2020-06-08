@@ -14,20 +14,29 @@ import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.params.StreamConfigurationMap;
 import android.media.MediaRecorder;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.SystemClock;
 import android.support.annotation.NonNull;
 import android.support.annotation.StringRes;
+import android.util.Range;
 import android.util.Size;
+import android.view.Gravity;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
 import android.widget.Button;
+import android.widget.Chronometer;
+import android.widget.Toast;
 
+import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
+import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
+import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Logger;
 
@@ -42,15 +51,17 @@ import java.util.concurrent.TimeUnit;
 /**
  * Created by wesley on 2016/03/04.
  */
-public class VideoRecorderActivity extends Activity implements Camera2Listener {
+public class VideoRecorderActivity extends Activity implements Camera2Listener, PeerDevComm.PeerMsgListener {
     private final Logger mLog = Logger.getLogger(VideoRecorderActivity.class);
+
+    public static final String VIDEO_FILENAME_EXTRA = "video_filename_extra";
 
     private enum RecordingState {
         NOT_RECORDING, RECORDING, RECORDING_COMPLETE;
     }
 
     private Button mStartRecordButton;
-    private Button mStopRecordButton;
+    private Swipe_Button_View mStopRecordButton;
     private Calendar mStartTime;
     private RecordingState mRecordingState = RecordingState.NOT_RECORDING;
 
@@ -69,6 +80,8 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
     private File mCurrentFile;
     private Camera2Listener mCamera2Listener;
     private String mRationaleMessage;
+    private String mVideoFileName;
+    private Chronometer mStopWatch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -78,8 +91,6 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
 
         mCameraLayout = (TextureView) findViewById(R.id.video_recorder_texture);
         mCamera2Listener = this;
-
-        mStopRecordButton = (Button) findViewById(R.id.stop_video_rec_button);
 
         mStartRecordButton = (Button) findViewById(R.id.start_video_rec_button);
         mStartRecordButton.setOnClickListener(new View.OnClickListener() {
@@ -94,20 +105,47 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
 
                 /* send start message to peer app to start recording sensor data */
                 final PeerDevComm pdc = PeerDevComm.instance();
-                pdc.sendMsg("START");
+                pdc.sendMsg(Constants.START_SENSORS_CMD);
+
+                mStopWatch.setBase(SystemClock.elapsedRealtime());
+                mStopWatch.start();
             }
         });
 
-        mStopRecordButton.setOnClickListener(new View.OnClickListener() {
+        /* swipe button: https://github.com/gratusik/AGIKSwipeButton?utm_source=android-arsenal.com&utm_medium=referral&utm_campaign=7213 */
+        mStopRecordButton = (Swipe_Button_View) findViewById(R.id.stop_video_rec_button);
+        mStopRecordButton.setOnSwipeCompleteListener_forward_reverse(new OnSwipeCompleteListener() {
             @Override
-            public void onClick(View v) {
+            public void onSwipe_Forward(Swipe_Button_View swipeView) {
                 if (mRecordingState == RecordingState.RECORDING) {
                     /* STOP recording and release camera */
                     stopRecordingVideo();
                     mStopRecordButton.setVisibility(View.GONE);
+
+                    VideoRecorderActivity.this.finish();
                 }
             }
+            @Override
+            public void onSwipe_Reverse(Swipe_Button_View swipeView) {
+                //inactive function
+            }
         });
+
+        mStopWatch = (Chronometer) findViewById(R.id.stopwatch);
+        mStopWatch.setFormat("HH:MM:SS");
+        mStopWatch.setText("00:00:00");
+        mStopWatch.setOnChronometerTickListener(new Chronometer.OnChronometerTickListener(){
+            @Override
+            public void onChronometerTick(Chronometer cArg) {
+                long time = SystemClock.elapsedRealtime() - cArg.getBase();
+                int h   = (int)(time /3600000);
+                int m = (int)(time - h*3600000)/60000;
+                int s= (int)(time - h*3600000- m*60000)/1000 ;
+                cArg.setText(String.format("%02d:%02d:%02d", h, m, s ));
+            }
+        });
+
+        mVideoFileName = getIntent().getStringExtra(VIDEO_FILENAME_EXTRA);
     }
 
     @Override
@@ -119,6 +157,8 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
         } else {
             mCameraLayout.setSurfaceTextureListener(mSurfaceTextureListener);
         }
+        PeerDevComm pdc = PeerDevComm.instance();
+        pdc.setMsgListener(VideoRecorderActivity.this);
     }
 
     @Override
@@ -132,6 +172,33 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
         stopBackgroundThread();
         super.onPause();
     }
+
+    @Override
+    public void onBackPressed() {
+        if (mRecordingState != RecordingState.RECORDING) {
+            if (mCurrentFile != null) {
+                if (mCurrentFile.length() == 0)
+                    mCurrentFile.delete();
+            }
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    public void receivePeerMsg(String msg) {
+        if (msg.equals(Constants.START_SENSORS_ACK)) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    Toast myToast = Toast.makeText(VideoRecorderActivity.this, "Sensor Collection Started", Toast.LENGTH_LONG);
+                    myToast.setGravity(Gravity.CENTER, 0, 0);
+                    myToast.show();
+                }
+            });
+        }
+    }
+
+    @Override
+    public void receivePeerData(byte[] data, int len) {}
 
     public int getCameraFacing() {
         return mCameraFacing;
@@ -166,6 +233,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
     private void stopRecordingVideo(boolean kill) {
         // UI
         mRecordingState = RecordingState.RECORDING_COMPLETE;
+        mStopRecordButton.setVisibility(View.GONE);
 
         // Stop Recording
         closeCamera();
@@ -196,7 +264,9 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
 //        if (CameraUtil.shouldShowRequestPermissionRationale(VideoRecorderActivity.this, Camera2PermissionDialog.VIDEO_PERMISSIONS)) {
 //            Camera2PermissionDialog.newInstance(VideoRecorderActivity.this, mRationaleMessage).show(, Camera2PermissionDialog.FRAGMENT_DIALOG);
 //        } else {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             requestPermissions(Camera2PermissionDialog.VIDEO_PERMISSIONS, Camera2PermissionDialog.REQUEST_VIDEO_PERMISSIONS);
+        }
 //        }
     }
 
@@ -232,8 +302,8 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
                     .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
             mVideoSize = CameraUtil.chooseVideoSize(map.getOutputSizes(MediaRecorder.class));
             mPreviewSize = CameraUtil.chooseVideoSize(map.getOutputSizes(SurfaceTexture.class));
-//            Range<Integer>[] fpsRange = map.getHighSpeedVideoFpsRanges();
-//            mLog.error("fps ranges: " + fpsRange.length);
+            Range<Integer>[] fpsRange = map.getHighSpeedVideoFpsRanges();
+            mLog.error("fps ranges: " + fpsRange.length);
 
 //            int orientation = getResources().getConfiguration().orientation;
 //            if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
@@ -321,7 +391,8 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
             surfaces.add(recorderSurface);
             mPreviewBuilder.addTarget(recorderSurface);
 
-            mPreviewBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF);
+            //https://stackoverflow.com/questions/43628278/how-to-use-android-camera2-api-to-record-60-fps-video-with-fixed-exposure-time
+//            mPreviewBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF);
 
         } catch (CameraAccessException cae) {
             cae.printStackTrace();
@@ -348,7 +419,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
 
     protected void setUpCaptureRequestBuilder(CaptureRequest.Builder builder) {
         builder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO);
-        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF);
+//        builder.set(CaptureRequest.CONTROL_AE_MODE, CameraMetadata.CONTROL_AE_MODE_OFF);
     }
 
     private void configureTransform(int viewWidth, int viewHeight) {
@@ -375,11 +446,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener {
     }
 
     protected boolean setUpMediaRecorder() {
-//        SimpleDateFormat df = new SimpleDateFormat("MMddyyHHmm");
-//        mStartTime = Calendar.getInstance();
-//        mVideoFileName = df.format(mStartTime.getTime()) + ".mp4";
-
-        mCurrentFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.RECORD_VIDEO_FILE_NAME);
+        mCurrentFile = new File(Constants.DATA_DIR + "/" + mVideoFileName);
 
         mMediaRecorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
         mMediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);

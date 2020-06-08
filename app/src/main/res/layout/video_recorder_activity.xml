@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent" >
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" >
 
     <TextureView
         android:id="@+id/video_recorder_texture"
@@ -11,39 +12,61 @@
 
     <Button
         android:id="@+id/start_video_rec_button"
-
-        android:text="Start Recording"
+        android:text="Start"
         android:textColor="#FFFFFF"
-        android:textSize="20sp"
-
+        android:textSize="16sp"
         android:layout_width="250dp"
-        android:layout_height="50dp"
+        android:layout_height="63dp"
         android:layout_marginBottom="20dp"
-        android:layout_gravity="left|bottom"
+        android:layout_gravity="center|bottom"
+        style="@style/Widget.AppCompat.Button"
         android:background="@drawable/buttonshape"
-        android:shadowColor="#A8A8A8"
-        android:shadowDx="0"
-        android:shadowDy="0"
-        android:shadowRadius="5"
         />
 
-    <Button
+    <com.agik.AGIKSwipeButton.View.Swipe_Button_View
         android:id="@+id/stop_video_rec_button"
-
-        android:text="Stop Recording"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
-
         android:layout_width="250dp"
-        android:layout_height="50dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center|bottom"
         android:layout_marginBottom="20dp"
-        android:layout_gravity="right|bottom"
-        android:background="@drawable/buttonshape"
-        android:shadowColor="#A8A8A8"
-        android:shadowDx="0"
-        android:shadowDy="0"
-        android:shadowRadius="5"
-        android:visibility="gone"
+        app:sb_swipe_text="STOP"
+        app:sb_swipe_animate_text="true"
+        app:sb_swipe_bg_color="#7A7A7A"
+        app:sb_thumb_bg_color="#cb4154"
+        android:visibility="invisible"
         />
+
+    <View
+        android:id="@+id/myRectangleView"
+        android:layout_width="1000dp"
+        android:layout_height="500dp"
+        android:background="@drawable/cam_preview_guide"
+        android:layout_gravity="center"/>
+
+    <View
+        android:id="@+id/va_horiz_bar"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="20dp"
+        android:background="#7a7a7a7a"
+        android:layout_gravity="center"
+        android:visibility="visible"/>
+
+    <View
+        android:id="@+id/va_vert_bar"
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="#7a7a7a7a"
+        android:layout_gravity="center"
+        android:layout_centerHorizontal="true"
+        android:visibility="visible"/>
+
+    <Chronometer
+        android:id="@+id/stopwatch"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:layout_margin="15dp"
+        android:textColor="#777777"
+        android:textSize="25sp"/>
 
 </FrameLayout>
