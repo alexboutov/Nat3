@@ -81,10 +81,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
         } else {
             /* new way as of 1.61 */
             rawData.duration = Float.parseFloat(sensorData[1]);
-            if (mSensorTimestamp == 0)
-                mSensorTimestamp = Float.parseFloat(sensorData[0]);
-            else
-                mSensorTimestamp += rawData.duration;
+            mSensorTimestamp = Float.parseFloat(sensorData[0]);
             rawData.timestamp = mSensorTimestamp;
 
             rawData.heading = Float.parseFloat(sensorData[2]);
