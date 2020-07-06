@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connected">Connected to Server</string>
+    <string name="no_peer_connection">Not Connected to Sensor</string>
+</resources>

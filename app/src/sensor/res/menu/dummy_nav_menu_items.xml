@@ -9,5 +9,8 @@
     <item android:id="@+id/bt_action"
         android:title="Connect BT"
         android:icon="@drawable/bt_icon" />
+    <item android:id="@+id/sensor_settings_action"
+        android:title="Sensor Settings"
+        android:icon="@drawable/ic_settings" />
 
 </menu>

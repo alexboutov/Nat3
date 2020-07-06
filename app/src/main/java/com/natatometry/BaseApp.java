@@ -4,12 +4,11 @@ import android.app.Application;
 import android.content.Context;
 
 /**
- * Created by Keller Office on 3/21/2017.
+ * Created by Keller on 3/21/2017.
  */
 
 public class BaseApp extends Application {
     private static BaseApp mInstance;
-    private int mSensorDuration;
 
     public static BaseApp instance()
     {
@@ -25,13 +24,5 @@ public class BaseApp extends Application {
     public void onCreate() {
         mInstance = this;
         super.onCreate();
-    }
-
-    public int getSensorDuration() {
-        return mSensorDuration;
-    }
-
-    public void setSensorDuration(int sensorDuration) {
-        this.mSensorDuration = sensorDuration;
     }
 }

@@ -2,8 +2,6 @@ package com.natatometry.videocapture;
 
 import android.annotation.TargetApi;
 import android.app.Activity;
-import android.content.pm.PackageManager;
-import android.support.v4.app.ActivityCompat;
 import android.util.Size;
 import android.view.Surface;
 
@@ -24,21 +22,21 @@ public class CameraUtil {
         return choices[choices.length - 1];
     }
 
-    public static boolean shouldShowRequestPermissionRationale(Activity parentActivity, String[] permissions) {
-        for (String permission : permissions) {
-            if (parentActivity.shouldShowRequestPermissionRationale(permission)) {
-                return true;
-            }
-        }
-        return false;
-    }
+//    public static boolean shouldShowRequestPermissionRationale(Activity parentActivity, String[] permissions) {
+//        for (String permission : permissions) {
+//            if (parentActivity.shouldShowRequestPermissionRationale(permission)) {
+//                return true;
+//            }
+//        }
+//        return false;
+//    }
 
     public static boolean hasPermissionsGranted(Activity context, String[]permissions) {
         for (String permission : permissions) {
-            if (ActivityCompat.checkSelfPermission(context, permission)
-                    != PackageManager.PERMISSION_GRANTED) {
-                return false;
-            }
+//            if (ActivityCompat.checkSelfPermission(context, permission)
+//                    != PackageManager.PERMISSION_GRANTED) {
+//                return false;
+//            }
         }
         return true;
     }

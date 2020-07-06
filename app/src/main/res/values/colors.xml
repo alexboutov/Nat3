@@ -7,4 +7,5 @@
     <color name="kprogresshud_default_color">#b1000000</color>
     <color name="kprogresshud_grey_color">#449E9E9E</color>
     <color name="layout_border_color">#FF111111</color>
+    <color name="bgBottomNavigation">#3F51B5</color>
 </resources>

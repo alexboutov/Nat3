@@ -14,4 +14,7 @@
     <string name="group_owner_text">"Am I the Group Owner? "</string>
     <string name="label_me">ME</string>
     <string name="label_peers">PEERS</string>
+    <string name="checkbox1">CONNECTED</string>
+    <string name="checkbox2">RUNNING</string>
+    <string name="BLD">0.00.0</string>
 </resources>

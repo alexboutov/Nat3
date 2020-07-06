@@ -19,7 +19,6 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
-import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
@@ -27,19 +26,21 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.support.annotation.NonNull;
-import android.support.design.widget.BottomNavigationView;
-import android.support.design.widget.CoordinatorLayout;
-import android.support.v4.app.DialogFragment;
-import android.support.v7.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import androidx.annotation.RequiresApi;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.fragment.app.DialogFragment;
+import androidx.appcompat.app.AppCompatActivity;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
@@ -47,6 +48,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
@@ -59,32 +61,26 @@ import com.baoyz.swipemenulistview.SwipeMenuItem;
 import com.baoyz.swipemenulistview.SwipeMenuListView;
 import com.kaopiz.kprogresshud.KProgressHUD;
 import com.natatometry.sensorcapture.NataDataCollectService;
-import com.natatometry.sensorcapture.SensorCaptureActivity;
 import com.natatometry.sensorcapture.SensorCaptureSettings;
 import com.natatometry.utils.DirectoryDelete;
 import com.natatometry.videocapture.VideoRecorderActivity;
 import com.natatometry.videoplayback.NatatometryVideoPlaybackActivity;
-import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 import com.sporttech.videosensorplayback.VideoPlaybackActivity;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.log4j.Logger;
-import org.apache.log4j.chainsaw.Main;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
 public class MainActivity extends AppCompatActivity
         implements PeerDevComm.PeerConnStateListener, PeerDevComm.PeerMsgListener, PeerDevComm.PeerDevStateListener,
-        NataDataCollectService.NataDataCollectListener {
+        NataDataCollectService.NataDataCollectListener, PopupMenu.OnMenuItemClickListener {
 
     private final Logger mLog = Logger.getLogger(MainActivity.class);
 
@@ -96,6 +92,7 @@ public class MainActivity extends AppCompatActivity
     private View mSensorCaptureStatusIcon;
     private MenuItem mStopSensorButton;
     private MenuItem mBtActionButton;
+    private MenuItem mSensorSettingsButton;
     private KProgressHUD mHud;
     private KProgressHUD mBtCommHud;
     private ArrayList<String> mFileRootNames;
@@ -112,7 +109,7 @@ public class MainActivity extends AppCompatActivity
     private NataDataCollectService mDataCollSvc;
     private int mDuration;
     private PowerManager.WakeLock mWakeLock;
-    public static boolean mDataCollectionActive;
+    private boolean mDataCollectionActive;
     private WifiBroadcastReceiver mWifiBroadcastRcvr;
     private final int FILE_XFER_LINES_PER_CHUNK = 10;
     private final int REQUEST_ENABLE_BT = 1;
@@ -154,12 +151,15 @@ public class MainActivity extends AppCompatActivity
         mBtActionButton = nav_Menu.findItem(R.id.bt_action);
         if (mBtActionButton != null)
             mBtActionButton.setVisible(false);
+        mSensorSettingsButton= nav_Menu.findItem(R.id.sensor_settings_action);
+        if (mSensorSettingsButton != null)
+            mSensorSettingsButton.setVisible(false);
 
         mFileRootNames = new ArrayList<>();
         mFileDispNames = new ArrayList<>();
         mActivity = MainActivity.this;
         mIsVideoDevice = BuildConfig.FLAVOR.equals("video");
-        mDataCollectionActive = false;
+        setDataCollectState(false);
 
         String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
         mAuthorized = false;
@@ -242,27 +242,7 @@ public class MainActivity extends AppCompatActivity
                             }
                             return true;
                         case R.id.action_delete_all:
-                            AlertDialog.Builder builder;
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
-                            } else {
-                                builder = new AlertDialog.Builder(MainActivity.this);
-                            }
-                            builder.setTitle("Delete All Data Files?")
-                                    .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            DirectoryDelete.deleteDirectoryFiles(Constants.DATA_DIR);
-                                            if ((mFileListAdapter != null) && getFileNames())
-                                                mFileListAdapter.notifyDataSetChanged();
-                                        }
-                                    })
-                                    .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
-                                        public void onClick(DialogInterface dialog, int which) {
-                                        }
-                                    })
-                                    .setIcon(android.R.drawable.ic_dialog_alert)
-                                    .show();
-
+                            deleteAllSensorData();
                             return true;
                         case R.id.action_stop_sensor_capture:
                             PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_CMD);
@@ -271,7 +251,7 @@ public class MainActivity extends AppCompatActivity
                             SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
                             String btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
 
-                            builder = new AlertDialog.Builder(MainActivity.this);
+                            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
                             final EditText edittext = new EditText(MainActivity.this);
                             edittext.setText(btDevAddr);
                             builder.setMessage("Sensor Device Bluetooth Address");
@@ -308,7 +288,13 @@ public class MainActivity extends AppCompatActivity
                             builder.show();
 
                             return true;
-
+                        case R.id.sensor_settings_action:
+                                PopupMenu popup = new PopupMenu(MainActivity.this, findViewById(R.id.sensor_settings_action));
+                                popup.setOnMenuItemClickListener(MainActivity.this);
+                                MenuInflater inflater = popup.getMenuInflater();
+                                inflater.inflate(R.menu.sensor_dev_settings_menu, popup.getMenu());
+                                popup.show();
+                            return true;
                     }
                     return false;
                 }
@@ -517,30 +503,11 @@ public class MainActivity extends AppCompatActivity
                 public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                     switch (item.getItemId()) {
                         case R.id.action_set_heading:
-                            final SensorCaptureSettings scs = new SensorCaptureSettings();
-
-                            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-                            final EditText input = new EditText(MainActivity.this);
-                            input.setInputType(InputType.TYPE_CLASS_NUMBER);
-                            input.setRawInputType(Configuration.KEYBOARD_12KEY);
-                            input.setText(String.format("%d", scs.getHeadingSetting()));
-                            builder.setView(input);
-                            builder.setTitle("Set Pool Heading");
-                            builder.setMessage("0 to 359")
-                                    .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            scs.setHeadingSetting(Integer.parseInt(input.getText().toString()));
-                                        }
-                                    })
-                                    .setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
-                                        public void onClick(DialogInterface dialog, int which) {
-                                        }
-                                    })
-                                    .setIcon(android.R.drawable.ic_dialog_alert)
-                                    .show();
+                            setSensorDevHeading();
                             return true;
 
                         case R.id.action_delete_all:
+                            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
                             builder = new AlertDialog.Builder(MainActivity.this);
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                 builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
@@ -761,6 +728,21 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    @Override
+    public boolean onMenuItemClick(MenuItem item) {
+        // Handle presses on the action bar items
+        switch (item.getItemId()) {
+            case R.id.delete_all_sensor_data:
+                deleteAllSensorData();
+                return true;
+            case R.id.set_sd_heading:
+                setSensorDevHeading();
+                return true;
+            default:
+                return super.onOptionsItemSelected(item);
+        }
+    }
+
     private void dispCommState()
     {
 //        new Thread() {
@@ -788,6 +770,8 @@ public class MainActivity extends AppCompatActivity
                                 mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);
                                 if (mStopSensorButton != null)
                                     mStopSensorButton.setVisible(true);
+                                if (mSensorSettingsButton != null)
+                                    mSensorSettingsButton.setVisible(false);
                             }
                             else {
                                 if (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE)
@@ -797,6 +781,8 @@ public class MainActivity extends AppCompatActivity
 
                                 if (mStopSensorButton != null)
                                     mStopSensorButton.setVisible(false);
+                                if (mSensorSettingsButton != null)
+                                    mSensorSettingsButton.setVisible(true);
                             }
                         }
                     }
@@ -963,7 +949,7 @@ public class MainActivity extends AppCompatActivity
                 }
             });
         } else if (cmd.equals(Constants.START_SENSORS_CMD)) {
-            mDataCollectionActive = true;
+            setDataCollectState(true);
             PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
             runOnUiThread(new Runnable() {
                 public void run() {
@@ -988,7 +974,7 @@ public class MainActivity extends AppCompatActivity
         } else if (cmd.equals(Constants.SENSOR_CAPTURE_STOP_CMD)){
             doStopSensorCollection();
             PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_RESP);
-        } else if  (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
+        } else if (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
             PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_BUSY);
         }
     }
@@ -1031,7 +1017,7 @@ public class MainActivity extends AppCompatActivity
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                mDataCollectionActive = false;
+                setDataCollectState(false);
                 mDataCollSvc.stopCollection();
                 mSensorStopButton.setVisibility(View.INVISIBLE);
                 mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
@@ -1076,6 +1062,8 @@ public class MainActivity extends AppCompatActivity
                             mStopSensorButton.setVisible(false);
                         if (mBtActionButton != null)
                             mBtActionButton.setVisible(true);
+                        if (mSensorSettingsButton != null)
+                            mSensorSettingsButton.setVisible(false);
                     }
                 } else {
                     mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
@@ -1084,12 +1072,16 @@ public class MainActivity extends AppCompatActivity
                             mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);
                             if (mStopSensorButton != null)
                                 mStopSensorButton.setVisible(true);
+                            if (mSensorSettingsButton != null)
+                                mSensorSettingsButton.setVisible(false);
                         } else {
                             mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
                             if (mStopSensorButton != null)
                                     mStopSensorButton.setVisible(false);
                             if (mBtActionButton != null)
                                 mBtActionButton.setVisible(false);
+                            if (mSensorSettingsButton != null)
+                                mSensorSettingsButton.setVisible(true);
                         }
                     }
                 }
@@ -1119,11 +1111,11 @@ public class MainActivity extends AppCompatActivity
         mActivity.startActivity(myIntent);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     private boolean getFileNames() {
         /* get the list of files in the data directory; use display name if it exists */
         File dir = new File(Constants.DATA_DIR);
         if (dir.exists()) {
-            /* delete any files in the log directory */
             File[] fileList = dir.listFiles();
             mFileDispNames.clear();
             mFileRootNames.clear();
@@ -1132,6 +1124,8 @@ public class MainActivity extends AppCompatActivity
                 if (FilenameUtils.getExtension(file.getName()).equals("mp4"))
                     mFileRootNames.add(FilenameUtils.getBaseName(file.getName()));
             }
+
+            mFileRootNames.sort(String::compareToIgnoreCase);
 
             for (String fileRootName : mFileRootNames) {
                 String sensorDataFile = String.format("%s.csv", fileRootName);
@@ -1145,6 +1139,11 @@ public class MainActivity extends AppCompatActivity
             mFileRootNames.clear();
             return false;
         }
+    }
+
+    private void setDataCollectState(boolean state) {
+        mDataCollectionActive = state;
+        PeerDevComm.instance().notifySensorStateChange(mDataCollectionActive);
     }
 
     public static class PlaybackInputDialog extends DialogFragment {
@@ -1281,5 +1280,61 @@ public class MainActivity extends AppCompatActivity
                 toneGen1.release();
             }, duration + 50);
         }
+    }
+
+    private void deleteAllSensorData()
+    {
+        AlertDialog.Builder builder;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
+        } else {
+            builder = new AlertDialog.Builder(MainActivity.this);
+        }
+        builder.setTitle("Delete All Data Files on Sensor Device?")
+                .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which)
+                    {
+                        if (mIsVideoDevice) {
+                            PeerDevComm.instance().sendMsg(Constants.DEL_SENSOR_DATA);
+                        } else {
+                            DirectoryDelete.deleteDirectoryFiles(Constants.DATA_DIR);
+                            if ((mFileListAdapter != null) && getFileNames())
+                                mFileListAdapter.notifyDataSetChanged();
+                        }
+                    }
+                })
+                .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                    }
+                })
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .show();
+    }
+
+    private void setSensorDevHeading()
+    {
+        final SensorCaptureSettings scs = new SensorCaptureSettings();
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+        final EditText input = new EditText(MainActivity.this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setRawInputType(Configuration.KEYBOARD_12KEY);
+        input.setText(String.format("%d", scs.getHeadingSetting()));
+        builder.setView(input);
+        builder.setTitle("Set Pool Heading");
+        builder.setMessage("0 to 359")
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        scs.setHeadingSetting(Integer.parseInt(input.getText().toString()));
+                        if (mIsVideoDevice)
+                            PeerDevComm.instance().sendMsg(Constants.SET_SENSOR_DEV_HEADING + ":" + scs.getHeadingSetting());
+                    }
+                })
+                .setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                    }
+                })
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .show();
     }
 }

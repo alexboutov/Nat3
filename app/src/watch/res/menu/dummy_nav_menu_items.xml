@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/action_record"
+        android:title="Record"
+        android:icon="@drawable/ic_video_cam_icon" />
+    <item android:id="@+id/action_stop_sensor_capture"
+        android:title="Stop Sensor"
+        android:icon="@drawable/ic_swimmer_icon" />
+    <item android:id="@+id/bt_action"
+        android:title="Connect BT"
+        android:icon="@drawable/bt_icon" />
+    <item android:id="@+id/sensor_settings_action"
+        android:title="Config SD"
+        android:icon="@drawable/ic_settings" />
+
+</menu>

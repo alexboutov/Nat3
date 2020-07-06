@@ -3,6 +3,10 @@
 .idea/tasks.xml
 .idea/vcs.xml
 .idea/workspace.xml
+.idea/compiler.xml
+.idea/encodings.xml
+.idea/imageAssetSettings.xml
+.idea/caches/*
 .gradle/
 build/
 local.properties
@@ -55,3 +59,4 @@ Thumbs.db
 .idea/dataSources.ids
 app/libs/
 app/lint.xml
+/.idea/codeStyles/Project.xml

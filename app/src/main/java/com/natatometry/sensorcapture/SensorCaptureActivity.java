@@ -90,7 +90,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		mDuration = getIntent().getIntExtra(DURATION_EXTRA, 0);
 
 		PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sensors");
+		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "Sensors");
 	}
 
 	@Override

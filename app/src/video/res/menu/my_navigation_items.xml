@@ -1,14 +1,17 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/action_delete_all"
-        android:title="Delete All"
+        android:title="Delete"
         android:icon="@drawable/ic_delete_icon" />
     <item android:id="@+id/action_record"
         android:title="Record"
         android:icon="@drawable/ic_video_cam_icon" />
     <item android:id="@+id/action_stop_sensor_capture"
-        android:title="Stop Sensor"
+        android:title="Stop SD"
         android:icon="@drawable/ic_swimmer_icon" />
     <item android:id="@+id/bt_action"
-        android:title="Connect BT"
+        android:title="Connect"
         android:icon="@drawable/bt_icon" />
+    <item android:id="@+id/sensor_settings_action"
+        android:title="SD Settings"
+        android:icon="@drawable/ic_settings" />
 </menu>

@@ -21,7 +21,7 @@ import java.io.IOException;
  * Created by Keller Office on 3/21/2017.
  */
 
-public class PeerDevComm {
+public class PeerDevComm implements SensorStatusListener {
 
     private final Logger mLog = Logger.getLogger(PeerDevComm.class);
 
@@ -42,6 +42,7 @@ public class PeerDevComm {
     private boolean mIsClientDevice;
     private boolean mReconnecting;
     private String mServerBtDevAddr;
+    private boolean mSensorActive;
 
     private PdcCommStatus mCommStatus;
     private PdcDevStatus mPeerDevStatus;
@@ -187,6 +188,11 @@ public class PeerDevComm {
         return mReconnecting;
     }
 
+    @Override
+    public void notifySensorStateChange(boolean sensorState) {
+        mSensorActive = sensorState;
+    }
+
     /* https://stackoverflow.com/questions/6700802/android-timer-updating-a-textview-ui */
     public class TaskScheduler extends Handler {
         private ArrayMap<Runnable,Runnable> tasks = new ArrayMap<>();
@@ -216,19 +222,6 @@ public class PeerDevComm {
             Runnable removed = tasks.remove(task);
             if (removed!=null) removeCallbacks(removed);
         }
-    }
-
-    public interface PeerConnStateListener {
-        public void notifyCommStateChange(PdcCommStatus newStatus);
-    }
-
-    public interface PeerDevStateListener {
-        public void notifyPeerDevStateChange(PdcDevStatus peerDevState);
-    }
-
-    public interface PeerMsgListener {
-        public void receivePeerMsg(String msg);
-        public void receivePeerData(byte[] data, int len);
     }
 
     /** Defines callbacks for service binding, passed to bindService() */
@@ -363,7 +356,7 @@ public class PeerDevComm {
                             mPeerDevStatus = PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
                             mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
                         }
-                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (MainActivity.mDataCollectionActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
+                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (mSensorActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
                     } else if (message.contains(Constants.HEARTBEAT_RESP)) {
                         mHeartbeatCounter = 0;
 
@@ -381,5 +374,18 @@ public class PeerDevComm {
                 }
             }
         }
+    }
+
+    public interface PeerConnStateListener {
+        public void notifyCommStateChange(PdcCommStatus newStatus);
+    }
+
+    public interface PeerDevStateListener {
+        public void notifyPeerDevStateChange(PdcDevStatus peerDevState);
+    }
+
+    public interface PeerMsgListener {
+        public void receivePeerMsg(String msg);
+        public void receivePeerData(byte[] data, int len);
     }
 }

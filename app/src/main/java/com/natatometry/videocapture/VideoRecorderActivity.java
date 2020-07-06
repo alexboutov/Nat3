@@ -19,8 +19,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
-import android.support.annotation.NonNull;
-import android.support.annotation.StringRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import android.util.Range;
 import android.util.Size;
 import android.view.Gravity;
@@ -29,6 +29,7 @@ import android.view.TextureView;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Chronometer;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
@@ -36,7 +37,6 @@ import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
-import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
 
 import org.apache.log4j.Logger;
 
@@ -65,6 +65,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     private Calendar mStartTime;
     private RecordingState mRecordingState = RecordingState.NOT_RECORDING;
 
+    private TextView mSensorDevStartedText;
     private TextureView mCameraLayout;
     private CameraDevice mCameraDevice;
     private CameraCaptureSession mPreviewSession;
@@ -91,6 +92,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
 
         mCameraLayout = (TextureView) findViewById(R.id.video_recorder_texture);
         mCamera2Listener = this;
+        mSensorDevStartedText = findViewById(R.id.sd_started_text);
 
         mStartRecordButton = (Button) findViewById(R.id.start_video_rec_button);
         mStartRecordButton.setOnClickListener(new View.OnClickListener() {
@@ -189,6 +191,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         if (msg.equals(Constants.START_SENSORS_ACK)) {
             runOnUiThread(new Runnable() {
                 public void run() {
+                    mSensorDevStartedText.setVisibility(View.INVISIBLE);
                     Toast myToast = Toast.makeText(VideoRecorderActivity.this, "Sensor Collection Started", Toast.LENGTH_LONG);
                     myToast.setGravity(Gravity.CENTER, 0, 0);
                     myToast.show();

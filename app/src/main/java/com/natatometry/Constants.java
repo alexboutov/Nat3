@@ -39,6 +39,8 @@ public class Constants {
     public static final String SENSOR_ACTIVE = "ACTIVE";
     public static final String SENSOR_NOT_ACTIVE = "NOT_ACTIVE";
     public static final String BT_DEV_NAME = "NAT_SENSOR_DEV";
+    public static final String DEL_SENSOR_DATA = "DEL_SENSOR_DATA";
+    public static final String SET_SENSOR_DEV_HEADING = "SET_SENSOR_DEV_HEADING";
 
     public static void init(Context context) {
         File sdCard = Environment.getExternalStorageDirectory();

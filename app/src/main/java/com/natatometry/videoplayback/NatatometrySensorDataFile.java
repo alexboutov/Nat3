@@ -1,7 +1,7 @@
 package com.natatometry.videoplayback;
 
 import android.graphics.Color;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.widget.TextView;
 
 import com.natatometry.Constants;
@@ -163,7 +163,7 @@ public class NatatometrySensorDataFile extends SensorDataFile {
         /* use regression to find the slope and intercept for the velocity data we are interested in */
         SimpleRegression simpleRegression = new SimpleRegression();
         for (SensorDataModel rawData : mRawDataList) {
-            if ((rawData.timestamp > startTime) && (rawData.timestamp < stopTime)) {
+            if (((rawData.timestamp > startTime) && (rawData.timestamp < stopTime)) || (stopTime == 0)) {
                 //should timestamp here be based on duration times instead of data capture times?
                 simpleRegression.addData(rawData.timestamp, ((forward) ? rawData.velocity : -rawData.velocity));
             }

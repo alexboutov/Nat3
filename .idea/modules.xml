@@ -2,10 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/AndroidStudioProjects-natatometryapp.iml" filepath="$PROJECT_DIR$/AndroidStudioProjects-natatometryapp.iml" group="natatometryapp" />
-      <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
-      <module fileurl="file://$PROJECT_DIR$/natatometryapp.iml" filepath="$PROJECT_DIR$/natatometryapp.iml" group="natatometryapp" />
-      <module fileurl="file://$PROJECT_DIR$/app/natatometryapp-app.iml" filepath="$PROJECT_DIR$/app/natatometryapp-app.iml" group="natatometryapp/app" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/NatatometryApp.iml" filepath="$PROJECT_DIR$/.idea/modules/NatatometryApp.iml" group="NatatometryApp" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/modules/app/app.iml" filepath="$PROJECT_DIR$/.idea/modules/app/app.iml" group="NatatometryApp/app" />
     </modules>
   </component>
 </project>
