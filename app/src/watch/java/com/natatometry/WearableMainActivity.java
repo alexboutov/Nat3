@@ -137,7 +137,7 @@ public class WearableMainActivity extends WearableActivity implements
         PeerDevComm.instance().setMsgListener(WearableMainActivity.this);
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "Sensors");
+        mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "NatApp:wakelogtag");
     }
 
     @Override

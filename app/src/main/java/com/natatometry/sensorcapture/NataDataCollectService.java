@@ -12,6 +12,8 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
+import android.os.PowerManager;
+
 import androidx.core.app.NotificationCompat;
 
 import org.apache.log4j.Logger;
@@ -34,7 +36,7 @@ public class NataDataCollectService extends Service {
     private AllSensorEventListener mSensorEventListener;
     private NataDataCollectListener mDataCollectListener;
     private HandlerThread mSensorThread;
-    private Handler mHandler;
+//    private Handler mHandler;
     private String mSensorDataFilePath;
     private StringBuilder mSensorDataSb;
 
@@ -74,6 +76,10 @@ public class NataDataCollectService extends Service {
                 .setSmallIcon(android.R.color.transparent)
                 .build();
         startForeground(101,  notification);
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        PowerManager.WakeLock wakelock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getClass().getCanonicalName());
+        wakelock.acquire();
 
         return START_STICKY;
     }
@@ -152,16 +158,18 @@ public class NataDataCollectService extends Service {
             elapsedLinearAccelerationNanoSeconds = 0;
 
             /* https://stackoverflow.com/questions/3286815/sensoreventlistener-in-separate-thread */
-            mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
-            mSensorThread.start();
-            mHandler = new Handler(mSensorThread.getLooper());
+//            mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
+//            mSensorThread.start();
+//            mHandler = new Handler(mSensorThread.getLooper());
 
             SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
+            int maxReportLatencyUs = 500000; //0.5 sec
+            int sampleRate = 200; //200 Hz
 
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_NORMAL, mHandler);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
+            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
         }
 
         public void stop() {
@@ -186,6 +194,7 @@ public class NataDataCollectService extends Service {
             }
         }
 
+        @Override
         public void onSensorChanged(SensorEvent se) {
             Sensor sensor = se.sensor;
             float P = 0.0f;

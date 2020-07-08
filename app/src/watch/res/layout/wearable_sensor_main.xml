@@ -8,7 +8,8 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity"
     tools:deviceIds="wear"
-    android:padding="@dimen/box_inset_layout_padding">
+    android:padding="@dimen/box_inset_layout_padding"
+    android:keepScreenOn="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/frameLayout"
