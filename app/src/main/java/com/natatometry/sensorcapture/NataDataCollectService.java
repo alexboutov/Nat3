@@ -36,7 +36,7 @@ public class NataDataCollectService extends Service {
     private AllSensorEventListener mSensorEventListener;
     private NataDataCollectListener mDataCollectListener;
     private HandlerThread mSensorThread;
-//    private Handler mHandler;
+    private Handler mHandler;
     private String mSensorDataFilePath;
     private StringBuilder mSensorDataSb;
 
@@ -86,10 +86,10 @@ public class NataDataCollectService extends Service {
 
     private final IBinder mBinder = new LocalBinder();
 
-    public void startCollection(String filePath) {
+    public void startCollection(String filePath, boolean useBatched) {
         mSensorDataFilePath = filePath;
         mSensorEventListener = new AllSensorEventListener();
-        mSensorEventListener.init();
+        mSensorEventListener.init(useBatched);
     }
 
     public void stopCollection() {
@@ -136,7 +136,7 @@ public class NataDataCollectService extends Service {
         int mWriteLoc;
         int mBufSize;
 
-        public void init() {
+        public void init(boolean useBatched) {
             mSensorDataSb = new StringBuilder();
             mLastAccelerometerSet = false;
             mLastMagnetometerSet = false;
@@ -157,19 +157,27 @@ public class NataDataCollectService extends Service {
 //            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
             elapsedLinearAccelerationNanoSeconds = 0;
 
-            /* https://stackoverflow.com/questions/3286815/sensoreventlistener-in-separate-thread */
-//            mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
-//            mSensorThread.start();
-//            mHandler = new Handler(mSensorThread.getLooper());
-
             SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
-            int maxReportLatencyUs = 500000; //0.5 sec
-            int sampleRate = 200; //200 Hz
 
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), Math.round(1000f/sampleRate)*1000, maxReportLatencyUs);
+            if (useBatched) {
+                int maxReportLatencyUs = 500000; //0.5 sec
+                int sampleRate = 200; //200 Hz
+
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
+            } else {
+                /* https://stackoverflow.com/questions/3286815/sensoreventlistener-in-separate-thread */
+                mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
+                mSensorThread.start();
+                mHandler = new Handler(mSensorThread.getLooper());
+
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_NORMAL, mHandler);
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+            }
         }
 
         public void stop() {

@@ -985,7 +985,7 @@ public class MainActivity extends AppCompatActivity
                     } else {
                         mSensorStopButton.setVisibility(View.VISIBLE);
                     }
-                    mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName);
+                    mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName, false);
                     mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);
                 }
             });
@@ -1054,6 +1054,10 @@ public class MainActivity extends AppCompatActivity
             mDataCollSvc = ((NataDataCollectService.LocalBinder) binder).getService();
             mDataCollSvc.setListener(MainActivity.this);
             mLog.debug("Connected to Natatometery Data Collection Service");
+
+            //for testing sensor
+//            mSensorStopButton.setVisibility(View.VISIBLE);
+//            mDataCollSvc.startCollection(Constants.DATA_DIR + "/test.csv", false);
         }
 
         public void onServiceDisconnected(ComponentName className)

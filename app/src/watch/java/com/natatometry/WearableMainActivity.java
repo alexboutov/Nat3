@@ -372,7 +372,7 @@ public class WearableMainActivity extends WearableActivity implements
                         mSensorStopButton.setEnabled(true);
                     }
                     mSensorStartButton.setEnabled(false);
-                    mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName);
+                    mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName, true);
                     mSensorStartedCheckbox.setChecked(true);
                 }
             });

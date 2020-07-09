@@ -90,8 +90,8 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 		mDuration = getIntent().getIntExtra(DURATION_EXTRA, 0);
 
 		PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "Sensors");
-	}
+		mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "NatApp:Sensors");
+}
 
 	@Override
 	public void onResume() {
@@ -154,7 +154,7 @@ public class SensorCaptureActivity extends Activity implements PeerDevComm.PeerM
 						mSensorStopButton.setVisibility(View.VISIBLE);
 					}
 
-					mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName);
+					mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName, false);
 				}
 			});
 		} else if (cmd.equals(Constants.SENSOR_DEV_CHECK)){
