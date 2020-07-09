@@ -242,7 +242,27 @@ public class MainActivity extends AppCompatActivity
                             }
                             return true;
                         case R.id.action_delete_all:
-                            deleteAllSensorData();
+                            AlertDialog.Builder builder;
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                builder = new AlertDialog.Builder(MainActivity.this, android.R.style.Theme_Material_Dialog_Alert);
+                            } else {
+                                builder = new AlertDialog.Builder(MainActivity.this);
+                            }
+                            builder.setTitle("Delete All Data Files?")
+                                    .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            DirectoryDelete.deleteDirectoryFiles(Constants.DATA_DIR);
+                                            if ((mFileListAdapter != null) && getFileNames())
+                                                mFileListAdapter.notifyDataSetChanged();
+                                        }
+                                    })
+                                    .setNegativeButton(android.R.string.no, new DialogInterface.OnClickListener() {
+                                        public void onClick(DialogInterface dialog, int which) {
+                                        }
+                                    })
+                                    .setIcon(android.R.drawable.ic_dialog_alert)
+                                    .show();
+
                             return true;
                         case R.id.action_stop_sensor_capture:
                             PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_CMD);
@@ -251,7 +271,7 @@ public class MainActivity extends AppCompatActivity
                             SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
                             String btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
 
-                            AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+                            builder = new AlertDialog.Builder(MainActivity.this);
                             final EditText edittext = new EditText(MainActivity.this);
                             edittext.setText(btDevAddr);
                             builder.setMessage("Sensor Device Bluetooth Address");
