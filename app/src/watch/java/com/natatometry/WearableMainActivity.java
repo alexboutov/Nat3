@@ -107,7 +107,7 @@ public class WearableMainActivity extends WearableActivity implements
 
             @Override
             public void onClick(View view) {
-                mDataCollSvc.startCollection(Constants.DATA_DIR + "/sensor_test.csv");
+                mDataCollSvc.startCollection(Constants.DATA_DIR + "/sensor_test.csv", false);
                 mSensorStartedCheckbox.setChecked(true);
                 mSensorStartButton.setEnabled(false);
                 mSensorStopButton.setEnabled(true);
