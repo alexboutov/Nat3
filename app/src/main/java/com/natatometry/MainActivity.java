@@ -118,6 +118,10 @@ public class MainActivity extends AppCompatActivity
 
     private boolean mAuthorized;
     private String[] mValidAndroidIds = {
+            "e8592ff02a4806ea",     // S9  Cemal
+            "41551105ca6c7b62",     // S9  Cemal
+            "006d2423284cf6eb",     // S8
+            "ad92bdef46df1c2e",     // S10
             "2a9f98389f742136",     // Matt Samsung Phone - Sensor Device
             "8f925fd88702ea1a",     // Matt Samsung Tablet - Video Device
             "9b683c820625d6b1",     // AB - Galaxy S6 Edge+  My Fourth App Android 7.0

@@ -41,21 +41,26 @@ public class Constants {
     public static final String BT_DEV_NAME = "NAT_SENSOR_DEV";
     public static final String DEL_SENSOR_DATA = "DEL_SENSOR_DATA";
     public static final String SET_SENSOR_DEV_HEADING = "SET_SENSOR_DEV_HEADING";
+    public static final String SET_SENSOR_FILTER_ALPHA = "SET_SENSOR_FILTER_ALPHA";
+    public static final String SET_ACCELERATION_THRESHOLD = "SET_ACCELERATION_THRESHOLD";
 
     public static void init(Context context) {
-        File sdCard = Environment.getExternalStorageDirectory();
+/*        File sdCard = Environment.getExternalStorageDirectory();
         if (sdCard != null)
             Constants.APP_DIR_ABSOLUTE_PATH = sdCard.getAbsolutePath() + File.separator + "Android/data/com.natatometry";
         else
-            Constants.APP_DIR_ABSOLUTE_PATH = "Android/data/com.natatometry";
+            // Constants.APP_DIR_ABSOLUTE_PATH = "Android/data/com.natatometry";*/
+        Constants.APP_DIR_ABSOLUTE_PATH = String.valueOf(Environment.getExternalStorageDirectory());
         File dir = new File (Constants.APP_DIR_ABSOLUTE_PATH);
-        if (!dir.exists()) /* create directory if it doesn't already exist */
+        if (!dir.exists()) /* create directory if it doesn't already exist */ {
             dir.mkdirs();
+        }
 
         Constants.DATA_DIR = Constants.APP_DIR_ABSOLUTE_PATH + File.separator + "data";
         dir = new File (Constants.DATA_DIR);
-        if (!dir.exists())
+        if (!dir.exists()) {
             dir.mkdirs();
+        }
 
         String ssid = getCurrentSsid(context);
         if (ssid == null)
