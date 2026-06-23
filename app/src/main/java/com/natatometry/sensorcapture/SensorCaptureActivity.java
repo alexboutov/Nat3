@@ -12,8 +12,8 @@ import android.os.PowerManager;
 import android.view.View;
 import android.widget.TextView;
 
-import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
-import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
+import com.agik.swipe_button.Controller.OnSwipeCompleteListener;
+import com.agik.swipe_button.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;

@@ -53,8 +53,8 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
-import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
-import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
+import com.agik.swipe_button.Controller.OnSwipeCompleteListener;
+import com.agik.swipe_button.View.Swipe_Button_View;
 import com.baoyz.swipemenulistview.SwipeMenu;
 import com.baoyz.swipemenulistview.SwipeMenuCreator;
 import com.baoyz.swipemenulistview.SwipeMenuItem;

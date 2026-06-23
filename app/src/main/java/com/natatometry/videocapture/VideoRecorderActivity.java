@@ -32,8 +32,8 @@ import android.widget.Chronometer;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.agik.AGIKSwipeButton.Controller.OnSwipeCompleteListener;
-import com.agik.AGIKSwipeButton.View.Swipe_Button_View;
+import com.agik.swipe_button.Controller.OnSwipeCompleteListener;
+import com.agik.swipe_button.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
