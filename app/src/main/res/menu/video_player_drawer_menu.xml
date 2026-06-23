@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!--https://stackoverflow.com/questions/32967513/how-to-add-checkbox-to-material-navigation-drawer-->
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/nav_vp_settings"
+            android:icon="@drawable/ic_settings_black_24dp"
+            android:title="Settings" />
+
+        <item
+            android:title="Pitch"
+            android:id="@+id/nav_vp_pitch"
+            app:actionLayout="@layout/widget_check" />
+
+        <item
+            android:title="Roll"
+            android:id="@+id/nav_vp_roll"
+            app:actionLayout="@layout/widget_check" />
+
+        <item
+            android:title="Acceler"
+            android:id="@+id/nav_vp_accel"
+            app:actionLayout="@layout/widget_check" />
+
+        <item
+            android:title="Deceler"
+            android:id="@+id/nav_vp_decel"
+            app:actionLayout="@layout/widget_check" />
+
+        <item
+            android:title="Plpf"
+            android:id="@+id/nav_vp_plpf"
+            app:actionLayout="@layout/widget_check" />
+
+        <item
+            android:title="Threshold+"
+            android:id="@+id/nav_vp_threshold_plus"
+            app:actionLayout="@layout/widget_check" />
+
+
+        <item
+            android:title="Threshold-"
+            android:id="@+id/nav_vp_threshold_minus"
+            app:actionLayout="@layout/widget_check" />
+
+
+
+        <item
+            android:title="Velocity"
+            android:id="@+id/nav_vp_vel"
+            app:actionLayout="@layout/widget_check" />
+
+        <item
+            android:title="Adjust Sync"
+            android:id="@+id/nav_vp_adj_sync"
+            android:icon="@drawable/ic_build_black_24dp"
+            app:actionLayout="@layout/widget_switch" />
+
+        <item
+            android:title="Sync Offset"
+            android:id="@+id/nav_vp_sync_offset"
+            android:icon="@drawable/ic_code_black_24dp"
+            app:actionLayout="@layout/widget_text_edit" />
+
+        <item
+            android:title="Zoom Vert"
+            android:id="@+id/nav_vp_vert_scale"
+            android:icon="@drawable/ic_zoom_icon"
+            app:actionLayout="@layout/widget_seekbar" />
+
+        <item
+            android:title="Zoom Horiz"
+            android:id="@+id/nav_vp_horiz_scale"
+            android:icon="@drawable/ic_zoom_icon"
+            app:actionLayout="@layout/widget_seekbar" />
+
+        <item
+            android:title="Vel Peak Adj"
+            android:id="@+id/nav_vp_vel_scale"
+            android:icon="@drawable/ic_zoom_icon"
+            app:actionLayout="@layout/widget_seekbar"
+            android:visible="false"/>
+
+        <item
+            android:title="Smooth Vel"
+            android:id="@+id/nav_vp_vel_mov_avg"
+            android:icon="@drawable/ic_smooth_icon"
+            app:actionLayout="@layout/widget_seekbar"
+            android:visible="false"/>
+
+        <item
+            android:title="Smooth Accel"
+            android:id="@+id/nav_vp_accel_mov_avg"
+            android:icon="@drawable/ic_smooth_icon"
+            app:actionLayout="@layout/widget_seekbar"
+            android:visible="false"/>
+
+        <item
+            android:title="Stroke Rate"
+            android:id="@+id/nav_vp_sr"
+            android:icon="@drawable/ic_sr_icon"
+            app:actionLayout="@layout/widget_switch"
+            android:visible="false"/>
+
+        <item
+            android:title="Swim Start/Stop"
+            android:id="@+id/nav_vp_nat_swim_start_stop"
+            android:icon="@drawable/ic_sr_icon"
+            app:actionLayout="@layout/widget_switch"
+            android:visible="false"/>
+
+        <item
+            android:title="Swim Direction"
+            android:id="@+id/nav_vp_swim_direction"
+            android:icon="@drawable/ic_sr_icon"
+            app:actionLayout="@layout/widget_radio_buttons"
+            android:visible="false"/>
+
+        <item
+            android:id="@+id/nav_vp_export_data"
+            android:icon="@drawable/ic_export_icon"
+            app:actionLayout="@layout/widget_button"
+            android:visible="false"/>
+
+    </group>
+</menu>
