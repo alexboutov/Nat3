@@ -37,8 +37,8 @@ android {
     defaultConfig {
         applicationId "com.natatometry.natatometryapp"
         minSdkVersion 24
-        targetSdkVersion 26
-        compileSdkVersion 28
+        targetSdkVersion 33
+        compileSdkVersion 33
         versionCode _versionCode
         versionName _versionName
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
@@ -46,8 +46,6 @@ android {
     }
     productFlavors {
         sensor {
-            // Assigns this product flavor to the "version" flavor dimension.
-            // This property is optional if you are using only one dimension.
             minSdkVersion 24
             flavorDimensions "default"
             applicationIdSuffix ".sensor"
@@ -86,7 +84,6 @@ dependencies {
     implementation 'androidx.core:core:1.0.0'
     implementation 'androidx.appcompat:appcompat:1.0.0'
     implementation 'androidx.media:media:1.0.0'
-    implementation 'com.google.android.material:material:1.0.0'
     implementation 'com.google.android.material:material:1.1.0'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.vectordrawable:vectordrawable-animated:1.0.0'
@@ -102,11 +99,11 @@ dependencies {
     implementation 'com.writingminds:FFmpegAndroid:0.3.2'
     implementation group: 'org.apache.commons', name: 'commons-math3', version: '3.6.1'
     implementation group: 'commons-io', name: 'commons-io', version: '2.7'
-    implementation 'com.github.gratusik:AGIKSwipeButton:1.0.1'
+    implementation (name: 'AGIKSwipeButton-1.0.1', ext:'aar')
 
-    implementation 'com.androidplot:androidplot-core:1.5.6'
-    implementation 'com.google.android.exoplayer:exoplayer-core:2.9.2'
-    implementation 'com.google.android.exoplayer:exoplayer-ui:2.9.2'
+    implementation 'com.androidplot:androidplot-core:1.5.10'
+    implementation 'com.google.android.exoplayer:exoplayer-core:2.17.1'
+    implementation 'com.google.android.exoplayer:exoplayer-ui:2.17.1'
 
     implementation (name: 'videosensorplayback-release', ext:'aar')
 
@@ -114,12 +111,7 @@ dependencies {
     implementation 'com.google.android.support:wearable:2.7.0'
     implementation 'com.google.android.gms:play-services-wearable:17.0.0'
     implementation 'androidx.percentlayout:percentlayout:1.0.0'
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.recyclerview:recyclerview:1.1.0'
     implementation 'androidx.wear:wear:1.1.0-rc02'
     compileOnly 'com.google.android.wearable:wearable:2.7.0'
 }
-
-//    implementation fileTree(include: ['*.jar'], dir: 'libs')
-//    implementation 'com.synnapps:carouselview:0.1.4'
-//    implementation "de.mrmaffen:vlc-android-sdk:2.0.6"
