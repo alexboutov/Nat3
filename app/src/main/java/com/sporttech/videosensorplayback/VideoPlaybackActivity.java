@@ -2,9 +2,9 @@ package com.sporttech.videosensorplayback;
 
 import android.net.Uri;
 import android.os.Bundle;
-import android.support.annotation.Nullable;
-import android.support.design.widget.NavigationView;
-import android.support.v7.app.AppCompatActivity;
+import androidx.annotation.Nullable;
+import com.google.android.material.navigation.NavigationView;
+import androidx.appcompat.app.AppCompatActivity;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Menu;
@@ -21,15 +21,13 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.exoplayer2.ExoPlaybackException;
-import com.google.android.exoplayer2.ExoPlayerFactory;
+import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.PlaybackParameters;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.Timeline;
-import com.google.android.exoplayer2.source.ExtractorMediaSource;
 import com.google.android.exoplayer2.source.MediaSource;
-import com.google.android.exoplayer2.source.TrackGroupArray;
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray;
+import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.ui.PlayerView;
 import com.google.android.exoplayer2.ui.TimeBar;
 import com.google.android.exoplayer2.upstream.DataSource;
@@ -543,8 +541,6 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
         createVideoPlayer();
         mSensorDataPlayer.setSyncOffset(getSyncOffset());
         updateSyncOffsetDisp();
-//        mMediaPlayer.seekTo(mSensorDataPlayer.getStartTime());
-//        startVideoPlayback();
     }
 
     @Override
@@ -564,25 +560,16 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
         releasePlayer();
     }
 
-//    @Override
-//    public void onConfigurationChanged(Configuration newConfig) {
-//        super.onConfigurationChanged(newConfig);
-//        setSize(mVideoWidth, mVideoHeight);
-//    }
-
     @Override
     public void onClick(View v) {
-//        if (mSync) {
         if (mPlaybackState == PlaybackState.PB_PLAYING) {
             mMediaPlayer.setPlayWhenReady(false);
             mPlaybackState = PlaybackState.PB_PAUSE;
         }
         else if (mPlaybackState == PlaybackState.PB_PAUSE) {
-//                restartSyncPlayback();
             mMediaPlayer.setPlayWhenReady(true);
             mPlaybackState = PlaybackState.PB_PLAYING;
         }
-//        }
     }
 
     public SimpleExoPlayer getMediaPlayer()
@@ -644,7 +631,7 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
         releasePlayer();
         try {
             // Create media player
-            mMediaPlayer = ExoPlayerFactory.newSimpleInstance(VideoPlaybackActivity.this);
+            mMediaPlayer = new SimpleExoPlayer.Builder(VideoPlaybackActivity.this).build();
 
             // Bind the player to the view.
             mPlayerView = (PlayerView)findViewById(R.id.player_view);
@@ -663,10 +650,11 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
                     Util.getUserAgent(VideoPlaybackActivity.this, "yourApplicationName"));
             // This is the MediaSource representing the media to be played.
             Uri mp4VideoUri = Uri.parse(mVideoPlaybackPath);
-            MediaSource videoSource = new ExtractorMediaSource.Factory(dataSourceFactory)
-                    .createMediaSource(mp4VideoUri);
+            MediaSource videoSource = new ProgressiveMediaSource.Factory(dataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(mp4VideoUri));
             // Prepare the player with the source.
-            mMediaPlayer.prepare(videoSource);
+            mMediaPlayer.setMediaSource(videoSource);
+            mMediaPlayer.prepare();
 
             //mute the audio
             mMediaPlayer.setVolume(0f);
@@ -685,36 +673,6 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
         if (mMediaPlayer != null)
             mMediaPlayer.stop();
     }
-
-//    private void getVideoFrameRate() {
-//        MediaExtractor extractor = new MediaExtractor();
-//        mFrameRate = 30; //may be default
-//        File file = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.RECORD_VIDEO_FILE_NAME);
-//        FileInputStream fis = null;
-//
-//        try {
-//            //Adjust data source as per the requirement if file, URI, etc.
-//            fis = new FileInputStream(file);
-//            FileDescriptor fd = fis.getFD();
-//            extractor.setDataSource(fd);
-//
-//            int numTracks = extractor.getTrackCount();
-//            for (int i = 0; i < numTracks; ++i) {
-//                MediaFormat format = extractor.getTrackFormat(i);
-//                String mime = format.getString(MediaFormat.KEY_MIME);
-//                if (mime.startsWith("video/")) {
-//                    if (format.containsKey(MediaFormat.KEY_FRAME_RATE)) {
-//                        mFrameRate = format.getInteger(MediaFormat.KEY_FRAME_RATE);
-//                    }
-//                }
-//            }
-//        } catch (IOException e) {
-//            e.printStackTrace();
-//        }finally {
-//            //Release stuff
-//            extractor.release();
-//        }
-//    }
 
     @Override
     public void onFastForward() {
@@ -752,16 +710,7 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
     }
 
     @Override
-    public void onTimelineChanged(Timeline timeline, Object manifest, int reason) {}
-
-    @Override
-    public void onTracksChanged(TrackGroupArray trackGroups,
-                                TrackSelectionArray trackSelections) {}
-    @Override
-    public void onLoadingChanged(boolean isLoading) {}
-
-    @Override
-    public void onPlayerStateChanged(boolean playWhenReady,int playbackState) {
+    public void onPlayerStateChanged(boolean playWhenReady, int playbackState) {
         if (playbackState == Player.STATE_READY){
             mSensorDataPlayer.restartSensorPlayback(false);
         }
@@ -774,7 +723,7 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
     public void onPlayerError(ExoPlaybackException error) {}
 
     @Override
-    public void onPositionDiscontinuity(int reason) {
+    public void onPositionDiscontinuity(Player.PositionInfo oldPosition, Player.PositionInfo newPosition, int reason) {
         boolean videoPlaying = mMediaPlayer.getPlayWhenReady();
 
         if (videoPlaying)
@@ -788,57 +737,8 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
             mMediaPlayer.setPlayWhenReady(true);
     }
 
-    @Override
-    public void onPlaybackParametersChanged(PlaybackParameters playbackParameters) {}
-
     private void updateSyncOffsetDisp() {
         String offsetStr = String.format("%.2f", mSensorDataPlayer.getSyncOffset());
         mSyncOffsetTextEdit.setText(offsetStr);
     }
 }
-//    private int getDataPlaybackRate() {
-//        return DEFAULT_DATA_PLAYBACK_RATE * RATE_DIVIDER;
-//    }
-//
-//    private void  setRateDivider(int rateDivider) {
-//        RATE_DIVIDER = rateDivider;
-////        mDataPlaybackRate = getDataPlaybackRate();
-////        mDataHistorySize = getDataHistorySize();
-////        mSensorDataPlot.setDomainStepValue(mDataHistorySize);
-//    }
-
-
-//        /* display a thumbnail of the video */
-//        File videoFile = new File(Constants.APP_DIR_ABSOLUTE_PATH + "/" + Constants.RECORD_VIDEO_FILE_NAME);
-//        Bitmap bMap = ThumbnailUtils.createVideoThumbnail(videoFile.getAbsolutePath(), MediaStore.Video.Thumbnails.FULL_SCREEN_KIND);
-//        mVideoThumbnail.setImageBitmap(bMap);
-//
-//        Thread thread = new Thread() {
-//            @Override
-//            public void run() {
-//                FFmpeg ffmpeg = FFmpeg.getInstance(VideoPlaybackActivity.this);
-//                try {
-//                    ffmpeg.loadBinary(new LoadBinaryResponseHandler() {
-//
-//                        @Override
-//                        public void onStart() {
-//                        }
-//
-//                        @Override
-//                        public void onFailure() {}
-//
-//                        @Override
-//                        public void onSuccess() {
-//                        }
-//
-//                        @Override
-//                        public void onFinish() {}
-//                    });
-//                } catch (Exception e) {
-//                    e.printStackTrace();
-//                }
-//            }
-//        };
-//
-//        thread.start();
-
