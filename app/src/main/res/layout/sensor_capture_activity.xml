@@ -382,7 +382,7 @@
         android:layout_width="match_parent"
         android:layout_height="50dp"/>
 
-    <com.agik.AGIKSwipeButton.View.Swipe_Button_View
+    <com.agik.swipe_button.View.Swipe_Button_View
         android:id="@+id/processing_on_off"
         android:layout_width="250dp"
         android:layout_height="wrap_content"

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <declare-styleable name="SwipeButton">
-        <attr name="sb_swipe_text" format="string" />
-        <attr name="sb_swipe_animate_text" format="string" />
-        <attr name="sb_swipe_bg_color" format="color" />
-        <attr name="sb_thumb_bg_color" format="color" />
-    </declare-styleable>
-</resources>
