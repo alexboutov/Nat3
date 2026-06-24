@@ -35,6 +35,8 @@ import java.util.Arrays;
 import java.util.Formatter;
 import java.util.Locale;
 
+import com.natatometry.R;
+
 /**
  * A view for controlling {@link Player} instances.
  *
@@ -260,9 +262,6 @@ public class CustomPlayerControlView extends FrameLayout {
                             .getTheme()
                             .obtainStyledAttributes(playbackAttrs, R.styleable.PlayerControlView, 0, 0);
             try {
-                rewindMs = a.getInt(R.styleable.PlayerControlView_rewind_increment, rewindMs);
-                fastForwardMs =
-                        a.getInt(R.styleable.PlayerControlView_fastforward_increment, fastForwardMs);
                 showTimeoutMs = a.getInt(R.styleable.PlayerControlView_show_timeout, showTimeoutMs);
                 controllerLayoutId =
                         a.getResourceId(R.styleable.PlayerControlView_controller_layout_id, controllerLayoutId);
@@ -883,7 +882,7 @@ public class CustomPlayerControlView extends FrameLayout {
         int nextWindowIndex = player.getNextWindowIndex();
         if (nextWindowIndex != C.INDEX_UNSET) {
             seekTo(nextWindowIndex, C.TIME_UNSET);
-        } else if (timeline.getWindow(windowIndex, window, false).isDynamic) {
+        } else if (timeline.getWindow(windowIndex, window).isDynamic) {
             seekTo(windowIndex, C.TIME_UNSET);
         }
     }

@@ -34,6 +34,7 @@ import com.google.android.exoplayer2.upstream.DataSource;
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
 import com.google.android.exoplayer2.util.Util;
 
+import com.natatometry.R;
 /**
  * Created by Keller on 7/18/2017.
  */
@@ -720,7 +721,7 @@ public abstract class VideoPlaybackActivity extends AppCompatActivity implements
     }
 
     @Override
-    public void onPlayerError(ExoPlaybackException error) {}
+    public void onPlayerError(com.google.android.exoplayer2.PlaybackException error) {}
 
     @Override
     public void onPositionDiscontinuity(Player.PositionInfo oldPosition, Player.PositionInfo newPosition, int reason) {
