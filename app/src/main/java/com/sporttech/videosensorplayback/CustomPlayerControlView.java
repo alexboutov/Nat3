@@ -11,7 +11,7 @@ import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -24,7 +24,6 @@ import android.widget.TextView;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayerLibraryInfo;
-import com.google.android.exoplayer2.PlaybackPreparer;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.ui.TimeBar;
@@ -213,9 +212,9 @@ public class CustomPlayerControlView extends FrameLayout {
     private final String repeatAllButtonContentDescription;
 
     private Player player;
-    private com.google.android.exoplayer2.ControlDispatcher controlDispatcher;
+
     private com.google.android.exoplayer2.ui.PlayerControlView.VisibilityListener visibilityListener;
-    private @Nullable PlaybackPreparer playbackPreparer;
+
     private CustomPlayerEventListener mPlayerEventListener;
 
     private boolean isAttachedToWindow;
@@ -283,7 +282,6 @@ public class CustomPlayerControlView extends FrameLayout {
         extraAdGroupTimesMs = new long[0];
         extraPlayedAdGroups = new boolean[0];
         componentListener = new ComponentListener();
-        controlDispatcher = new com.google.android.exoplayer2.DefaultControlDispatcher();
         updateProgressAction = this::updateProgress;
         hideAction = this::hide;
 
@@ -477,29 +475,6 @@ public class CustomPlayerControlView extends FrameLayout {
     }
 
     /**
-     * Sets the {@link PlaybackPreparer}.
-     *
-     * @param playbackPreparer The {@link PlaybackPreparer}.
-     */
-    public void setPlaybackPreparer(@Nullable PlaybackPreparer playbackPreparer) {
-        this.playbackPreparer = playbackPreparer;
-    }
-
-    /**
-     * Sets the {@link com.google.android.exoplayer2.ControlDispatcher}.
-     *
-     * @param controlDispatcher The {@link com.google.android.exoplayer2.ControlDispatcher}, or null
-     *     to use {@link com.google.android.exoplayer2.DefaultControlDispatcher}.
-     */
-    public void setControlDispatcher(
-            @Nullable com.google.android.exoplayer2.ControlDispatcher controlDispatcher) {
-        this.controlDispatcher =
-                controlDispatcher == null
-                        ? new com.google.android.exoplayer2.DefaultControlDispatcher()
-                        : controlDispatcher;
-    }
-
-    /**
      * Sets the rewind increment in milliseconds.
      *
      * @param rewindMs The rewind increment in milliseconds. A non-positive value will cause the
@@ -567,13 +542,13 @@ public class CustomPlayerControlView extends FrameLayout {
             @Player.RepeatMode int currentMode = player.getRepeatMode();
             if (repeatToggleModes == RepeatModeUtil.REPEAT_TOGGLE_MODE_NONE
                     && currentMode != Player.REPEAT_MODE_OFF) {
-                controlDispatcher.dispatchSetRepeatMode(player, Player.REPEAT_MODE_OFF);
+                player.setRepeatMode(Player.REPEAT_MODE_OFF);
             } else if (repeatToggleModes == RepeatModeUtil.REPEAT_TOGGLE_MODE_ONE
                     && currentMode == Player.REPEAT_MODE_ALL) {
-                controlDispatcher.dispatchSetRepeatMode(player, Player.REPEAT_MODE_ONE);
+                player.setRepeatMode(Player.REPEAT_MODE_ONE);
             } else if (repeatToggleModes == RepeatModeUtil.REPEAT_TOGGLE_MODE_ALL
                     && currentMode == Player.REPEAT_MODE_ONE) {
-                controlDispatcher.dispatchSetRepeatMode(player, Player.REPEAT_MODE_ALL);
+                player.setRepeatMode(Player.REPEAT_MODE_ALL);
             }
         }
     }
@@ -627,11 +602,6 @@ public class CustomPlayerControlView extends FrameLayout {
     public boolean isVisible() {
         return getVisibility() == VISIBLE;
     }
-
-//    public void addTimebarListener(TimeBar.OnScrubListener listener)
-//    {
-//        timeBar.addListener(listener);
-//    }
 
     public void addListener(CustomPlayerEventListener listener)
     {
@@ -942,12 +912,7 @@ public class CustomPlayerControlView extends FrameLayout {
     }
 
     private void seekTo(int windowIndex, long positionMs) {
-        boolean dispatched = controlDispatcher.dispatchSeekTo(player, windowIndex, positionMs);
-        if (!dispatched) {
-            // The seek wasn't dispatched. If the progress bar was dragged by the user to perform the
-            // seek then it'll now be in the wrong position. Trigger a progress update to snap it back.
-            updateProgress();
-        }
+        player.seekTo(windowIndex, positionMs);
     }
 
     private void seekToTimeBarPosition(long positionMs) {
@@ -1034,13 +999,13 @@ public class CustomPlayerControlView extends FrameLayout {
             } else if (event.getRepeatCount() == 0) {
                 switch (keyCode) {
                     case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                        controlDispatcher.dispatchSetPlayWhenReady(player, !player.getPlayWhenReady());
+                        player.setPlayWhenReady(!player.getPlayWhenReady());
                         break;
                     case KeyEvent.KEYCODE_MEDIA_PLAY:
-                        controlDispatcher.dispatchSetPlayWhenReady(player, true);
+                        player.setPlayWhenReady(true);
                         break;
                     case KeyEvent.KEYCODE_MEDIA_PAUSE:
-                        controlDispatcher.dispatchSetPlayWhenReady(player, false);
+                        player.setPlayWhenReady(false);
                         break;
                     case KeyEvent.KEYCODE_MEDIA_NEXT:
                         next();
@@ -1095,7 +1060,7 @@ public class CustomPlayerControlView extends FrameLayout {
     }
 
     private final class ComponentListener
-            implements Player.EventListener, TimeBar.OnScrubListener, OnClickListener {
+            implements Player.Listener, TimeBar.OnScrubListener, OnClickListener {
 
         @Override
         public void onScrubStart(TimeBar timeBar, long position) {
@@ -1153,7 +1118,7 @@ public class CustomPlayerControlView extends FrameLayout {
 
         @Override
         public void onTimelineChanged(
-                Timeline timeline, @Nullable Object manifest, @Player.TimelineChangeReason int reason) {
+                Timeline timeline, @Player.TimelineChangeReason int reason) {
             updateNavigation();
             updateTimeBarMode();
             updateProgress();
@@ -1176,20 +1141,18 @@ public class CustomPlayerControlView extends FrameLayout {
                         mPlayerEventListener.onRewind();
                 } else if (playButton == view) {
                     if (player.getPlaybackState() == Player.STATE_IDLE) {
-                        if (playbackPreparer != null) {
-                            playbackPreparer.preparePlayback();
-                        }
+                        player.prepare();
                     } else if (player.getPlaybackState() == Player.STATE_ENDED) {
-                        controlDispatcher.dispatchSeekTo(player, player.getCurrentWindowIndex(), C.TIME_UNSET);
+                        player.seekTo(player.getCurrentWindowIndex(), C.TIME_UNSET);
                     }
-                    controlDispatcher.dispatchSetPlayWhenReady(player, true);
+                    player.setPlayWhenReady(true);
                 } else if (pauseButton == view) {
-                    controlDispatcher.dispatchSetPlayWhenReady(player, false);
+                    player.setPlayWhenReady(false);
                 } else if (repeatToggleButton == view) {
-                    controlDispatcher.dispatchSetRepeatMode(
-                            player, RepeatModeUtil.getNextRepeatMode(player.getRepeatMode(), repeatToggleModes));
+                    player.setRepeatMode(
+                            RepeatModeUtil.getNextRepeatMode(player.getRepeatMode(), repeatToggleModes));
                 } else if (shuffleButton == view) {
-                    controlDispatcher.dispatchSetShuffleModeEnabled(player, !player.getShuffleModeEnabled());
+                    player.setShuffleModeEnabled(!player.getShuffleModeEnabled());
                 }
             }
         }
