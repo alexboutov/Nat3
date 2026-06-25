@@ -61,3 +61,5 @@ Thumbs.db
 app/libs/
 app/lint.xml
 /.idea/codeStyles/Project.xml
+crash_log* 
+temp_aar/ 
