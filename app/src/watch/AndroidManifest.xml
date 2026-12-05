@@ -2,6 +2,9 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- Lock window of a timed recording (SwimLockWindow). Given once per watch from the laptop:
+         adb shell appops set com.natatometry.natatometryapp.watch SYSTEM_ALERT_WINDOW allow -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <uses-feature android:name="android.hardware.type.watch" />
 
@@ -21,14 +24,12 @@
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
 
+        <!-- No launcher entry here: Nat3-Watch is started through NatatometryApp (main manifest),
+             which sets the data folder (Constants.init) before it opens this screen. -->
         <activity
             android:name="com.natatometry.WearableMainActivity"
             android:exported="true"
             android:label="Nat3-Watch">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
         </activity>
 
         <service android:enabled="true" android:name="com.natatometry.sensorcapture.NataDataCollectService"  android:exported="false" />
