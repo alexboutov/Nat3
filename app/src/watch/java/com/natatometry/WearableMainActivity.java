@@ -14,12 +14,17 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.support.wearable.activity.WearableActivity;
 import android.text.InputType;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -56,10 +61,48 @@ public class WearableMainActivity extends WearableActivity implements
     private final int MY_PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 1;
     private static final int PERMISSION_REQUEST_COARSE_LOCATION = 1;
 
+    /** Longest recording: a Manual recording (duration 0) and any longer duration end after this. */
+    private static final int TMAX_MS = 30 * 60 * 1000;
+    /** The answer to the video device is sent this long after the connection is established. */
+    private static final long CONNECT_ANSWER_DELAY_MS = 1000L;
+    private static final int KIND_NONE = 0;   // no recording in progress
+    private static final int KIND_TIMED = 1;  // started by the video device with a duration
+    private static final int KIND_MANUAL = 2; // started by the video device as Manual
+    private static final int KIND_LOCAL = 3;  // started with the START button on the watch
+
+    /** Keeps a recording uninterrupted (lock window, wake-up, return to the front). */
+    private static SwimGuard sGuard;
+    private int mRecordingKind = KIND_NONE;
+    /** SystemClock.elapsedRealtime() at which the recording in progress ends by itself. */
+    private long mEndAtMs;
+    private boolean mWasConnected = false;
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mEndRunnable = new Runnable() {
+        @Override
+        public void run() {
+            doStopSensorCollection();
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.wearable_sensor_main);
+
+        // The data folder is set by NatatometryApp. If this screen was opened without it, set it here.
+        if (Constants.DATA_DIR == null) {
+            try {
+                Constants.init(WearableMainActivity.this);
+            } catch (Exception e) {
+                Log.e("WearableMainActivity", "Data folder could not be set", e);
+            }
+        }
+        if (sGuard == null) {
+            sGuard = new SwimGuard(WearableMainActivity.this, WearableMainActivity.class);
+        }
+        if (!sGuard.canLockFully()) {
+            Toast.makeText(WearableMainActivity.this, "NO FULL LOCK", Toast.LENGTH_LONG).show();
+        }
 
         setDataCollectState(false);
         mCommCheckbox = findViewById(R.id.watch_connected_checkbox);
@@ -107,6 +150,7 @@ public class WearableMainActivity extends WearableActivity implements
 
             @Override
             public void onClick(View view) {
+                mRecordingKind = KIND_LOCAL;
                 mDataCollSvc.startCollection(Constants.DATA_DIR + "/sensor_test.csv", false);
                 mSensorStartedCheckbox.setChecked(true);
                 mSensorStartButton.setEnabled(false);
@@ -143,9 +187,30 @@ public class WearableMainActivity extends WearableActivity implements
     @Override
     public void onResume() {
         super.onResume();
+        SwimGuard.screenInFront = true;
         Intent serviceIntent = new Intent(WearableMainActivity.this, NataDataCollectService.class);
         startService(serviceIntent);
         bindService(serviceIntent, myNatCollConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    public void onPause() {
+        SwimGuard.screenInFront = false;
+        super.onPause();
+    }
+
+    /** While a recording is locked, every touch that reaches this screen is swallowed. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (SwimGuard.locked) return true;
+        return super.dispatchTouchEvent(ev);
+    }
+
+    /** While a recording is locked, every key that reaches this screen (MAP, TOOL) is swallowed. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (SwimGuard.locked) return true;
+        return super.dispatchKeyEvent(event);
     }
 
     @Override
@@ -258,6 +323,37 @@ public class WearableMainActivity extends WearableActivity implements
     @Override
     public void notifyCommStateChange(PeerDevComm.PdcCommStatus newStatus) {
         dispCommState();
+        boolean connected = (newStatus == PeerDevComm.PdcCommStatus.COMM_CONNECTED);
+        if (connected && !mWasConnected) {
+            // The connection has just been established. Answer after a short pause, so the
+            // video device is ready to read.
+            mMainHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    onConnectionEstablished();
+                }
+            }, CONNECT_ANSWER_DELAY_MS);
+        }
+        mWasConnected = connected;
+    }
+
+    /**
+     * The video device has connected. A Manual recording in progress is ended and its file is
+     * written; a timed recording goes on to the end of its duration. The video device is told
+     * which of the three cases applied.
+     */
+    private void onConnectionEstablished() {
+        if (PeerDevComm.instance().getCommStatus() != PeerDevComm.PdcCommStatus.COMM_CONNECTED) return;
+        if (mRecordingKind == KIND_MANUAL) {
+            final String fileName = mSensorDataFileName;
+            doStopSensorCollection(); // on the main thread: the file is written before the next line
+            PeerDevComm.instance().sendMsg(Constants.SENSOR_FILE_READY + ":" + fileName);
+        } else if (mRecordingKind == KIND_TIMED) {
+            long leftSec = Math.max(0L, (mEndAtMs - SystemClock.elapsedRealtime() + 999L) / 1000L);
+            PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_TIMED + ":" + leftSec);
+        } else if (mRecordingKind == KIND_NONE) {
+            PeerDevComm.instance().sendMsg(Constants.NO_SENSOR_CAPTURE);
+        }
     }
 
     private void dispCommState() {
@@ -359,18 +455,16 @@ public class WearableMainActivity extends WearableActivity implements
             PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
             runOnUiThread(new Runnable() {
                 public void run() {
-                    if (mDuration != 0) {
-                        mSensorStopButton.setEnabled(false);
-                        Handler handler = new Handler();
-                        Runnable runnable = new Runnable(){
-                            public void run() {
-                                doStopSensorCollection();
-                            }
-                        };
-                        handler.postDelayed(runnable, mDuration);
-                    } else {
-                        mSensorStopButton.setEnabled(true);
-                    }
+                    // Every recording started by the video device is locked and has an end: its
+                    // own duration, or TMAX_MS for Manual (duration 0) and for anything longer.
+                    mRecordingKind = (mDuration == 0) ? KIND_MANUAL : KIND_TIMED;
+                    int lockedMs = (mDuration == 0 || mDuration > TMAX_MS) ? TMAX_MS : mDuration;
+                    mEndAtMs = SystemClock.elapsedRealtime() + lockedMs;
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    sGuard.start(lockedMs);
+                    mSensorStopButton.setEnabled(false);
+                    mMainHandler.removeCallbacks(mEndRunnable);
+                    mMainHandler.postDelayed(mEndRunnable, lockedMs);
                     mSensorStartButton.setEnabled(false);
                     mDataCollSvc.startCollection(Constants.DATA_DIR + "/" + mSensorDataFileName, true);
                     mSensorStartedCheckbox.setChecked(true);
@@ -412,8 +506,15 @@ public class WearableMainActivity extends WearableActivity implements
                 mSensorStartButton.setEnabled(true);
                 mSensorStopButton.setEnabled(false);
                 mSensorStartedCheckbox.setChecked(false);
+                mMainHandler.removeCallbacks(mEndRunnable);
+                mRecordingKind = KIND_NONE;
                 setDataCollectState(false);
                 mDataCollSvc.stopCollection();
+                if (sGuard != null && SwimGuard.locked) {
+                    sGuard.stop();
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    Toast.makeText(WearableMainActivity.this, sGuard.summary(), Toast.LENGTH_LONG).show();
+                }
                 PeerDevComm.instance().startHeartbeatListener(WearableMainActivity.this);
             }
         });

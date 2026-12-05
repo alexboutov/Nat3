@@ -44,6 +44,14 @@ public class Constants {
     public static final String SET_SENSOR_FILTER_ALPHA = "SET_SENSOR_FILTER_ALPHA";
     public static final String SET_ACCELERATION_THRESHOLD = "SET_ACCELERATION_THRESHOLD";
 
+    // Sent by the watch to the video device when the Bluetooth connection is established again.
+    /** A Manual recording was in progress; it was ended and its file written. Followed by ":" + file name. */
+    public static final String SENSOR_FILE_READY = "SENSOR_FILE_READY";
+    /** No data collection was in progress. */
+    public static final String NO_SENSOR_CAPTURE = "NO_SENSOR_CAPTURE";
+    /** A timed recording is in progress and goes on. Followed by ":" + seconds left. */
+    public static final String SENSOR_CAPTURE_TIMED = "SENSOR_CAPTURE_TIMED";
+
     public static void init(Context context) {
 /*        File sdCard = Environment.getExternalStorageDirectory();
         if (sdCard != null)

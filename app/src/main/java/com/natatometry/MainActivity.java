@@ -985,6 +985,16 @@ public class MainActivity extends AppCompatActivity
                     mSensorCaptureStatusIcon.setBackgroundColor(Color.RED);
                 }
             });
+        } else if (cmd.equals(Constants.SENSOR_FILE_READY)) {
+            // from the watch, after the connection was established: a Manual recording was ended
+            String name = (parts.length > 1) ? parts[1] : "";
+            if (name.endsWith(".csv"))
+                name = name.substring(0, name.length() - 4);
+            showSensorAnswer("New data file " + name + " is ready");
+        } else if (cmd.equals(Constants.NO_SENSOR_CAPTURE)) {
+            showSensorAnswer("No data collection was in progress");
+        } else if (cmd.equals(Constants.SENSOR_CAPTURE_TIMED)) {
+            showSensorAnswer("Timed recording in progress, " + ((parts.length > 1) ? parts[1] : "?") + " s left");
         } else if (cmd.equals(Constants.START_SENSORS_CMD)) {
             setDataCollectState(true);
             PeerDevComm.instance().sendMsg(Constants.START_SENSORS_ACK);
@@ -1014,6 +1024,18 @@ public class MainActivity extends AppCompatActivity
         } else if (cmd.contains(Constants.RETRIEVE_SENSOR_FILE_CMD)) {
             PeerDevComm.instance().sendMsg(Constants.READ_FILE_ERROR_BUSY);
         }
+    }
+
+    /** Shows for a few seconds what the sensor device answered when the connection was established. */
+    private void showSensorAnswer(final String text) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast myToast = Toast.makeText(MainActivity.this, text, Toast.LENGTH_LONG);
+                myToast.setGravity(Gravity.CENTER, 0, 0);
+                myToast.show();
+            }
+        });
     }
 
     @Override
