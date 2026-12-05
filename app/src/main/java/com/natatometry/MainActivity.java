@@ -226,7 +226,7 @@ public class MainActivity extends AppCompatActivity
         if (mIsVideoDevice) {
             String version = BuildConfig.VERSION_NAME;
             String[] split = version.split("\\.");
-            getSupportActionBar().setTitle("Nat-Video (" + split[0] + "." + split[1] + ")");
+            getSupportActionBar().setTitle("Nat3-Video (" + split[0] + "." + split[1] + ")");
 
             BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
             navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {

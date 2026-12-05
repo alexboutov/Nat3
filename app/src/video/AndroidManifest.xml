@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
-        android:label="Nat-Video">
+            android:label="Nat3-Video">
 
         <activity android:name="com.natatometry.MainActivity"
             android:screenOrientation="portrait">
