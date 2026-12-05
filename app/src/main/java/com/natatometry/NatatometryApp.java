@@ -7,6 +7,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.Settings;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.core.app.ActivityCompat;
@@ -24,7 +27,14 @@ public class NatatometryApp extends AppCompatActivity {
     private final Logger mLog = Logger.getLogger(NatatometryApp.class);
 
     private static boolean mHasItRun = false;
-    private String[] mPermissions = {Manifest.permission.WRITE_EXTERNAL_STORAGE};
+    private String[] mPermissions = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            ? new String[]{
+                    Manifest.permission.BLUETOOTH_CONNECT,
+                    Manifest.permission.BLUETOOTH_SCAN,
+                    Manifest.permission.BLUETOOTH_ADVERTISE,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION}
+            : new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE};
     private final int PERMISSION_ALL = 101;
 
     @Override
@@ -34,7 +44,18 @@ public class NatatometryApp extends AppCompatActivity {
 
         if (!mHasItRun)
         {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (!Environment.isExternalStorageManager()) {
+                    startActivity(new Intent(
+                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:" + getPackageName())));
+                    finish();
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !hasPermissions()) {
+                    ActivityCompat.requestPermissions(this, mPermissions, PERMISSION_ALL);
+                } else {
+                    doInitApp(false);
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 if (!hasPermissions()) {
                     ActivityCompat.requestPermissions(this, mPermissions, PERMISSION_ALL);
                 } else {

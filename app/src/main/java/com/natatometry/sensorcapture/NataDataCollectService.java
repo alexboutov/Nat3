@@ -71,9 +71,18 @@ public class NataDataCollectService extends Service {
         // To avoid accidental user interface interaction with the service starting it in foreground
         // kind of counterintuitive, but it works.  Taken from very bottom of
         // http://stackoverflow.com/questions/3856767/android-keeping-a-background-service-alive-preventing-process-death
-        Notification notification = new NotificationCompat.Builder(this)
-                .setOngoing(false)
-                .setSmallIcon(android.R.color.transparent)
+        String channelId = "nata_data_collect";
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            android.app.NotificationChannel channel = new android.app.NotificationChannel(
+                    channelId, "Sensor capture", android.app.NotificationManager.IMPORTANCE_LOW);
+            ((android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE))
+                    .createNotificationChannel(channel);
+        }
+        Notification notification = new NotificationCompat.Builder(this, channelId)
+                .setOngoing(true)
+                .setContentTitle("Nat-Sensor")
+                .setContentText("Sensor capture service running")
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
         startForeground(101,  notification);
 
