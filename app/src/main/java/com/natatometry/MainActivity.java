@@ -1041,9 +1041,13 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void receivePeerData(byte[] data, int len) {
         try {
-            mRcvSensorFileStream.write(data, 0, len);
+            // Only the bytes that belong to the file are written. Bytes that arrive behind the
+            // announced length (a heartbeat reply sent right after the file) are left out.
+            int remaining = mSensorFileRetrieveLen - mSensorFileRetrieveBytes;
+            int toWrite = Math.min(len, Math.max(remaining, 0));
+            mRcvSensorFileStream.write(data, 0, toWrite);
 
-            mSensorFileRetrieveBytes += len;
+            mSensorFileRetrieveBytes += toWrite;
 
             MainActivity.this.runOnUiThread(new Runnable() {
                 public void run() {
@@ -1053,7 +1057,7 @@ public class MainActivity extends AppCompatActivity
                 }
             });
 
-            if (mSensorFileRetrieveBytes == mSensorFileRetrieveLen) {
+            if (mSensorFileRetrieveBytes >= mSensorFileRetrieveLen) {
                 if (mHud != null)
                     mHud.dismiss();
 
