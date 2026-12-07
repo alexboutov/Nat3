@@ -64,3 +64,6 @@ app/lint.xml
 crash_log* 
 temp_aar/ 
 .idea/deploymentTargetSelector.xml 
+reconnect.txt
+reconnect.bat
+

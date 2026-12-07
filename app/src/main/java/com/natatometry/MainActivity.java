@@ -51,6 +51,7 @@ import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.agik.swipe_button.Controller.OnSwipeCompleteListener;
@@ -89,6 +90,8 @@ public class MainActivity extends AppCompatActivity
     private static MainActivity mActivity;
     private boolean mIsVideoDevice;
     private View mPeerDevStatusIcon;
+    /** Video device: name of the connected sensor device, between "PEER" and the square. */
+    private TextView mPeerDevNameView;
     private View mSensorCaptureStatusIcon;
     private MenuItem mStopSensorButton;
     private MenuItem mBtActionButton;
@@ -157,6 +160,9 @@ public class MainActivity extends AppCompatActivity
         setContentView(R.layout.main_activity);
 
         mPeerDevStatusIcon = (View)findViewById(R.id.peer_dev_status_icon);
+        // Only the video layout has this view; the other variants get null here.
+        int peerDevNameId = getResources().getIdentifier("peer_dev_name", "id", getPackageName());
+        mPeerDevNameView = (peerDevNameId != 0) ? (TextView) findViewById(peerDevNameId) : null;
         mSensorCaptureStatusIcon = (View)findViewById(R.id.sensor_capture_status_icon) ;
         BottomNavigationView navigationView = (BottomNavigationView) findViewById(R.id.navigation);
         Menu nav_Menu = navigationView.getMenu();
@@ -676,6 +682,7 @@ public class MainActivity extends AppCompatActivity
         PeerDevComm.instance().stopHeartbeat();
 //        mP2PConnStatusIcon.setBackgroundColor(Color.RED);
         mPeerDevStatusIcon.setBackgroundColor(Color.RED);
+        showPeerDevName(false);
         if (mIsVideoDevice)
             mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
         else
@@ -785,8 +792,10 @@ public class MainActivity extends AppCompatActivity
 
                         if ((peerDevState == null) || (peerDevState == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL)) {
                             mPeerDevStatusIcon.setBackgroundColor(Color.RED);
+                            showPeerDevName(false);
                         } else {
                             mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
+                            showPeerDevName(true);
                         }
 
                         if (mIsVideoDevice) {
@@ -1107,6 +1116,31 @@ public class MainActivity extends AppCompatActivity
     }
 
     /**
+     * Video device: shows the name of the connected sensor device between "PEER" and the
+     * square while the square is green; empty while it is red. Call on the UI thread.
+     */
+    private void showPeerDevName(boolean connected) {
+        if (mPeerDevNameView == null) return;
+        String name = "";
+        if (connected) {
+            try {
+                SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
+                String addr = SensorDeviceList.normalize(settings.getString(APP_PREF_BT_DEV_ADDR, ""));
+                name = addr;
+                for (SensorDeviceList.Device d : new SensorDeviceList(settings).devices()) {
+                    if (d.address.equals(addr)) {
+                        name = d.name;
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                mLog.error("Sensor device name: ", e);
+            }
+        }
+        mPeerDevNameView.setText(name);
+    }
+
+    /**
      * Video device, after a successful connection: the sensor device is marked as the last
      * connected one and, if it is new, added to the list of sensor devices (SensorDeviceList).
      */
@@ -1137,6 +1171,7 @@ public class MainActivity extends AppCompatActivity
             public void run() {
                 if (peerDevState == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
                     mPeerDevStatusIcon.setBackgroundColor(Color.RED);
+                    showPeerDevName(false);
                     if (mIsVideoDevice) {
                         mSensorCaptureStatusIcon.setBackgroundColor(Color.YELLOW);
                         if (mStopSensorButton != null)
@@ -1148,6 +1183,7 @@ public class MainActivity extends AppCompatActivity
                     }
                 } else {
                     mPeerDevStatusIcon.setBackgroundColor(Color.GREEN);
+                    showPeerDevName(true);
                     if (mIsVideoDevice) {
                         if (peerDevState == PeerDevComm.PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE) {
                             mSensorCaptureStatusIcon.setBackgroundColor(Color.GREEN);

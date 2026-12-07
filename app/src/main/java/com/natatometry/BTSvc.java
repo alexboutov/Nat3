@@ -159,6 +159,23 @@ public class BTSvc extends Service {
         mBTClassicStrategy.receiveConnection();
     }
 
+    /**
+     * true while a connection is up or this device is waiting for one. A device that waits for
+     * connections (watch, sensor phone) and gets false here has to start waiting again:
+     * PeerDevComm checks this every few seconds.
+     */
+    public boolean isLinkUpOrListening() {
+        return mBTClassicStrategy.isLinkUpOrListening();
+    }
+
+    public boolean isBluetoothOn() {
+        try {
+            return mBluetoothAdapter != null && mBluetoothAdapter.isEnabled();
+        } catch (Exception e) {
+            return true;    // state not readable: let the caller try
+        }
+    }
+
     public synchronized void disconnectBT()
     {
         mBTClassicStrategy.closeConnection();
@@ -334,6 +351,7 @@ public class BTSvc extends Service {
         public void connectToDevice(boolean sameDevice); //should be synchronized
         public void connectToDevice(String deviceAddr); //should be synchronized
         public void receiveConnection();
+        public boolean isLinkUpOrListening();
         public void closeConnection();		//should be synchronized
         public void startScanMode();
         public void stopScanMode();
@@ -440,6 +458,7 @@ public class BTSvc extends Service {
         public void receiveConnection() {
             mLog.info("Starting receive connection");
             if(mAcceptThread != null) {
+                mAcceptThread.cancel();     // close the old listening socket: one listener at a time
                 mAcceptThread.disconnect();
                 mAcceptThread = null;
             }
@@ -452,6 +471,13 @@ public class BTSvc extends Service {
             // Start the thread to listen on a BluetoothServerSocket
             mAcceptThread = new AcceptThread();
             mAcceptThread.start();
+        }
+
+        @Override
+        public boolean isLinkUpOrListening() {
+            ConnectedThread connected = mConnectedThread;
+            AcceptThread accept = mAcceptThread;
+            return (connected != null && connected.isAlive()) || (accept != null && accept.isAlive());
         }
 
         @Override
@@ -491,6 +517,7 @@ public class BTSvc extends Service {
 
             if (mAcceptThread != null)
             {
+                mAcceptThread.cancel();     // stop listening; PeerDevComm starts it again where needed
                 mAcceptThread = null;
             }
 
@@ -811,15 +838,16 @@ public class BTSvc extends Service {
          * (or until cancelled).
          */
         private class AcceptThread extends Thread {
-            // The local server socket
+            // The local server socket; null if listening could not be started (e.g. Bluetooth off)
             private final BluetoothServerSocket mmServerSocket;
+            private volatile boolean mmCancelled = false;
 
             public AcceptThread() {
                 BluetoothServerSocket tmp = null;
                 // Create a new listening server socket
                 try {
                     tmp = mBluetoothAdapter.listenUsingRfcommWithServiceRecord("BT_SERVER", SPP_UUID);
-                } catch (IOException e) {
+                } catch (Exception e) {
                     mLog.error("listen() failed", e);
                 }
                 mmServerSocket = tmp;
@@ -827,18 +855,20 @@ public class BTSvc extends Service {
 
             @Override
             public void run() {
+                if (mmServerSocket == null) {
+                    // This thread ends; PeerDevComm finds no listener and starts a new one.
+                    mLog.error("No server socket, not listening");
+                    return;
+                }
+
                 BluetoothSocket mBluetoothSocket = null;
 
-                boolean connected = false;
-                // Keep listening until exception occurs or a socket is returned
-                while(!connected) {
-                    try {
-                        mLog.info("Accepting on socket");
-                        mBluetoothSocket = mmServerSocket.accept();
-                        connected = true;
-                    } catch (IOException e) {
-                        break;
-                    }
+                // Wait until a connection is accepted or the wait ends with an error
+                try {
+                    mLog.info("Accepting on socket");
+                    mBluetoothSocket = mmServerSocket.accept();
+                } catch (Exception e) {
+                    mLog.error("accept() ended" + (mmCancelled ? " (listener closed): " : " with an error: ") + e.getMessage());
                 }
 
                 if (mBluetoothSocket != null) {
@@ -856,7 +886,24 @@ public class BTSvc extends Service {
 
                     notifyBTConnected();
                 } else {
+                    // This thread ends; PeerDevComm finds no listener and starts a new one.
                     mLog.info( "Error on Accept BT Socket");
+                    try {
+                        mmServerSocket.close();
+                    } catch (Exception ex) {
+                        mLog.error(ex);
+                    }
+                }
+            }
+
+            /** Stops listening: the wait in run() ends and the thread ends. */
+            public void cancel() {
+                mmCancelled = true;
+                try {
+                    if (mmServerSocket != null)
+                        mmServerSocket.close();
+                } catch (Exception ex) {
+                    mLog.error(ex);
                 }
             }
 
@@ -1039,6 +1086,8 @@ public class BTSvc extends Service {
         public void closeConnection() {}
         @Override
         public void receiveConnection() {}
+        @Override
+        public boolean isLinkUpOrListening() { return false; }
         @Override
         public void startScanMode() {}
         @Override

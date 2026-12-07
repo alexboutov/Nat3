@@ -9,6 +9,7 @@ import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.ArrayMap;
 
 import org.apache.log4j.Logger;
@@ -51,6 +52,21 @@ public class PeerDevComm implements SensorStatusListener {
     private int mHeartbeatCounter;
     private final int HEARTBEAT_PERIOD = 2000;
     private final int MAX_MISSED_HEARTBEATS = 5;
+
+    /**
+     * A device that waits for connections (watch, sensor phone) checks every LISTEN_CHECK_PERIOD
+     * that it is connected or waiting, and starts waiting again if it is neither. Without this
+     * check a wait that ended with an error left the device unreachable until the app was restarted.
+     */
+    private final int LISTEN_CHECK_PERIOD = 5000;
+    private final Handler mListenCheckHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mListenCheck = new Runnable() {
+        @Override
+        public void run() {
+            ensureListening();
+            mListenCheckHandler.postDelayed(this, LISTEN_CHECK_PERIOD);
+        }
+    };
 
     private PeerDevComm() {
         mInstance = null;
@@ -188,6 +204,20 @@ public class PeerDevComm implements SensorStatusListener {
         return mReconnecting;
     }
 
+    /** Device that waits for connections: if it is neither connected nor waiting, wait again. */
+    private void ensureListening() {
+        try {
+            if (mIsClientDevice || mBTSvc == null) return;
+            if (!mBTSvc.isBluetoothOn()) return;
+            if (mBTSvc.isLinkUpOrListening()) return;
+            mLog.error("Not connected and not listening: start listening again");
+            mReconnecting = true;
+            mBTSvc.receiveBTConnection();
+        } catch (Exception e) {
+            mLog.error("Listen check: ", e);
+        }
+    }
+
     @Override
     public void notifySensorStateChange(boolean sensorState) {
         mSensorActive = sensorState;
@@ -239,6 +269,10 @@ public class PeerDevComm implements SensorStatusListener {
 
             if (!mIsClientDevice)
                 reconnect();
+
+            mListenCheckHandler.removeCallbacks(mListenCheck);
+            if (!mIsClientDevice)
+                mListenCheckHandler.postDelayed(mListenCheck, LISTEN_CHECK_PERIOD);
         }
 
         public void onServiceDisconnected(ComponentName className)
@@ -297,6 +331,9 @@ public class PeerDevComm implements SensorStatusListener {
                             if (mPeerDevListener != null)
                                 mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
 
+                            // device that waits for connections: wait again after the error
+                            if (!mIsClientDevice)
+                                reconnect();
                             break;
                     }
                 }
