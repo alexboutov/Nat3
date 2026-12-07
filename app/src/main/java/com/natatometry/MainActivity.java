@@ -285,20 +285,14 @@ public class MainActivity extends AppCompatActivity
                             PeerDevComm.instance().sendMsg(Constants.SENSOR_CAPTURE_STOP_CMD);
                             return true;
                         case R.id.bt_action:
-                            SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
-                            String btDevAddr = settings.getString(APP_PREF_BT_DEV_ADDR, "");
-
-                            builder = new AlertDialog.Builder(MainActivity.this);
-                            final EditText edittext = new EditText(MainActivity.this);
-                            edittext.setText(btDevAddr);
-                            builder.setMessage("Sensor Device Bluetooth Address");
-                            builder.setView(edittext);
-
-                            builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                    String btDevAddr = edittext.getText().toString();
+                            // List of the sensor devices (SensorDeviceDialog). A tap on a line, or OK in
+                            // "New address...", arrives in onConnect with the Bluetooth address.
+                            final SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
+                            SensorDeviceDialog.show(MainActivity.this, new SensorDeviceList(settings),
+                                    new SensorDeviceDialog.Listener() {
+                                @Override
+                                public void onConnect(String btDevAddr) {
                                     SharedPreferences.Editor editor = settings.edit();
-
                                     editor.putString(APP_PREF_BT_DEV_ADDR, btDevAddr);
                                     editor.commit();
 
@@ -316,13 +310,6 @@ public class MainActivity extends AppCompatActivity
                                     }
                                 }
                             });
-
-                            builder.setNegativeButton("CANCEL", new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                }
-                            });
-
-                            builder.show();
 
                             return true;
                         case R.id.sensor_settings_action:
@@ -1114,11 +1101,38 @@ public class MainActivity extends AppCompatActivity
     public void notifyCommStateChange(PeerDevComm.PdcCommStatus newStatus) {
         if (mBtCommHud != null)
             mBtCommHud.dismiss();
+        if (newStatus == PeerDevComm.PdcCommStatus.COMM_CONNECTED)
+            rememberConnectedSensorDevice();
         dispCommState();
+    }
+
+    /**
+     * Video device, after a successful connection: the sensor device is marked as the last
+     * connected one and, if it is new, added to the list of sensor devices (SensorDeviceList).
+     */
+    private void rememberConnectedSensorDevice() {
+        if (!mIsVideoDevice) return;
+        try {
+            SharedPreferences settings = BaseApp.getContext().getSharedPreferences(Constants.APP_PREFS, 0);
+            String addr = SensorDeviceList.normalize(settings.getString(APP_PREF_BT_DEV_ADDR, ""));
+            SensorDeviceList list = new SensorDeviceList(settings);
+            if (!SensorDeviceList.isValid(addr) || addr.equals(list.lastConnected())) return;
+            String name = null;
+            try {
+                name = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(addr).getName();
+            } catch (Exception e) {
+                // no name from the phone: SensorDeviceList makes one up ("SENSOR n")
+            }
+            list.connected(addr, name);
+        } catch (Exception e) {
+            mLog.error("Sensor device list: ", e);
+        }
     }
 
     @Override
     public void notifyPeerDevStateChange(PeerDevComm.PdcDevStatus peerDevState) {
+        if (peerDevState != null && peerDevState != PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL)
+            rememberConnectedSensorDevice();
         MainActivity.this.runOnUiThread(new Runnable() {
             public void run() {
                 if (peerDevState == PeerDevComm.PdcDevStatus.DEV_NOT_AVAIL) {
