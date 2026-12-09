@@ -17,6 +17,7 @@ import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.HashMap;
 
 /**
  * Created by Keller Office on 3/21/2017.
@@ -31,6 +32,17 @@ public class PeerDevComm implements SensorStatusListener {
     public enum PdcMode { MSG_MODE, DATA_MODE };
 
     private static PeerDevComm mInstance;
+
+    /**
+     * Video phone: one instance per sensor watch, by Bluetooth address (two watches in one
+     * recording, plan of 2026-12-09). Such an instance uses BTSvc's link to that watch and takes
+     * only the broadcasts that carry its address; the single instance() takes only those without.
+     */
+    private static final HashMap<String, PeerDevComm> sLinkInstances = new HashMap<String, PeerDevComm>();
+    private final String mLinkAddr;
+    private Context mContext;
+    /** Video phone: connect as soon as the Bluetooth service is bound. */
+    private boolean mConnectWhenBound;
     private PeerConnStateListener mConnStateListener;
     private PeerMsgListener mPeerMsgListener;
     private PeerDevStateListener mPeerDevListener;
@@ -69,7 +81,59 @@ public class PeerDevComm implements SensorStatusListener {
     };
 
     private PeerDevComm() {
-        mInstance = null;
+        this(null);
+    }
+
+    private PeerDevComm(String linkAddr) {
+        mLinkAddr = linkAddr;
+    }
+
+    /** Video phone: the instance for the watch with this Bluetooth address. */
+    public static synchronized PeerDevComm instance(String deviceAddr) {
+        PeerDevComm pdc = sLinkInstances.get(deviceAddr);
+        if (pdc == null) {
+            pdc = new PeerDevComm(deviceAddr);
+            sLinkInstances.put(deviceAddr, pdc);
+        }
+        return pdc;
+    }
+
+    /** Video phone: the address of this instance's watch; null for the single instance(). */
+    public String getLinkAddress() {
+        return mLinkAddr;
+    }
+
+    /** Video phone: ends the link to this instance's watch and forgets the instance. */
+    public void release() {
+        stopHeartbeat();
+        mListenCheckHandler.removeCallbacks(mListenCheck);
+        if (mBTSvc != null && mLinkAddr != null)
+            mBTSvc.closeLink(mLinkAddr);
+        if (mContext != null) {
+            try {
+                mContext.unregisterReceiver(mBTConnStatusRcvr);
+                mContext.unregisterReceiver(mBTMsgRcvr);
+                mContext.unregisterReceiver(mBTEventRcvr);
+                mContext.unbindService(myBTConnection);
+            } catch (Exception e) {
+                mLog.error("Release: ", e);
+            }
+        }
+        synchronized (PeerDevComm.class) {
+            if (mLinkAddr != null && sLinkInstances.get(mLinkAddr) == this)
+                sLinkInstances.remove(mLinkAddr);
+        }
+    }
+
+    /** true if the broadcast belongs to this instance: same link address, or none for instance(). */
+    private boolean isMine(Intent intent) {
+        String addr = intent.getStringExtra(BTBroadcastEvents.BT_DEV_ADDR);
+        return (mLinkAddr == null) ? (addr == null) : mLinkAddr.equals(addr);
+    }
+
+    private boolean isBtConnected() {
+        if (mBTSvc == null) return false;
+        return (mLinkAddr != null) ? mBTSvc.isLinkConnected(mLinkAddr) : mBTSvc.isConnected();
     }
 
     public static PeerDevComm instance()
@@ -81,6 +145,9 @@ public class PeerDevComm implements SensorStatusListener {
     }
 
     public void init(Context context, PeerConnStateListener connStateListener, String serverBtDevAddr) {
+        mContext = context;
+        if (mLinkAddr != null)
+            serverBtDevAddr = mLinkAddr;
         mConnStateListener = connStateListener;
         mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
         mIsClientDevice = (serverBtDevAddr != null);
@@ -115,14 +182,20 @@ public class PeerDevComm implements SensorStatusListener {
 
     public void sendMsg(String msg) {
         if (mBTSvc != null) {
-            mLog.info("Sending peer message: " + msg);
-            mBTSvc.sendMsg(msg.getBytes());
+            mLog.info("Sending peer message" + ((mLinkAddr != null) ? " to " + mLinkAddr : "") + ": " + msg);
+            if (mLinkAddr != null)
+                mBTSvc.sendMsg(mLinkAddr, msg.getBytes());
+            else
+                mBTSvc.sendMsg(msg.getBytes());
         }
     }
 
     public void sendData(byte[] data) {
         if (mBTSvc != null) {
-            mBTSvc.sendMsg(data);
+            if (mLinkAddr != null)
+                mBTSvc.sendMsg(mLinkAddr, data);
+            else
+                mBTSvc.sendMsg(data);
         }
     }
 
@@ -143,11 +216,11 @@ public class PeerDevComm implements SensorStatusListener {
         mP2PHeartbeatTask = new TaskScheduler();
         mP2PHeartbeatRunnable = new Runnable() {
             public void run() {
-                if (mBTSvc != null && mBTSvc.isConnected()) {
+                if (isBtConnected()) {
                     sendMsg(Constants.HEARTBEAT_RQST);
                     mHeartbeatCounter++;
                 }
-                if ((mHeartbeatCounter > MAX_MISSED_HEARTBEATS) || (mBTSvc != null && !mBTSvc.isConnected())) {
+                if ((mHeartbeatCounter > MAX_MISSED_HEARTBEATS) || (mBTSvc != null && !isBtConnected())) {
                     if (mPeerDevListener != null) {
                         mPeerDevStatus = PdcDevStatus.DEV_NOT_AVAIL;
                         mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
@@ -184,7 +257,18 @@ public class PeerDevComm implements SensorStatusListener {
     }
 
     public boolean reconnect() {
-        mLog.info("Request BT reconnect...");
+        mLog.info("Request BT reconnect..." + ((mLinkAddr != null) ? " " + mLinkAddr : ""));
+
+        if (mLinkAddr != null) {
+            // Video phone, link to one watch: connect now, or as soon as the service is bound.
+            if (mBTSvc == null) {
+                mConnectWhenBound = true;
+                return true;
+            }
+            mReconnecting = true;
+            mBTSvc.connectLink(mLinkAddr);
+            return true;
+        }
 
         if ((mBTSvc != null) && !mReconnecting) {
             if (mIsClientDevice) {
@@ -262,6 +346,14 @@ public class PeerDevComm implements SensorStatusListener {
             mBTSvc = ((BTSvc.LocalBinder) binder).getService();
             mLog.debug("Connected to BT Service");
 
+            if (mLinkAddr != null) {
+                if (mConnectWhenBound) {
+                    mConnectWhenBound = false;
+                    reconnect();
+                }
+                return;
+            }
+
             if (!mBTSvc.isConnected() && mBTSvc.isBleSupported())
                 mBTSvc.startScanMode();
 
@@ -288,6 +380,8 @@ public class PeerDevComm implements SensorStatusListener {
         public void onReceive(Context context, Intent intent)
         {
             Bundle extras = intent.getExtras();
+            if (!isMine(intent))
+                return;
 
             if (extras != null)
             {
@@ -321,7 +415,7 @@ public class PeerDevComm implements SensorStatusListener {
 
                         case BTBroadcastEvents.BT_STATUS_CONNECTION_ERROR:
                             mReconnecting = false;
-                            if (mBTSvc != null)
+                            if (mBTSvc != null && mLinkAddr == null)
                                 mBTSvc.disconnectBT();
 
                             mCommStatus = PdcCommStatus.COMM_DISCONNECTED;
@@ -377,6 +471,8 @@ public class PeerDevComm implements SensorStatusListener {
         public void onReceive(Context context, Intent intent)
         {
             Bundle extras = intent.getExtras();
+            if (!isMine(intent))
+                return;
 
             if (extras != null)
             {

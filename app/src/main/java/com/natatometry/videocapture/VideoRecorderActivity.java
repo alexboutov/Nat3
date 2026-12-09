@@ -37,6 +37,7 @@ import com.agik.swipe_button.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
+import com.natatometry.SensorLinks;
 
 import org.apache.log4j.Logger;
 
@@ -105,9 +106,15 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
                 mStartRecordButton.setVisibility(View.GONE);
                 mStopRecordButton.setVisibility(View.VISIBLE);
 
-                /* send start message to peer app to start recording sensor data */
-                final PeerDevComm pdc = PeerDevComm.instance();
-                pdc.sendMsg(Constants.START_SENSORS_CMD);
+                /* send start message to every available watch, one after the other (plan of 2026-12-09);
+                   the time of each send goes into the log, for the offset between the watches' files */
+                SensorLinks links = SensorLinks.get();
+                for (int p = 0; p < SensorLinks.PLACES; p++) {
+                    if (!links.isArmed(p)) continue;
+                    links.pdc(p).sendMsg(Constants.START_SENSORS_CMD);
+                    mLog.info("START_SENSORS_CMD to " + links.letter(p) + " " + links.address(p)
+                            + " at elapsedRealtime " + SystemClock.elapsedRealtime() + " ms");
+                }
 
                 mStopWatch.setBase(SystemClock.elapsedRealtime());
                 mStopWatch.start();
@@ -159,8 +166,15 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         } else {
             mCameraLayout.setSurfaceTextureListener(mSurfaceTextureListener);
         }
-        PeerDevComm pdc = PeerDevComm.instance();
-        pdc.setMsgListener(VideoRecorderActivity.this);
+        // The answers of the watches (START_SENSORS_ACK) come here while this screen is in front.
+        SensorLinks.get().setListener(new SensorLinks.Listener() {
+            @Override public void onCommState(int place, PeerDevComm.PdcCommStatus status) { }
+            @Override public void onDevState(int place, PeerDevComm.PdcDevStatus status) { }
+            @Override public void onMsg(int place, String msg) {
+                if (msg != null) receivePeerMsg(msg);
+            }
+            @Override public void onData(int place, byte[] data, int len) { }
+        });
     }
 
     @Override

@@ -12,6 +12,13 @@ public class BTBroadcastEvents
     public static final int BT_STATUS_SCANNING_ADV = 4;
     public static final int BT_STATUS_RECONNECTED = 5;
 
+    /**
+     * Bluetooth address of the link that a connection status or a received message comes from.
+     * On the video phone one link per sensor watch (two watches in one recording, 2026-12-09);
+     * a broadcast without it comes from the single link of a watch or a sensor phone.
+     */
+    public static final String BT_DEV_ADDR = "bt_dev_addr";
+
     public static final String BT_DEV_EVENT = "bt_dev_event";
     public static final String BT_DEV_EVENT_DEV_ADDR = "bt_dev_event_dev_addr";
     public static final int BT_DEV_EVENT_DEV_DISCOVERED = 0;

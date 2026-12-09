@@ -31,7 +31,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
 
-public class BTSvc extends Service {
+public class BTSvc extends Service implements BTLink.Owner {
     private final Logger mLog = Logger.getLogger(BTSvc.class);
 
     protected static String DEFAULT_DEV_ADDR = "55:55:55:55:33:55";
@@ -48,6 +48,13 @@ public class BTSvc extends Service {
 
     /* BT state */
     protected static BTState mBTState = BTState.BT_STATE_NONE;
+
+    /**
+     * Video phone: one link per sensor watch, by Bluetooth address (two watches in one
+     * recording, plan of 2026-12-09). Their broadcasts carry BTBroadcastEvents.BT_DEV_ADDR.
+     * The single link above (mBTState, BTClassicSvc) stays for the watch and the sensor phone.
+     */
+    private final HashMap<String, BTLink> mLinks = new HashMap<String, BTLink>();
 
     protected boolean mCancel = false;
 
@@ -155,6 +162,67 @@ public class BTSvc extends Service {
         mBTClassicStrategy.connectToDevice(deviceAddr);
     }
 
+    /** Video phone: connects (or connects again) the link to one watch; the other link is left alone. */
+    public void connectLink(String deviceAddr) {
+        BTLink link;
+        synchronized (mLinks) {
+            link = mLinks.get(deviceAddr);
+            if (link == null) {
+                link = new BTLink(deviceAddr, mBluetoothAdapter, this);
+                mLinks.put(deviceAddr, link);
+            }
+        }
+        link.connect();
+    }
+
+    /** Video phone: ends the link to one watch. */
+    public void closeLink(String deviceAddr) {
+        BTLink link;
+        synchronized (mLinks) {
+            link = mLinks.remove(deviceAddr);
+        }
+        if (link != null)
+            link.close();
+    }
+
+    /** Video phone: true while the link to this watch is up. */
+    public boolean isLinkConnected(String deviceAddr) {
+        synchronized (mLinks) {
+            BTLink link = mLinks.get(deviceAddr);
+            return link != null && link.isConnected();
+        }
+    }
+
+    /** Video phone: sends on the link to one watch. */
+    public void sendMsg(String deviceAddr, byte[] msg) {
+        BTLink link;
+        synchronized (mLinks) {
+            link = mLinks.get(deviceAddr);
+        }
+        if (link != null)
+            link.write(msg);
+        else
+            mLog.error("No link to " + deviceAddr + ": message not sent");
+    }
+
+    private void closeAllLinks() {
+        synchronized (mLinks) {
+            for (BTLink link : mLinks.values())
+                link.close();
+            mLinks.clear();
+        }
+    }
+
+    @Override
+    public void onLinkStatus(String address, int status) {
+        broadcastBTConnStatus(status, address);
+    }
+
+    @Override
+    public void onLinkData(String address, byte[] data, int len) {
+        broadcastRcvMsg(data, len, address);
+    }
+
     public void receiveBTConnection() {
         mBTClassicStrategy.receiveConnection();
     }
@@ -233,6 +301,7 @@ public class BTSvc extends Service {
     @Override
     public boolean stopService(Intent name)
     {
+        closeAllLinks();
         mBTClassicStrategy.closeConnection();
         mBTleStrategy.stopScanMode();
         mLog.debug("BT service stopped");
@@ -242,6 +311,7 @@ public class BTSvc extends Service {
     @Override
     public void onDestroy()
     {
+        closeAllLinks();
         mBTClassicStrategy.closeConnection();
         mBTleStrategy.stopScanMode();
         mLog.debug("BT service destroyed");
@@ -308,10 +378,18 @@ public class BTSvc extends Service {
 
     protected void broadcastBTConnStatus(int status)
     {
+        broadcastBTConnStatus(status, null);
+    }
+
+    /** devAddr: the watch of a link of the video phone; null for the single link. */
+    protected void broadcastBTConnStatus(int status, String devAddr)
+    {
         Intent intent = new Intent();
         intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
         intent.setAction(BTBroadcastEvents.BT_CONN_STATUS_BROADCAST);
         intent.putExtra(BTBroadcastEvents.BT_CONN_STATUS, status);
+        if (devAddr != null)
+            intent.putExtra(BTBroadcastEvents.BT_DEV_ADDR, devAddr);
         sendBroadcast(intent);
     }
 
@@ -327,11 +405,19 @@ public class BTSvc extends Service {
 
     protected void broadcastRcvMsg(byte[] msg, int numBytes)
     {
+        broadcastRcvMsg(msg, numBytes, null);
+    }
+
+    /** devAddr: the watch of a link of the video phone; null for the single link. */
+    protected void broadcastRcvMsg(byte[] msg, int numBytes, String devAddr)
+    {
         Intent intent = new Intent();
         intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
         intent.setAction(BTBroadcastEvents.BT_RCV_MSG_BROADCAST);
         intent.putExtra(BTBroadcastEvents.BT_RCV_MSG, msg);
         intent.putExtra(BTBroadcastEvents.BT_RCV_MSG_LEN, numBytes);
+        if (devAddr != null)
+            intent.putExtra(BTBroadcastEvents.BT_DEV_ADDR, devAddr);
         sendBroadcast(intent);
     }
 
