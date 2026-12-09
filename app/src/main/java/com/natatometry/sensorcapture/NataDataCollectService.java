@@ -18,10 +18,6 @@ import androidx.core.app.NotificationCompat;
 
 import org.apache.log4j.Logger;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
@@ -38,7 +34,10 @@ public class NataDataCollectService extends Service {
     private HandlerThread mSensorThread;
     private Handler mHandler;
     private String mSensorDataFilePath;
-    private StringBuilder mSensorDataSb;
+    /** Added fields of each row: linear acceleration, gravity, gyroscope, pressure, dt (plan of 2026-12-09). */
+    private final SensorCsvRow mRow = new SensorCsvRow();
+    /** The .csv of the recording in progress, written while it runs. */
+    private SensorCsvFile mCsvFile;
 
     @Override
     public synchronized IBinder onBind(Intent intent)
@@ -96,6 +95,9 @@ public class NataDataCollectService extends Service {
     private final IBinder mBinder = new LocalBinder();
 
     public void startCollection(String filePath, boolean useBatched) {
+        // A start while a collection is in progress first ends that collection and its file.
+        if (mSensorEventListener != null)
+            mSensorEventListener.stop();
         mSensorDataFilePath = filePath;
         mSensorEventListener = new AllSensorEventListener();
         mSensorEventListener.init(useBatched);
@@ -146,12 +148,9 @@ public class NataDataCollectService extends Service {
         int mBufSize;
 
         public void init(boolean useBatched) {
-            mSensorDataSb = new StringBuilder();
             mLastAccelerometerSet = false;
             mLastMagnetometerSet = false;
-
-            mSensorDataSb.append("timestamp,duration,heading,pitch,roll,P");
-            mSensorDataSb.append(System.getProperty("line.separator"));
+            mRow.reset();
 
             mBufSize = MA_Window * 2 + 1;
             V_arr = new float[mBufSize];
@@ -163,6 +162,8 @@ public class NataDataCollectService extends Service {
             POC = scs.getHeadingSetting();
 
             start = System.currentTimeMillis();
+            mCsvFile = new SensorCsvFile(mSensorDataFilePath);
+            mCsvFile.open(start, (int) POC);
 //            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
             elapsedLinearAccelerationNanoSeconds = 0;
 
@@ -172,42 +173,61 @@ public class NataDataCollectService extends Service {
                 int maxReportLatencyUs = 500000; //0.5 sec
                 int sampleRate = 200; //200 Hz
 
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), Math.round(1000f / sampleRate) * 1000, maxReportLatencyUs);
+                int periodUs = Math.round(1000f / sampleRate) * 1000;
+                register(sensorManager, Sensor.TYPE_GRAVITY, periodUs, maxReportLatencyUs, null);
+                register(sensorManager, Sensor.TYPE_MAGNETIC_FIELD, periodUs, maxReportLatencyUs, null);
+                register(sensorManager, Sensor.TYPE_LINEAR_ACCELERATION, periodUs, maxReportLatencyUs, null);
+                register(sensorManager, Sensor.TYPE_ACCELEROMETER, periodUs, maxReportLatencyUs, null);
+                registerNoLatency(sensorManager, Sensor.TYPE_GYROSCOPE, null);
+                registerNoLatency(sensorManager, Sensor.TYPE_PRESSURE, null);
             } else {
                 /* https://stackoverflow.com/questions/3286815/sensoreventlistener-in-separate-thread */
                 mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
                 mSensorThread.start();
                 mHandler = new Handler(mSensorThread.getLooper());
 
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_NORMAL, mHandler);
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-                sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
+                register(sensorManager, Sensor.TYPE_GRAVITY, SensorManager.SENSOR_DELAY_FASTEST, 0, mHandler);
+                register(sensorManager, Sensor.TYPE_MAGNETIC_FIELD, SensorManager.SENSOR_DELAY_NORMAL, 0, mHandler);
+                register(sensorManager, Sensor.TYPE_LINEAR_ACCELERATION, SensorManager.SENSOR_DELAY_FASTEST, 0, mHandler);
+                register(sensorManager, Sensor.TYPE_ACCELEROMETER, SensorManager.SENSOR_DELAY_FASTEST, 0, mHandler);
+                registerNoLatency(sensorManager, Sensor.TYPE_GYROSCOPE, mHandler);
+                registerNoLatency(sensorManager, Sensor.TYPE_PRESSURE, mHandler);
             }
+        }
+
+        /**
+         * Gyroscope and pressure: no report latency (a reading written into a row must not wait
+         * in the sensor's buffer); asked for 5,000 us, or the sensor's own shortest period where
+         * that is longer (asked for less than it can deliver, a sensor stamps its readings wrongly).
+         */
+        private void registerNoLatency(SensorManager sm, int type, Handler handler) {
+            Sensor sensor = sm.getDefaultSensor(type);
+            int periodUs = (sensor != null) ? Math.max(5000, sensor.getMinDelay()) : 5000;
+            register(sm, type, periodUs, 0, handler);
+        }
+
+        /** Registers one sensor and writes one log line: name, vendor, period asked, shortest period, accepted. */
+        private void register(SensorManager sm, int type, int periodUs, int latencyUs, Handler handler) {
+            Sensor sensor = sm.getDefaultSensor(type);
+            if (sensor == null) {
+                mLog.warn("Sensor type " + type + " not available");
+                return;
+            }
+            boolean accepted = (handler != null)
+                    ? sm.registerListener(this, sensor, periodUs, latencyUs, handler)
+                    : sm.registerListener(this, sensor, periodUs, latencyUs);
+            mLog.info("Sensor " + sensor.getName() + " (" + sensor.getVendor() + "): asked " + periodUs
+                    + " us, latency " + latencyUs + " us, minDelay " + sensor.getMinDelay() + " us, accepted " + accepted);
         }
 
         public void stop() {
             SensorManager sensorManager = (SensorManager) NataDataCollectService.this.getSystemService(Context.SENSOR_SERVICE);
             sensorManager.unregisterListener(this);
 
-            File file = new File(mSensorDataFilePath);
-            BufferedWriter writer = null;
-            try {
-                writer = new BufferedWriter(new FileWriter(file));
-                writer.write(mSensorDataSb.toString());
-            } catch (IOException e) {
-                e.printStackTrace();
-            } finally {
-                if (writer != null) {
-                    try {
-                        writer.close();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
+            // The rows are in the file already; close it and rename it from .csv.part to .csv.
+            if (mCsvFile != null) {
+                mCsvFile.close();
+                mCsvFile = null;
             }
         }
 
@@ -225,6 +245,11 @@ public class NataDataCollectService extends Service {
 //                    elapsedGravityNanoSeconds = timestampNanoSeconds - lastNanoTimestampGravity;
 //                lastNanoTimestampGravity = timestampNanoSeconds;
                 latestGravity = se.values.clone();
+                mRow.onGravity(se.values, timestampNanoSeconds);
+            } else if (sensor.getType() == Sensor.TYPE_GYROSCOPE) {
+                mRow.onGyro(se.values, timestampNanoSeconds);
+            } else if (sensor.getType() == Sensor.TYPE_PRESSURE) {
+                mRow.onPressure(se.values[0], timestampNanoSeconds);
             } else if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
 //                elapsedMagneticFieldNanoSeconds = timestampNanoSeconds - lastNanoTimestampMagneticField;
 //                lastNanoTimestampMagneticField = timestampNanoSeconds;
@@ -294,10 +319,14 @@ public class NataDataCollectService extends Service {
 
             if (sensor.getType() == Sensor.TYPE_LINEAR_ACCELERATION) {
 
-                String logStr = String.format("%f,%f,%3.1f,%3.1f,%3.1f,%.5f\n", (float) currentTimeMillis / 1000, durationSeconds,
+                // The six present fields as before, then the added fields of SensorCsvRow.
+                String logStr = String.format("%f,%f,%3.1f,%3.1f,%3.1f,%.5f", (float) currentTimeMillis / 1000, durationSeconds,
                         (float)(Math.toDegrees(latestOrientation[0])+360)%360, latestOrientation[1]*57.2958f, latestOrientation[2]*57.2958f, P);
 
-                mSensorDataSb.append(logStr);
+                StringBuilder row = new StringBuilder(160).append(logStr);
+                mRow.appendTo(row, A_D, timestampNanoSeconds);
+                if (mCsvFile != null)
+                    mCsvFile.writeLine(row);
 
 //                mDataCollectListener.notifyData(latestGravity[0], latestGravity[1], latestGravity[2],
 //                        latestMagneticField[0], latestMagneticField[1], latestMagneticField[2],
