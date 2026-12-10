@@ -405,6 +405,12 @@ public class WearableMainActivity extends WearableActivity implements
 //                                .show();
 
                         long fileLen = srcFile.length();
+                        // Keep the watch awake while the file is sent: with the screen off the
+                        // send stopped at 51 % on 2026-12-09 (plan of the transfer fix).
+                        long sendStartMs = SystemClock.elapsedRealtime();
+                        mWakeLock.acquire(10 * 60 * 1000L);
+                        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                        mLog.info("Sending file " + srcFile.getName() + ": " + fileLen + " bytes");
                         PeerDevComm.instance().sendMsg(Constants.READ_FILE_ACK + ":" + fileLen);
 
                         try {
@@ -429,9 +435,16 @@ public class WearableMainActivity extends WearableActivity implements
                             }
 
 //                            mHud.dismiss();
+                            mLog.info("Sent file " + srcFile.getName() + ": " + numBytesSent + " bytes in "
+                                    + (SystemClock.elapsedRealtime() - sendStartMs) + " ms");
                         } catch (Exception ex) {
                             ex.printStackTrace();
                             mLog.error("Exception: ", ex);
+                        } finally {
+                            if (mWakeLock.isHeld())
+                                mWakeLock.release();
+                            if (!(sGuard != null && SwimGuard.locked))
+                                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                         }
                     }
                 });

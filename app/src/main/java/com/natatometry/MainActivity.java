@@ -1485,6 +1485,8 @@ public class MainActivity extends AppCompatActivity
                 mBtCommHud.dismiss();
             if (status == PeerDevComm.PdcCommStatus.COMM_CONNECTED)
                 rememberConnectedSensorDevice(mLinks.address(place));
+            else
+                mFileQueue.linkEnded(place);   // a transfer from this watch stops here
             dispCommState();
         }
 
@@ -1565,6 +1567,7 @@ public class MainActivity extends AppCompatActivity
                 .setTitle("End the link to " + ((name != null) ? name : mLinks.address(place)) + "?")
                 .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
+                        mFileQueue.linkEnded(place);
                         mLinks.end(place);
                         dispCommState();
                     }

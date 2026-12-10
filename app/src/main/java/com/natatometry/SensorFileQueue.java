@@ -1,5 +1,9 @@
 package com.natatometry;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+
 import org.apache.log4j.Logger;
 
 import java.io.File;
@@ -13,7 +17,9 @@ import java.util.List;
  * file <root>_<letter>.csv is not on the phone, the file is asked for; a watch that answers that
  * it has no such file is skipped. The transfer of one file is the one MainActivity did before:
  * READ_FILE_ACK:<length>, then the bytes, only the announced length written.
- * MainActivity hands every message and every data block of a place to handleMsg / handleData.
+ * MainActivity hands every message and every data block of a place to handleMsg / handleData,
+ * and calls linkEnded when a place's link ends. The file arrives in <file>.part and is renamed
+ * when complete; a transfer with no answer or data for 10 s is ended (transfer fix, 2026-12-09).
  */
 public class SensorFileQueue {
 
@@ -39,6 +45,10 @@ public class SensorFileQueue {
     private int mLength;
     private int mBytes;
     private FileOutputStream mOut;
+    private static final long STALL_MS = 10000L;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private long mLastActivityMs;
+    private final Runnable mWatchdog = new Runnable() { @Override public void run() { checkStalled(); } };
 
     public SensorFileQueue(SensorLinks links) { mLinks = links; }
 
@@ -83,7 +93,8 @@ public class SensorFileQueue {
             try {
                 mLength = Integer.parseInt(parts[1].trim());
                 mBytes = 0;
-                mOut = new FileOutputStream(new File(Constants.DATA_DIR + "/" + mFileName));
+                mLastActivityMs = SystemClock.elapsedRealtime();
+                mOut = new FileOutputStream(partFile());
                 mLinks.stopHeartbeat(place);
                 mLinks.pdc(place).setPeerCommMode(PeerDevComm.PdcMode.DATA_MODE);
                 mLog.info("Retrieving " + mFileName + ": " + mLength + " bytes");
@@ -104,6 +115,7 @@ public class SensorFileQueue {
         if (place != mPlace || mOut == null) return false;
         try {
             // Only the announced length is written; bytes behind it (a heartbeat reply) are left out.
+            mLastActivityMs = SystemClock.elapsedRealtime();
             int toWrite = Math.min(len, Math.max(mLength - mBytes, 0));
             mOut.write(data, 0, toWrite);
             mBytes += toWrite;
@@ -111,16 +123,35 @@ public class SensorFileQueue {
             if (mBytes >= mLength) finishFile();
         } catch (Exception e) {
             mLog.error("Retrieving " + mFileName + ": ", e);
-            closeOut();
-            new File(Constants.DATA_DIR + "/" + mFileName).delete();
             backToMessages();
             skip("transfer failed");
         }
         return true;
     }
 
+    /** The link of a place has ended: a transfer from it stops here. */
+    public synchronized void linkEnded(int place) {
+        if (place != mPlace) return;
+        backToMessages();
+        skip("transfer stopped, link ended");
+    }
+
+    private synchronized void checkStalled() {
+        if (mPlace < 0) return;
+        if (SystemClock.elapsedRealtime() - mLastActivityMs > STALL_MS) {
+            backToMessages();
+            skip("transfer stopped, nothing for 10 s");
+        } else {
+            mHandler.postDelayed(mWatchdog, 1000L);
+        }
+    }
+
+    private File partFile() { return new File(Constants.DATA_DIR + "/" + mFileName + ".part"); }
+
     private void finishFile() {
         closeOut();
+        File done = new File(Constants.DATA_DIR + "/" + mFileName);
+        if (!partFile().renameTo(done)) mLog.error("Could not rename " + partFile());
         mLog.info("Retrieved " + mFileName + ": " + mBytes + " bytes");
         backToMessages();
         mPlace = -1;
@@ -130,7 +161,8 @@ public class SensorFileQueue {
     private void skip(String reason) {
         mLog.info("Not retrieved: " + mFileName + ", " + reason);
         if (mCallback != null) mCallback.onSkipped(mFileName, reason);
-        if (mOut != null) { closeOut(); new File(Constants.DATA_DIR + "/" + mFileName).delete(); }
+        closeOut();
+        partFile().delete();
         mPlace = -1;
         next();
     }
@@ -154,6 +186,9 @@ public class SensorFileQueue {
             if (pdc == null) continue;
             mPlace = place;
             mFileName = name;
+            mLastActivityMs = SystemClock.elapsedRealtime();
+            mHandler.removeCallbacks(mWatchdog);
+            mHandler.postDelayed(mWatchdog, 1000L);
             pdc.sendMsg(Constants.RETRIEVE_SENSOR_FILE_CMD + ":" + name);
             return;
         }
