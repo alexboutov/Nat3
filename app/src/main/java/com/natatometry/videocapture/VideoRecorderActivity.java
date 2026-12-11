@@ -468,13 +468,17 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         mMediaRecorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
         mMediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
         mMediaRecorder.setOutputFile(mCurrentFile.getAbsolutePath());
-        mMediaRecorder.setVideoEncodingBitRate(1600 * 1000);
+        int bitRate = CameraUtil.videoBitRate(mVideoSize);
+        mMediaRecorder.setVideoEncodingBitRate(bitRate);
         mMediaRecorder.setVideoFrameRate(30);
         mMediaRecorder.setVideoSize(mVideoSize.getWidth(), mVideoSize.getHeight());
         mMediaRecorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
         int rotation = getWindowManager().getDefaultDisplay().getRotation();
         int orientation = CameraUtil.getOrientation(rotation, upsideDown);
         mMediaRecorder.setOrientationHint(orientation);
+        mLog.info("Video " + mVideoSize.getWidth() + "x" + mVideoSize.getHeight() + " at " + bitRate
+                + " bit/s, 30 frames/s; preview " + mPreviewSize.getWidth() + "x" + mPreviewSize.getHeight()
+                + "; file " + mVideoFileName);
         try {
             mMediaRecorder.prepare();
         } catch (IllegalStateException e) {
