@@ -11,122 +11,138 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- The sensor devices, one row per place (table of 2026-12-14):
+             number | name and version | Bluetooth link | data collection.
+             MainActivity sets the names and the colors of the squares.
+             Bluetooth square: green, the device answers; red, it does not or the place is empty.
+             Swimmer square: green, the device collects data; red, it answers and does not;
+             yellow, it does not answer or the place is empty.
+             A long press on a name or on its Bluetooth square ends that link. -->
         <GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="10dp"
             android:paddingLeft="10dp"
-            android:paddingBottom="10dp"
+            android:paddingBottom="5dp"
             android:background="#3e739d"
-            android:columnCount="3">
+            android:columnCount="4">
 
+            <!-- Head row -->
             <ImageView
-                android:layout_width="wrap_content"
+                android:layout_width="20dp"
                 android:layout_height="20dp"
+                android:layout_gravity="center"
                 android:layout_marginBottom="5dp"
                 android:background="@drawable/ic_phone_icon"/>
 
-            <!-- "PEER 1" and the letter and name of the watch in place 1 (set by MainActivity).
-                 A long press on the name or the square ends that link. -->
-            <LinearLayout
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="10dp"
+                android:layout_marginBottom="5dp"
+                android:textSize="15sp"
+                android:text="Sensor"
+                android:textColor="#ffffff"/>
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:textSize="15sp"
-                    android:text="PEER 1"
-                    android:textColor="#ffffff"/>
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:layout_marginLeft="15dp"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/bt_icon"/>
 
-                <TextView
-                    android:id="@+id/peer_dev_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:maxWidth="220dp"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:text=""
-                    android:textColor="#ffffff"/>
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:layout_marginLeft="15dp"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/ic_swimmer_icon"/>
 
-            </LinearLayout>
+            <!-- Place 1 -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginBottom="5dp"
+                android:textSize="15sp"
+                android:text="1"
+                android:textColor="#ffffff"/>
+
+            <TextView
+                android:id="@+id/peer_dev_name"
+                android:layout_width="220dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="10dp"
+                android:layout_marginBottom="5dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text=""
+                android:textColor="#ffffff"/>
 
             <View
                 android:id="@+id/peer_dev_status_icon"
                 android:layout_width="15dp"
                 android:layout_height="15dp"
-                android:layout_gravity="left"
+                android:layout_gravity="center"
                 android:layout_marginLeft="15dp"
-                android:background="#ff0000" />
-
-            <!-- Place 2 for a second watch (two watches in one recording, 2026-12-09) -->
-            <Space
-                android:layout_width="wrap_content"
-                android:layout_height="20dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
                 android:layout_marginBottom="5dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:textSize="15sp"
-                    android:text="PEER 2"
-                    android:textColor="#ffffff"/>
-
-                <TextView
-                    android:id="@+id/peer2_dev_name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="10dp"
-                    android:maxWidth="220dp"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:text=""
-                    android:textColor="#ffffff"/>
-
-            </LinearLayout>
-
-            <View
-                android:id="@+id/peer2_dev_status_icon"
-                android:layout_width="15dp"
-                android:layout_height="15dp"
-                android:layout_gravity="left"
-                android:layout_marginLeft="15dp"
                 android:background="#ff0000" />
-
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="20dp"
-                android:layout_marginBottom="5dp"
-                android:background="@drawable/ic_swimmer_icon"
-                />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
-                android:textSize="15sp"
-                android:text="SENSOR CAPTURE"
-                android:textColor="#ffffff"/>
 
             <View
                 android:id="@+id/sensor_capture_status_icon"
                 android:layout_width="15dp"
                 android:layout_height="15dp"
+                android:layout_gravity="center"
                 android:layout_marginLeft="15dp"
-                android:layout_gravity="left"
+                android:layout_marginBottom="5dp"
+                android:background="#ffff00" />
+
+            <!-- Place 2 for a second watch (two watches in one recording, 2026-12-09) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginBottom="5dp"
+                android:textSize="15sp"
+                android:text="2"
+                android:textColor="#ffffff"/>
+
+            <TextView
+                android:id="@+id/peer2_dev_name"
+                android:layout_width="220dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginLeft="10dp"
+                android:layout_marginBottom="5dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text=""
+                android:textColor="#ffffff"/>
+
+            <View
+                android:id="@+id/peer2_dev_status_icon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="center"
+                android:layout_marginLeft="15dp"
+                android:layout_marginBottom="5dp"
+                android:background="#ff0000" />
+
+            <View
+                android:id="@+id/sensor2_capture_status_icon"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="center"
+                android:layout_marginLeft="15dp"
+                android:layout_marginBottom="5dp"
                 android:background="#ffff00" />
 
         </GridLayout>

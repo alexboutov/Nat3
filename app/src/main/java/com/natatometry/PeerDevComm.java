@@ -59,6 +59,8 @@ public class PeerDevComm implements SensorStatusListener {
 
     private PdcCommStatus mCommStatus;
     private PdcDevStatus mPeerDevStatus;
+    /** Version name the peer sent with its last heartbeat answer ("3.0.40-watch"); null if it sent none. */
+    private String mPeerVersion;
     private TaskScheduler mP2PHeartbeatTask;
     private Runnable mP2PHeartbeatRunnable;
     private int mHeartbeatCounter;
@@ -205,6 +207,11 @@ public class PeerDevComm implements SensorStatusListener {
 
     public PdcDevStatus getPeerDevStatus() {
         return mPeerDevStatus;
+    }
+
+    /** Version name of the peer's build, as its heartbeat answers carry it; null if they carry none. */
+    public String getPeerVersion() {
+        return mPeerVersion;
     }
 
     public void setPeerDevAddr(String serverBtDevAddr) {
@@ -489,12 +496,15 @@ public class PeerDevComm implements SensorStatusListener {
                             mPeerDevStatus = PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
                             mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);
                         }
-                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (mSensorActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE));
+                        // Third field since 2026-12-14: this build's version name. A peer with an older build reads two fields.
+                        sendMsg(Constants.HEARTBEAT_RESP + ":" + (mSensorActive ? Constants.SENSOR_ACTIVE : Constants.SENSOR_NOT_ACTIVE)
+                                + ":" + BuildConfig.VERSION_NAME);
                     } else if (message.contains(Constants.HEARTBEAT_RESP)) {
                         mHeartbeatCounter = 0;
 
                         /* check to see if sensor is active */
                         final String[] parts = message.split(":");
+                        mPeerVersion = (parts.length > 2) ? parts[2] : null;
                         if (mPeerDevListener != null) {
                             mPeerDevStatus = parts[1].equals(Constants.SENSOR_ACTIVE) ? PdcDevStatus.DEV_AVAIL_SENSOR_ACTIVE : PdcDevStatus.DEV_AVAIL_SENSOR_NOT_ACTIVE;
                             mPeerDevListener.notifyPeerDevStateChange(mPeerDevStatus);

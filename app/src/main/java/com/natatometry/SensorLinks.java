@@ -139,6 +139,17 @@ public class SensorLinks {
         return String.valueOf(place + 1);
     }
 
+    /** Text of a place for the screen: "watchH 3644 (3.0.40)", the number as the watch reports it; "" if empty. */
+    public String label(int place) {
+        if (mPdc[place] == null) return "";
+        String n = mName[place];
+        if (n == null) n = mAddr[place];
+        else if (n.endsWith("3644")) n = "watchH 3644";
+        else if (n.endsWith("7359")) n = "watchW 7359";
+        String v = AppVersion.number(mPdc[place].getPeerVersion());
+        return (v == null) ? n : n + " (" + v + ")";
+    }
+
     /** The place whose watch has this letter, or -1. */
     public int placeOfLetter(String letter) {
         for (int i = 0; i < PLACES; i++) if (mPdc[i] != null && letter(i).equals(letter)) return i;

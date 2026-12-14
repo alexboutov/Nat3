@@ -91,12 +91,14 @@ public class MainActivity extends AppCompatActivity
     private static MainActivity mActivity;
     private boolean mIsVideoDevice;
     private View mPeerDevStatusIcon;
-    /** Video device: name of the connected sensor device, between "PEER" and the square. */
+    /** Video device: name and version of the sensor device in place 1 (the table of 2026-12-14). */
     private TextView mPeerDevNameView;
     private View mSensorCaptureStatusIcon;
     /** Video device: the second place for a sensor watch (two watches in one recording, 2026-12-09). */
     private View mPeerDevStatusIcon2;
     private TextView mPeerDevNameView2;
+    /** Video device: the swimmer square of the second place; mSensorCaptureStatusIcon is that of the first. */
+    private View mSensorCaptureStatusIcon2;
     /** Video device: the two places for a sensor watch, and the retrieval of a recording's files. */
     private final SensorLinks mLinks = SensorLinks.get();
     private final SensorFileQueue mFileQueue = new SensorFileQueue(SensorLinks.get());
@@ -180,6 +182,8 @@ public class MainActivity extends AppCompatActivity
         mPeerDevStatusIcon2 = (peer2IconId != 0) ? findViewById(peer2IconId) : null;
         int peer2NameId = getResources().getIdentifier("peer2_dev_name", "id", getPackageName());
         mPeerDevNameView2 = (peer2NameId != 0) ? (TextView) findViewById(peer2NameId) : null;
+        int capture2Id = getResources().getIdentifier("sensor2_capture_status_icon", "id", getPackageName());
+        mSensorCaptureStatusIcon2 = (capture2Id != 0) ? findViewById(capture2Id) : null;
         BottomNavigationView navigationView = (BottomNavigationView) findViewById(R.id.navigation);
         Menu nav_Menu = navigationView.getMenu();
         mStopSensorButton = nav_Menu.findItem(R.id.action_stop_sensor_capture);
@@ -246,9 +250,7 @@ public class MainActivity extends AppCompatActivity
         }
 
         if (mIsVideoDevice) {
-            String version = BuildConfig.VERSION_NAME;
-            String[] split = version.split("\\.");
-            getSupportActionBar().setTitle("Nat3-Video (" + split[0] + "." + split[1] + ")");
+            getSupportActionBar().setTitle("KARP-Video (" + AppVersion.own() + ")");
             setUpPlaceViews();
 
             BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
@@ -1541,7 +1543,7 @@ public class MainActivity extends AppCompatActivity
         }
     };
 
-    /** A long press on a PEER square or its name ends the link of that place after a Yes/No question. */
+    /** A long press on a Bluetooth square or its name ends the link of that place after a Yes/No question. */
     private void setUpPlaceViews() {
         View[][] views = {{mPeerDevStatusIcon, mPeerDevNameView}, {mPeerDevStatusIcon2, mPeerDevNameView2}};
         for (int i = 0; i < views.length; i++) {
@@ -1590,23 +1592,29 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
-    /** Square and name of one place. Call on the UI thread. */
+    /**
+     * The row of one place: name with version; Bluetooth square (green: the watch answers);
+     * swimmer square (green: it collects data; red: it answers and does not; yellow: no answer).
+     * Call on the UI thread.
+     */
     private void showPlace(int place, boolean available) {
         View icon = (place == 0) ? mPeerDevStatusIcon : mPeerDevStatusIcon2;
         TextView name = (place == 0) ? mPeerDevNameView : mPeerDevNameView2;
+        View capture = (place == 0) ? mSensorCaptureStatusIcon : mSensorCaptureStatusIcon2;
         if (icon != null)
             icon.setBackgroundColor(available ? Color.GREEN : Color.RED);
         if (name != null)
-            name.setText(mLinks.isEmpty(place) ? "" : mLinks.letter(place) + " " + mLinks.name(place));
+            name.setText(mLinks.label(place));
+        if (capture != null)
+            capture.setBackgroundColor(!available ? Color.YELLOW : (mLinks.isRecording(place) ? Color.GREEN : Color.RED));
     }
 
-    /** Both places, SENSOR CAPTURE and the buttons. Call on the UI thread. */
+    /** The rows of both places and the buttons. Call on the UI thread. */
     private void showPlaces() {
         for (int p = 0; p < SensorLinks.PLACES; p++)
             showPlace(p, mLinks.isAvailable(p));
         boolean recording = mLinks.anyRecording();
         int available = mLinks.availableCount();
-        mSensorCaptureStatusIcon.setBackgroundColor(recording ? Color.GREEN : (available > 0 ? Color.RED : Color.YELLOW));
         if (mStopSensorButton != null)
             mStopSensorButton.setVisible(recording);
         if (mBtActionButton != null)
