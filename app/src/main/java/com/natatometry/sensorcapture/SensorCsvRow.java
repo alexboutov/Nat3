@@ -2,21 +2,26 @@ package com.natatometry.sensorcapture;
 
 /**
  * The fields added to each row of the sensor .csv (plan of 2026-12-09), after the six fields
- * timestamp, duration, heading, pitch, roll, P, which NataDataCollectService writes as before.
+ * timestamp, duration, heading, pitch, roll, P, which SensorRowListener writes as before.
  *
  * Added fields, in this order:
  *   ax, ay, az      the row's linear-acceleration reading, watch axes, m/s^2, 2 decimals
- *   gvx, gvy, gvz   the latest gravity reading, watch axes, m/s^2, 3 decimals
- *   gx, gy, gz      the latest gyroscope reading, rad/s, 4 decimals
- *   press           the latest pressure reading, hPa, 2 decimals
+ *   gvx, gvy, gvz   the gravity reading of the row, watch axes, m/s^2, 3 decimals
+ *   gx, gy, gz      the gyroscope reading of the row, rad/s, 4 decimals
+ *   press           the latest pressure reading at the arrival of the row's reading, hPa, 2 decimals
  *   dtgv, dtg, dtpress  time stamp of the row's linear-acceleration reading minus the time stamp
  *                   of the gravity, gyroscope, pressure reading written in the row, ms, 1 decimal
+ *
+ * Since stage G (plan of 2026-12-13) the gravity and gyroscope readings of a row are chosen by
+ * SensorRowPairing, by their time stamps. This class keeps the latest pressure reading and writes
+ * the fields.
  *
  * No field is ever empty: Nat3-Video counts a row with empty last fields as 9 fields and reads
  * it in the old 9-field form. Until a sensor has delivered its first reading its values are
  * written as 0 and its dt as -1.0.
  *
- * All methods are called from the sensor listener's one thread; no locking.
+ * onPressure, pressure and pressureAgeMs are called from the sensor listener's one thread; no
+ * locking.
  */
 public class SensorCsvRow {
 
@@ -26,41 +31,17 @@ public class SensorCsvRow {
             + "ax,ay,az,gvx,gvy,gvz,gx,gy,gz,press,dtgv,dtg,dtpress";
 
     /** Value of a dt field while that sensor has not delivered a reading yet. */
-    private static final double NO_READING_DT_MS = -1.0;
+    static final double NO_READING_DT_MS = -1.0;
 
-    private final float[] gravity = new float[3];
-    private final float[] gyro = new float[3];
     private float pressure;
-
-    private long gravityNs;
-    private long gyroNs;
     private long pressureNs;
-
-    private boolean hasGravity;
-    private boolean hasGyro;
     private boolean hasPressure;
 
     /** Call at the start of every recording. */
     public void reset() {
-        gravity[0] = gravity[1] = gravity[2] = 0f;
-        gyro[0] = gyro[1] = gyro[2] = 0f;
         pressure = 0f;
-        gravityNs = gyroNs = pressureNs = 0L;
-        hasGravity = hasGyro = hasPressure = false;
-    }
-
-    /** values: SensorEvent.values of TYPE_GRAVITY; sensorNs: SensorEvent.timestamp. */
-    public void onGravity(float[] values, long sensorNs) {
-        System.arraycopy(values, 0, gravity, 0, 3);
-        gravityNs = sensorNs;
-        hasGravity = true;
-    }
-
-    /** values: SensorEvent.values of TYPE_GYROSCOPE; sensorNs: SensorEvent.timestamp. */
-    public void onGyro(float[] values, long sensorNs) {
-        System.arraycopy(values, 0, gyro, 0, 3);
-        gyroNs = sensorNs;
-        hasGyro = true;
+        pressureNs = 0L;
+        hasPressure = false;
     }
 
     /** hPa: SensorEvent.values[0] of TYPE_PRESSURE; sensorNs: SensorEvent.timestamp. */
@@ -70,25 +51,38 @@ public class SensorCsvRow {
         hasPressure = true;
     }
 
+    /** The latest pressure reading, hPa; 0 before the first. */
+    float pressure() {
+        return pressure;
+    }
+
+    /** accNs minus the time stamp of the latest pressure reading, ms; -1.0 before the first. */
+    double pressureAgeMs(long accNs) {
+        return hasPressure ? (accNs - pressureNs) / 1_000_000.0 : NO_READING_DT_MS;
+    }
+
     /**
-     * Appends the 13 added fields, each preceded by a comma, to a row that holds the six
-     * present fields. No line end is appended.
-     * acc: SensorEvent.values of the row's TYPE_LINEAR_ACCELERATION reading;
-     * accNs: its SensorEvent.timestamp.
+     * Appends ax, ay, az, each preceded by a comma, to a row that holds the six present fields.
+     * acc: SensorEvent.values of the row's TYPE_LINEAR_ACCELERATION reading.
      */
-    public StringBuilder appendTo(StringBuilder row, float[] acc, long accNs) {
+    static StringBuilder appendAcc(StringBuilder row, float[] acc) {
         for (int i = 0; i < 3; i++) fixed(row.append(','), acc[i], 2);
-        for (int i = 0; i < 3; i++) fixed(row.append(','), gravity[i], 3);
-        for (int i = 0; i < 3; i++) fixed(row.append(','), gyro[i], 4);
-        fixed(row.append(','), pressure, 2);
-        fixed(row.append(','), dtMs(hasGravity, accNs, gravityNs), 1);
-        fixed(row.append(','), dtMs(hasGyro, accNs, gyroNs), 1);
-        fixed(row.append(','), dtMs(hasPressure, accNs, pressureNs), 1);
         return row;
     }
 
-    private static double dtMs(boolean has, long accNs, long otherNs) {
-        return has ? (accNs - otherNs) / 1_000_000.0 : NO_READING_DT_MS;
+    /**
+     * Appends the ten fields from gvx to dtpress, each preceded by a comma, to a row that ends
+     * with az. No line end is appended.
+     */
+    static StringBuilder appendRest(StringBuilder row, float[] gravity, float[] gyro, float press,
+                                    double dtGravityMs, double dtGyroMs, double dtPressMs) {
+        for (int i = 0; i < 3; i++) fixed(row.append(','), gravity[i], 3);
+        for (int i = 0; i < 3; i++) fixed(row.append(','), gyro[i], 4);
+        fixed(row.append(','), press, 2);
+        fixed(row.append(','), dtGravityMs, 1);
+        fixed(row.append(','), dtGyroMs, 1);
+        fixed(row.append(','), dtPressMs, 1);
+        return row;
     }
 
     /**
