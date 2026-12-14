@@ -18,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.Looper;
 import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
@@ -37,6 +38,7 @@ import com.agik.swipe_button.View.Swipe_Button_View;
 import com.natatometry.Constants;
 import com.natatometry.PeerDevComm;
 import com.natatometry.R;
+import com.natatometry.RecordingManifest;
 import com.natatometry.SensorLinks;
 
 import org.apache.log4j.Logger;
@@ -56,6 +58,8 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     private final Logger mLog = Logger.getLogger(VideoRecorderActivity.class);
 
     public static final String VIDEO_FILENAME_EXTRA = "video_filename_extra";
+    /** Duration chosen in KARP-Video, ms (20000, 60000, 360000); 0 = MANUAL. */
+    public static final String DURATION_MS_EXTRA = "duration_ms_extra";
 
     private enum RecordingState {
         NOT_RECORDING, RECORDING, RECORDING_COMPLETE;
@@ -84,6 +88,16 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
     private String mRationaleMessage;
     private String mVideoFileName;
     private Chronometer mStopWatch;
+    private int mDurationMs;
+    /** A timed recording: the video stops by itself at the end of its duration (plan of 2026-12-14). */
+    private final Handler mTimedStopHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mTimedStop = new Runnable() {
+        @Override
+        public void run() {
+            mLog.info("Timed recording: video stopped by itself after " + mDurationMs + " ms");
+            stopAndClose();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState)
@@ -103,18 +117,25 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
                 mRecordingState = RecordingState.RECORDING;
 
                 startRecordingVideo();
+                if (mDurationMs > 0)
+                    mTimedStopHandler.postDelayed(mTimedStop, mDurationMs);
                 mStartRecordButton.setVisibility(View.GONE);
                 mStopRecordButton.setVisibility(View.VISIBLE);
 
                 /* send start message to every available watch, one after the other (plan of 2026-12-09);
                    the time of each send goes into the log, for the offset between the watches' files */
                 SensorLinks links = SensorLinks.get();
+                List<String> started = new ArrayList<String>();
                 for (int p = 0; p < SensorLinks.PLACES; p++) {
                     if (!links.isArmed(p)) continue;
                     links.pdc(p).sendMsg(Constants.START_SENSORS_CMD);
                     mLog.info("START_SENSORS_CMD to " + links.letter(p) + " " + links.address(p)
                             + " at elapsedRealtime " + SystemClock.elapsedRealtime() + " ms");
+                    started.add(links.letter(p));
                 }
+                /* the record of the expected watch files, written after the sends (list colors, plan of 2026-12-14) */
+                for (String letter : started)
+                    RecordingManifest.begin(RecordingManifest.rootOf(mVideoFileName), letter, mDurationMs);
 
                 mStopWatch.setBase(SystemClock.elapsedRealtime());
                 mStopWatch.start();
@@ -126,13 +147,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         mStopRecordButton.setOnSwipeCompleteListener_forward_reverse(new OnSwipeCompleteListener() {
             @Override
             public void onSwipe_Forward(Swipe_Button_View swipeView) {
-                if (mRecordingState == RecordingState.RECORDING) {
-                    /* STOP recording and release camera */
-                    stopRecordingVideo();
-                    mStopRecordButton.setVisibility(View.GONE);
-
-                    VideoRecorderActivity.this.finish();
-                }
+                stopAndClose();
             }
             @Override
             public void onSwipe_Reverse(Swipe_Button_View swipeView) {
@@ -155,6 +170,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
         });
 
         mVideoFileName = getIntent().getStringExtra(VIDEO_FILENAME_EXTRA);
+        mDurationMs = getIntent().getIntExtra(DURATION_MS_EXTRA, 0);
     }
 
     @Override
@@ -179,6 +195,7 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
 
     @Override
     public void onPause() {
+        mTimedStopHandler.removeCallbacks(mTimedStop);
         if (mRecordingState == RecordingState.RECORDING) {
             stopRecordingVideo(true);
         } else {
@@ -240,6 +257,18 @@ public class VideoRecorderActivity extends Activity implements Camera2Listener, 
             mRecordingState = RecordingState.RECORDING;
         } catch (IllegalStateException e) {
             e.printStackTrace();
+        }
+    }
+
+    /** STOP by the swipe, or by itself at the end of a timed recording: stops the video only, as before. */
+    private void stopAndClose() {
+        mTimedStopHandler.removeCallbacks(mTimedStop);
+        if (mRecordingState == RecordingState.RECORDING) {
+            /* STOP recording and release camera */
+            stopRecordingVideo();
+            mStopRecordButton.setVisibility(View.GONE);
+
+            VideoRecorderActivity.this.finish();
         }
     }
 

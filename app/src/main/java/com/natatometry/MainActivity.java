@@ -44,7 +44,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -119,7 +118,7 @@ public class MainActivity extends AppCompatActivity
     private int mSensorFileRetrieveBytes;
     private FileOutputStream mRcvSensorFileStream;
     private static boolean mLaunchPlaybackAcvitity;
-    private ArrayAdapter<String> mFileListAdapter;
+    private RecordingListAdapter mFileListAdapter;
     private Swipe_Button_View mSensorStopButton;
     private String mSensorDataFileName;
     private NataDataCollectService mDataCollSvc;
@@ -273,6 +272,8 @@ public class MainActivity extends AppCompatActivity
 
                                         Intent myIntent = new Intent(MainActivity.this, VideoRecorderActivity.class);
                                         myIntent.putExtra(VideoRecorderActivity.VIDEO_FILENAME_EXTRA, fileNameRoot + ".mp4");
+                                        // A timed recording's video stops by itself at the end of its duration
+                                        myIntent.putExtra(VideoRecorderActivity.DURATION_MS_EXTRA, DURATION_LENGTH[which]);
                                         MainActivity.this.startActivity(myIntent);
                                     }
                                 });
@@ -295,6 +296,7 @@ public class MainActivity extends AppCompatActivity
                                     .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                                         public void onClick(DialogInterface dialog, int which) {
                                             DirectoryDelete.deleteDirectoryFiles(Constants.DATA_DIR);
+                                            RecordingManifest.deleteAll();
                                             if ((mFileListAdapter != null) && getFileNames())
                                                 mFileListAdapter.notifyDataSetChanged();
                                         }
@@ -353,13 +355,9 @@ public class MainActivity extends AppCompatActivity
 
 
             if (getFileNames()) {
-                // Define a new Adapter
-                // First parameter - Context
-                // Second parameter - Layout for the row
-                // Third parameter - ID of the TextView to which the data is written
-                // Fourth - the Array of data
-                mFileListAdapter = new ArrayAdapter<String>(MainActivity.this,
-                        android.R.layout.simple_list_item_1, android.R.id.text1, mFileDispNames);
+                // The recordings, each name in its color (RecordingListAdapter, plan of 2026-12-14)
+                mFileListAdapter = new RecordingListAdapter(MainActivity.this,
+                        mFileDispNames, mFileRootNames, mLinks);
 
                 // Assign adapter to ListView
                 //https://github.com/baoyongzhang/SwipeMenuListView
@@ -472,7 +470,8 @@ public class MainActivity extends AppCompatActivity
                                 builder.setTitle("Delete Swim Session?")
                                         .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                                             public void onClick(DialogInterface dialog, int which) {
-                                                String fileNameRoot = (String) listView.getItemAtPosition(position);
+                                                // the line's file root; its display name differs after a Rename (fix of 2026-12-14)
+                                                String fileNameRoot = mFileRootNames.get(position);
 
                                                 File sensorDataFile = new File(Constants.DATA_DIR + "/" + fileNameRoot + ".csv");
                                                 if(sensorDataFile.exists()) {
@@ -493,6 +492,7 @@ public class MainActivity extends AppCompatActivity
                                                     new File(Constants.DATA_DIR + "/" + base + "_exp.csv").delete();
                                                     new SwimSession(Constants.DATA_DIR + "/" + base + ".csv").delete();
                                                 }
+                                                RecordingManifest.delete(fileNameRoot);
                                                 SwimSession swimSession = new SwimSession(sensorDataFile.getPath());
                                                 swimSession.delete();
                                                 if ((mFileListAdapter != null) && getFileNames())
@@ -518,6 +518,10 @@ public class MainActivity extends AppCompatActivity
                     @Override
                     public void onItemClick(AdapterView<?> parent, View view,
                                             int position, long id) {
+
+                        // A PINK line: a watch is possibly collecting for this recording (RecordingColor)
+                        if (!mFileListAdapter.isEnabled(position))
+                            return;
 
                         // ListView Clicked item value
                         String fileNameRoot = mFileRootNames.get(position);//(String) listView.getItemAtPosition(position);
@@ -694,6 +698,8 @@ public class MainActivity extends AppCompatActivity
             PeerDevComm.instance().setMsgListener(MainActivity.this);
         if ((mFileListAdapter != null) && getFileNames())
             mFileListAdapter.notifyDataSetChanged();
+        if (mFileListAdapter != null)
+            mFileListAdapter.resume();
 
         IntentFilter intentFilter = new IntentFilter();
         mWifiBroadcastRcvr = new WifiBroadcastReceiver();
@@ -704,6 +710,8 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onPause() {
         super.onPause();
+        if (mFileListAdapter != null)
+            mFileListAdapter.pause();
 //        unregisterReceiver(mWifiBroadcastRcvr);
         if (mIsVideoDevice) {
             mLinks.stopHeartbeats();
@@ -1490,17 +1498,21 @@ public class MainActivity extends AppCompatActivity
             else
                 mFileQueue.linkEnded(place);   // a transfer from this watch stops here
             dispCommState();
+            refreshRecordingColors();
         }
 
         @Override
         public void onDevState(int place, PeerDevComm.PdcDevStatus status) {
             dispCommState();
+            refreshRecordingColors();
         }
 
         @Override
         public void onMsg(int place, String msg) {
             if (msg == null || mFileQueue.handleMsg(place, msg))
                 return;
+            if (RecordingManifest.onWatchAnswer(mLinks.letter(place), msg))
+                refreshRecordingColors();
             mAnswerFrom = mLinks.letter(place) + ": ";
             try {
                 receivePeerMsg(msg);
@@ -1537,11 +1549,18 @@ public class MainActivity extends AppCompatActivity
                 public void run() {
                     if (mHud != null)
                         mHud.dismiss();
+                    refreshRecordingColors();
                     playbackWithChoice(root);
                 }
             });
         }
     };
+
+    /** The colors of the recordings' names checked again; the list is redrawn if one changed. */
+    private void refreshRecordingColors() {
+        if (mFileListAdapter != null)
+            mFileListAdapter.refreshColors();
+    }
 
     /** A long press on a Bluetooth square or its name ends the link of that place after a Yes/No question. */
     private void setUpPlaceViews() {
