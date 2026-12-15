@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- video_playback_activity.xml, continued: moved here unchanged on 2026-12-15 and included at the same place. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+            <LinearLayout
+                android:id="@+id/video_sync_control_buttons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="20dp"
+                android:layout_centerVertical="true"
+                android:layout_alignParentRight="true"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/data_sync_plus"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginBottom="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="+"
+                    android:textSize="20sp"/>
+
+                <Button
+                    android:id="@+id/data_sync_minus"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginBottom="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="-"
+                    android:textSize="20sp"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/sr_buttons"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="20dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="95dp"
+                android:layout_alignParentBottom="true"
+                android:layout_centerHorizontal="true"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/sr_button_begin_end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginRight="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="BEGIN"
+                    android:textSize="15sp"/>
+
+                <Button
+                    android:id="@+id/sr_start"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginRight="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="START"
+                    android:textSize="15sp"/>
+
+                <Button
+                    android:id="@+id/sr_turn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginRight="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="TURN"
+                    android:textSize="15sp"/>
+
+                <Button
+                    android:id="@+id/sr_stop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginRight="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="STOP"
+                    android:textSize="15sp"/>
+
+                <Button
+                    android:id="@+id/sr_delete"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginRight="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="DELETE"
+                    android:textSize="15sp"/>
+
+                <Button
+                    android:id="@+id/sr_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:padding="5dp"
+                    android:layout_marginRight="20dp"
+                    android:lines="1"
+                    android:background="@color/ap_gray"
+                    android:text="STROKE"
+                    android:textSize="15sp"/>
+
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/swim_start_stop_button"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:padding="5dp"
+                android:layout_marginRight="20dp"
+                android:layout_marginBottom="115dp"
+                android:layout_alignParentBottom="true"
+                android:layout_alignParentRight="true"
+                android:lines="1"
+                android:background="@color/ap_gray"
+                android:text="START"
+                android:textSize="15sp"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/swim_data"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="40dp"
+                android:layout_marginLeft="40dp"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentLeft="true"
+                android:padding="5dp"
+                android:textSize="28sp"
+                android:text="00"
+                android:textColor="#000000"
+                android:visibility="gone"/>
+</merge>

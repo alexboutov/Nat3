@@ -91,7 +91,7 @@ public class SensorCsvRow {
      * rounds to zero is written without a sign (0.00, not -0.00). Method of HelloWatch's
      * SwimRow.fixed (commit 61b5b6a).
      */
-    static StringBuilder fixed(StringBuilder sb, double value, int decimals) {
+    public static StringBuilder fixed(StringBuilder sb, double value, int decimals) {
         if (Double.isNaN(value) || Double.isInfinite(value)) return sb.append(value);
         long scale = 1L;
         for (int i = 0; i < decimals; i++) scale *= 10L;

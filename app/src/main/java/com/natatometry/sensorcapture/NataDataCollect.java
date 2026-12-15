@@ -1,45 +1,22 @@
 package com.natatometry.sensorcapture;
 
-import android.app.Notification;
-import android.app.Service;
 import android.content.Context;
-import android.content.Intent;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.os.Binder;
-import android.os.Handler;
-import android.os.HandlerThread;
-import android.os.IBinder;
 import android.util.Log;
 
-import androidx.core.app.NotificationCompat;
-
-import org.apache.log4j.Logger;
-
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Locale;
 
 /**
  * Created by alex.boutov@gmail.com on 2/20/2017.
  * making change to test merging branches in Source Tree.
  */
-
-public class NataDataCollect {
-    private final Logger mLog = Logger.getLogger(NataDataCollectService.class);
-
-    private Context mMainActivity;
-    private AllSensorEventListener mSensorEventListener;
-    private NataDataCollectListener mDataCollectListener;
-    private HandlerThread mSensorThread;
-    private Handler mHandler;
-    private String mSensorDataFilePath;
-    private StringBuilder mSensorDataSb;
+/** NataDataCollect, the last of 2 classes, each extending the one before: NataDataCollectPart01 >
+ * NataDataCollect. Split on 2026-12-15 (code moved, not changed). This part: the fields, constructor,
+ * startCollection, stopCollection, AllSensorEventListener.
+ */
+public class NataDataCollect extends NataDataCollectPart01 {
+    AllSensorEventListener mSensorEventListener;
 
     public NataDataCollect(Context mainActivity) {
         mMainActivity = mainActivity;
@@ -56,100 +33,7 @@ public class NataDataCollect {
             mSensorEventListener.stop();
     }
 
-    public void setListener(NataDataCollectListener listener) {
-        mDataCollectListener = listener;
-    }
-
-    private class AllSensorEventListener implements SensorEventListener {
-        //        long elapsedMagneticFieldNanoSeconds, lastNanoTimestampMagneticField;
-//        long elapsedGravityNanoSeconds, lastNanoTimestampGravity;
-        long elapsedLinearAccelerationNanoSeconds, lastNanoTimestampLinearAcceleration = 0;
-        long totalSensorNanoSeconds = 0l;
-        long timestampNanoSeconds;
-        float durationSeconds;
-        String dateTime;
-
-        SimpleDateFormat fileTimeFormatUS = new SimpleDateFormat("yyyy:MM:dd,HH:mm:ss.SSS", Locale.US);
-
-        float[] RotationMatrix = new float[9]; // RR not R since R is already used in setContentView(R.layout.activity_main);
-        float[] InclinationMatrix = new float[9];  // Inclination matrix
-        float[] latestGravity = new float[3];
-        float[] latestMagneticField = new float[3];
-        float[] A_D = new float[3]; // acceleration in device coordinates
-        float[] A_W1 = new float[4]; // acceleration in World coordinates East, North, Sky, Flat
-        float[] latestLinearAcceleration = new float[4];
-        float[] latestAccelerometer = new float[3];
-        float[] latestOrientation = new float[3];
-        private boolean mLastAccelerometerSet = false;
-        private boolean mLastMagnetometerSet = false;
-
-        long start;
-        long currentTimeMillis = 0;
-
-        float V_MA = 0f;
-        int MA_Window = 20; // (2 * MA_Window + 1)
-        float POC;  // direction pool.
-        float V_arr[];
-        float P_arr[];
-        float durationSeconds_arr[];
-        int mWriteLoc;
-        int mBufSize;
-
-        public void init() {
-            mSensorDataSb = new StringBuilder();
-            mLastAccelerometerSet = false;
-            mLastMagnetometerSet = false;
-
-            mSensorDataSb.append("timestamp,duration,heading,pitch,roll,P");
-            mSensorDataSb.append(System.getProperty("line.separator"));
-
-            mBufSize = MA_Window * 2 + 1;
-            V_arr = new float[mBufSize];
-            P_arr = new float[mBufSize];
-            durationSeconds_arr = new float[mBufSize];
-            mWriteLoc = 0;
-
-            SensorCaptureSettings scs = new SensorCaptureSettings();
-            POC = scs.getHeadingSetting();
-
-            start = System.currentTimeMillis();
-//            elapsedGravityNanoSeconds = elapsedMagneticFieldNanoSeconds = elapsedLinearAccelerationNanoSeconds = 0;
-            elapsedLinearAccelerationNanoSeconds = 0;
-
-            /* https://stackoverflow.com/questions/3286815/sensoreventlistener-in-separate-thread */
-            mSensorThread = new HandlerThread("sensor_thread", Thread.MAX_PRIORITY); //$NON-NLS-1$
-            mSensorThread.start();
-            mHandler = new Handler(mSensorThread.getLooper());
-
-            SensorManager sensorManager = (SensorManager) mMainActivity.getSystemService(Context.SENSOR_SERVICE);
-
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-            sensorManager.registerListener(this, sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_FASTEST, mHandler);
-        }
-
-        public void stop() {
-            SensorManager sensorManager = (SensorManager) mMainActivity.getSystemService(Context.SENSOR_SERVICE);
-            sensorManager.unregisterListener(this);
-
-            File file = new File(mSensorDataFilePath);
-            BufferedWriter writer = null;
-            try {
-                writer = new BufferedWriter(new FileWriter(file));
-                writer.write(mSensorDataSb.toString());
-            } catch (IOException e) {
-                e.printStackTrace();
-            } finally {
-                if (writer != null) {
-                    try {
-                        writer.close();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-        }
+    class AllSensorEventListener extends AllSensorEventListenerPart1 {
 
         public void onSensorChanged(SensorEvent se) {
             Sensor sensor = se.sensor;
@@ -261,12 +145,8 @@ public class NataDataCollect {
         public void onAccuracyChanged(Sensor sensor, int accuracy) {
         }
 
-        private int getBufReadLoc(int loc) {
+        int getBufReadLoc(int loc) {
             return ((mWriteLoc - (loc) >= 0) ? (mWriteLoc - loc) : (mBufSize + (mWriteLoc - (loc))));
         }
-    }
-
-    public interface NataDataCollectListener {
-        public void notifyData(float gx, float gy, float gz, float mx, float my, float mz, float lax, float lay, float laz, float P);
     }
 }
