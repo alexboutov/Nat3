@@ -546,9 +546,7 @@ public class MainActivity extends AppCompatActivity
                 });
             }
         } else {  //sensor device
-            String version = BuildConfig.VERSION_NAME;
-            String[] split = version.split("\\.");
-            getSupportActionBar().setTitle("Nat-Sensor (" + split[0] + "." + split[1] + ")");
+            getSupportActionBar().setTitle("KARP-Sensor (" + AppVersion.own() + ")");
 
             BottomNavigationView navigation = (BottomNavigationView) findViewById(R.id.navigation);
             navigation.setOnNavigationItemSelectedListener(new BottomNavigationView.OnNavigationItemSelectedListener() {

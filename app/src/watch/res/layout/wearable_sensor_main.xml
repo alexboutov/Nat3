@@ -11,6 +11,16 @@
     android:padding="@dimen/box_inset_layout_padding"
     android:keepScreenOn="true">
 
+    <!-- Background of the whole screen: docs\KARP_watch_boy.jpg at 400 x 400 px (2026-12-15).
+         First child, so it is drawn under everything; not boxed, so it fills the round screen. -->
+    <ImageView
+        android:id="@+id/karp_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/karp_watch_background"
+        android:importantForAccessibility="no" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/frameLayout"
         android:layout_width="match_parent"
@@ -32,15 +42,26 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- Title: KARP-Watch (MAJOR.MINOR.PATCH of this build), set by WearableMainActivity
+             (plan of 2026-12-15). One line to the right edge at 14 sp; smaller, down to 10 sp,
+             only if it would not fit. -->
         <TextView
             android:id="@+id/text1"
-            android:layout_width="73dp"
+            android:layout_width="0dp"
             android:layout_height="20dp"
             android:layout_marginStart="8dp"
             android:layout_marginTop="8dp"
-            android:text="Nat3-Watch"
+            android:layout_marginEnd="8dp"
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="10sp"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeStepGranularity="1sp"
+            android:text="KARP-Watch"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:targetApi="o" />
 
         <CheckBox
             android:id="@+id/watch_connected_checkbox"
@@ -75,16 +96,6 @@
             android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@+id/watch_sw_version"
-            android:layout_width="56dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="8dp"
-            android:text="@string/BLD"
-            app:layout_constraintStart_toEndOf="@+id/text1"
-            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.wear.widget.BoxInsetLayout>

@@ -1,6 +1,7 @@
 package com.natatometry;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -12,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Video phone: the list of recordings in KARP-Video, each name in its RecordingColor (plan of
- * 2026-12-14). A PINK line is not enabled, so a tap on it does nothing; its swipe menu stays.
+ * Video phone: the list of recordings in KARP-Video, each name in bold and in its RecordingColor
+ * (plans of 2026-12-14 and 2026-12-15). A PINK line is not enabled, so a tap on it does nothing; its swipe menu stays.
  * The colors are computed again on the events MainActivity passes on (watch states and answers,
  * files, return to the screen) and, while a line is PINK, every second. The list is redrawn
  * only when a color changed, so an open swipe menu is not closed by a heartbeat.
@@ -46,8 +47,10 @@ public class RecordingListAdapter extends ArrayAdapter<String> {
     public View getView(int position, View convertView, ViewGroup parent) {
         View row = super.getView(position, convertView, parent);
         TextView text = (TextView) row.findViewById(android.R.id.text1);
-        if (text != null)
+        if (text != null) {
             text.setTextColor(colorAt(position));
+            text.setTypeface(text.getTypeface(), Typeface.BOLD);
+        }
         return row;
     }
 

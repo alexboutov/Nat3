@@ -6,6 +6,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <!-- Background of the screen: docs\KARP_watch_girl.jpg, the picture of KARP-Video's icon
+         (2026-12-15). First child, so it is drawn under the table, the list and the bottom bar;
+         the whole picture at the screen's width (fitCenter), centered, on white like its own. -->
+    <ImageView
+        android:id="@+id/karp_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/white"
+        android:scaleType="fitCenter"
+        android:src="@drawable/karp_video_background"
+        android:importantForAccessibility="no" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

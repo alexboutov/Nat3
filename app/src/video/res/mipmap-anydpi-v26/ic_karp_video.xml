@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KARP-Video launcher icon, Android 8+ (plan of 2026-12-15): the picture of
+     docs\KARP_watch_girl.jpg on white; the launcher cuts the layers to its own shape. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white" />
+    <foreground android:drawable="@mipmap/ic_karp_video_foreground" />
+</adaptive-icon>

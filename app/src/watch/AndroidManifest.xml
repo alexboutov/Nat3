@@ -10,7 +10,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="Nat3-Watch"
+        android:label="KARP-Watch"
         android:supportsRtl="true">
         <uses-library
             android:name="com.google.android.wearable"
@@ -24,12 +24,12 @@
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
 
-        <!-- No launcher entry here: Nat3-Watch is started through NatatometryApp (main manifest),
+        <!-- No launcher entry here: KARP-Watch is started through NatatometryApp (main manifest),
              which sets the data folder (Constants.init) before it opens this screen. -->
         <activity
             android:name="com.natatometry.WearableMainActivity"
             android:exported="true"
-            android:label="Nat3-Watch">
+            android:label="KARP-Watch">
         </activity>
 
         <service android:enabled="true" android:name="com.natatometry.sensorcapture.NataDataCollectService"  android:exported="false" />

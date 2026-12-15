@@ -29,7 +29,8 @@
     <application
         android:name=".BaseApp"
         android:allowBackup="true"
-        android:icon="@mipmap/alex_aquatics_launcher"
+        android:icon="@mipmap/ic_karp_watch"
+        android:roundIcon="@mipmap/ic_karp_watch"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity

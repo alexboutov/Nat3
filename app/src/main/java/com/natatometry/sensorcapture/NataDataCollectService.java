@@ -63,7 +63,7 @@ public class NataDataCollectService extends Service {
         }
         Notification notification = new NotificationCompat.Builder(this, channelId)
                 .setOngoing(true)
-                .setContentTitle("Nat-Sensor")
+                .setContentTitle(getApplicationInfo().loadLabel(getPackageManager()))   // the app's name: KARP-Watch, KARP-Sensor
                 .setContentText("Sensor capture service running")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();

@@ -171,10 +171,9 @@ public class WearableMainActivity extends WearableActivity implements
 
         /*** Missing functionality from SD: set pool heading, delete all sensor data files ***/
 
-        String version = BuildConfig.VERSION_NAME;
-        String[] split = version.split("\\.");
-        TextView swVersion = findViewById(R.id.watch_sw_version);
-        swVersion.setText(split[0] + "." + split[1]);
+        // Title with the number of this build, as KARP-Video's (plan of 2026-12-15)
+        TextView titleView = findViewById(R.id.text1);
+        titleView.setText("KARP-Watch (" + AppVersion.own() + ")");
 
         PeerDevComm.instance().init(WearableMainActivity.this, WearableMainActivity.this, null);
         dispCommState();
